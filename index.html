@@ -423,6 +423,8 @@ $('saveName').onclick=()=>{
   setProfile({...profile,name:n});toast('الاسم اتغير');
 };
 $('pickPhoto').onclick=()=>$('photo').click();
+{const av=$('avatar');av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','تغيير صورة البروفيل');av.style.cursor='pointer';
+av.onclick=()=>$('photo').click();av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photo').click()}};}
 $('noPhoto').onclick=()=>setProfile({...profile,photo:''});
 $('photo').onchange=()=>{
   const file=$('photo').files[0];if(!file)return;
