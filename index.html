@@ -162,6 +162,14 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <input id="photo" type="file" accept="image/*" hidden>
     <button id="noPhoto" hidden>مسح الصورة</button>
     </details>
+    <div id="admin" class="item glass list" hidden>
+      <h3>المستخدمين</h3>
+      <div id="userList" class="list"></div>
+      <label>إيميل المستخدم الجديد<input id="uEmail" type="email" dir="ltr" autocomplete="off"></label>
+      <label>الباسورد (8 حروف على الأقل)<input id="uPass" type="text" dir="ltr" autocomplete="off" autocapitalize="off"></label>
+      <button class="primary" id="uAdd">إضافة مستخدم</button>
+      <p id="uErr" class="late" role="alert"></p>
+    </div>
     <button id="backup" class="primary">تنزيل نسخة احتياطية</button>
     <button id="restore">استرجاع من نسخة</button>
     <input id="restoreFile" type="file" accept=".json,application/json" hidden>
@@ -378,11 +386,18 @@ function render(){
 
   const d=detailId&&items.get(detailId);
   $('detail').hidden=!d;$('detailBody').replaceChildren(...(d?[card(d,true)]:[]));
+  syncNotifications();
   for(const v of ['home','cal','stats','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
 
 }
 
+let synced='';
+function syncNotifications(){
+  if(!ready||!window.AndroidApp||!window.AndroidApp.sync)return;
+  const data=JSON.stringify(sorted().map(i=>({name:i.name,due:i.due,before:i.before||0})));
+  if(data!==synced){synced=data;window.AndroidApp.sync(data)}
+}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify([...items.values()]));localStorage.setItem(KEY+'_p',JSON.stringify(profile))}catch(e){toast('المتصفح ده مش بيحفظ البيانات')}}
 const queue=new Map();
 function persist(id){
@@ -627,6 +642,7 @@ async function enter(session){
   if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';return}
   if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';return}
   uid=session.user.id;$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
+  sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}});
 }
 $('authForm').onsubmit=async e=>{
   e.preventDefault();$('authErr').textContent='';$('authBtn').disabled=true;
@@ -635,7 +651,35 @@ $('authForm').onsubmit=async e=>{
   else{$('pass').value='';try{localStorage.setItem(LOGIN_KEY,Date.now())}catch(e){}await enter(data.session)}
   $('authBtn').disabled=false;
 };
-$('logout').onclick=endSession;
+$('logout').onclick=()=>{try{window.AndroidApp&&window.AndroidApp.sync('[]')}catch(e){}return endSession()};
+async function users(body){
+  const{data,error}=await sb.functions.invoke('users',{body});
+  if(error||!data)throw new Error('خدمة المستخدمين مش شغالة. اتأكد إنك عملت خطوات الإعداد.');
+  if(data.error)throw new Error(data.error);
+  return data;
+}
+async function loadUsers(){
+  try{
+    const{users:list}=await users({action:'list'});
+    $('userList').replaceChildren(...list.map(u=>{
+      const row=el('div','sec'),name=el('span','num',u.email);name.style.cssText='min-width:0;overflow-wrap:anywhere';row.append(name);
+      if(u.role==='admin')row.append(el('span','muted','مدير'));
+      else{const b=btn('مسح',async()=>{
+        if(b.textContent==='مسح'){b.textContent='تأكيد المسح';return}
+        b.disabled=true;
+        try{await users({action:'remove',email:u.email});toast('المستخدم اتمسح');loadUsers()}catch(e){$('uErr').textContent=e.message;b.disabled=false}
+      });row.append(b)}
+      return row;
+    }));
+    $('uErr').textContent='';
+  }catch(e){$('uErr').textContent=e.message}
+}
+$('uAdd').onclick=async()=>{
+  $('uErr').textContent='';$('uAdd').disabled=true;
+  try{await users({action:'add',email:$('uEmail').value,password:$('uPass').value});$('uEmail').value='';$('uPass').value='';toast('المستخدم اتضاف');loadUsers()}
+  catch(e){$('uErr').textContent=e.message}
+  $('uAdd').disabled=false;
+};
 sb.auth.getSession().then(async({data})=>{if(!data.session)return;if(expired())await sb.auth.signOut({scope:'local'});else enter(data.session)});
 })();
 </script>

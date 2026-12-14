@@ -50,6 +50,9 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(HOME);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+        Reminders.schedule(this);
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
@@ -62,7 +65,15 @@ public class MainActivity extends Activity {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == 2) Reminders.check(this);
+    }
+
     private class Bridge {
+        @JavascriptInterface public void sync(String json) {
+            Reminders.save(getApplicationContext(), json);
+        }
+
         @JavascriptInterface public boolean save(String name, String data) {
             String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
             try {
