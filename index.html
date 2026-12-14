@@ -78,6 +78,12 @@ summary{cursor:pointer;background:var(--solid);border:1px solid var(--edge);bord
 details>label,details>button{margin-top:10px;width:100%}
 details:not([open]){display:block}
 .tap{cursor:pointer}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dgrid>*{min-width:0;overflow-wrap:anywhere}
+.dtile{min-height:110px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center}
+.dbox{display:flex;flex-direction:column;gap:6px;padding:8px}
+.dbox .dtile{border:0;background:none;padding:0;flex:1}
+textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:10px}
 .check.done,.check.done:hover{background:#15803d;border-color:#15803d;color:#fff}
 .empty{text-align:center;padding:26px 14px}
 .nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;background:#ffffffe0;z-index:5}
@@ -151,7 +157,12 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   </div>
 
   <div id="v_cal" class="list" hidden><h2>التقويم</h2><div id="calList" class="list"></div></div>
-  <div id="v_stats" class="list" hidden><h2>التحليلات</h2><div id="statList" class="list"></div></div>
+  <div id="v_desk" class="list" hidden>
+    <div class="sec"><h2 id="deskTitle">AnyDesk</h2><button class="link" id="deskBack" hidden>رجوع للفروع</button></div>
+    <div id="deskGrid" class="dgrid"></div>
+    <button class="primary" id="deskAdd">إضافة جهاز</button>
+    <button id="deskImport">لصق من الشيت</button>
+  </div>
   <div id="v_me" class="list" hidden>
     <h2>حسابي</h2>
     <div class="item glass"><div class="row"><span class="avatar" id="meAvatar" aria-hidden="true"></span><div class="grow"><h3 id="meName"></h3><p class="muted" id="meStore"></p></div></div></div>
@@ -180,9 +191,9 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 
 <nav class="nav glass" id="nav" hidden>
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>الرئيسية</button>
-  <button data-go="cal"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>التقويم</button>
+  <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
   <button class="add" id="add" aria-label="إضافة خط أو صنف"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg>التحليلات</button>
+  <button data-go="cal"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>التقويم</button>
   <button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>حسابي</button>
 </nav>
 
@@ -201,6 +212,32 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <p id="moveErr" class="late" role="alert"></p>
     <button class="primary" type="submit">تأكيد النقل</button>
     <button type="button" id="moveCancel">إلغاء</button>
+  </form>
+</div>
+
+<div class="sheet" id="deskSheet" hidden>
+  <form id="deskForm" novalidate>
+    <h2 id="deskFormTitle"></h2>
+    <label>الفرع<input id="dBranch" maxlength="60" list="branches" autocomplete="off"></label>
+    <datalist id="branches"></datalist>
+    <label>اسم الجهاز<input id="dName" maxlength="60" autocomplete="off"></label>
+    <label>رقم AnyDesk<input id="dAid" dir="ltr" maxlength="60" autocomplete="off" autocapitalize="off"></label>
+    <label>ملاحظة<input id="dNote" maxlength="120" autocomplete="off"></label>
+    <p id="dErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">حفظ</button>
+    <button type="button" id="dCancel">إلغاء</button>
+    <button type="button" id="dDel" class="late">مسح الجهاز</button>
+  </form>
+</div>
+
+<div class="sheet" id="impSheet" hidden>
+  <form id="impForm" novalidate>
+    <h2>لصق من الشيت</h2>
+    <p class="muted">رتّب الأعمدة كده: الفرع، اسم الجهاز، رقم AnyDesk، ملاحظة. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
+    <textarea id="impText" rows="8" dir="auto"></textarea>
+    <p id="impErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">إضافة الأجهزة</button>
+    <button type="button" id="impCancel">إلغاء</button>
   </form>
 </div>
 
@@ -268,14 +305,14 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&typeof v.name==='string'&&v.kind==='stock'||v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
-const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock').sort((a,b)=>a.due.localeCompare(b.due));
+const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk').sort((a,b)=>a.due.localeCompare(b.due));
 const groupOf=sel=>sel==='bakery'||sel==='dsl'?sel:'';
 const selOf=i=>i.kind==='line'?(groupOf(i.group)||'line'):i.kind;
 const inTab=(i,f)=>f==='all'||selOf(i)===f;
@@ -368,15 +405,7 @@ function render(){
   }
   if(!all.length)cal.append(empty('مفيش مواعيد لسه.'));
 
-  const st=$('statList');st.replaceChildren();
-  const groups={};for(const i of all){const k=i.kind==='line'?i.operator:'اشتراكات';groups[k]=(groups[k]||0)+1}
-  for(const[k,v]of Object.entries(groups)){
-    const c=el('div','item glass'),r=el('div','sec');r.append(el('h3',null,k),el('span','muted',String(v)));
-    const t=el('div'),f=el('div');t.style.cssText='height:10px;border-radius:9px;background:#dfe2f6';f.style.cssText='height:100%;border-radius:9px;background:#6366f1;width:'+(v/all.length*100)+'%';
-    t.append(f);c.append(r,t);st.append(c);
-  }
-  if(subs.length)st.append(el('p','item glass','متوسط مصاريف الاشتراكات في الشهر: '+money(subs.reduce((s,i)=>s+monthly(i),0))));
-  if(!all.length)st.append(empty('التحليلات هتظهر بعد أول إضافة.'));
+  renderDesks();
 
   const due=all.filter(isDue);
   $('dot').hidden=!due.length;$('dot').textContent=due.length;
@@ -387,7 +416,7 @@ function render(){
   const d=detailId&&items.get(detailId);
   $('detail').hidden=!d;$('detailBody').replaceChildren(...(d?[card(d,true)]:[]));
   syncNotifications();
-  for(const v of ['home','cal','stats','me'])$('v_'+v).hidden=v!==view;
+  for(const v of ['home','cal','desk','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
 
 }
@@ -398,6 +427,80 @@ function syncNotifications(){
   const data=JSON.stringify(sorted().map(i=>({name:i.name,due:i.due,before:i.before||0})));
   if(data!==synced){synced=data;window.AndroidApp.sync(data)}
 }
+let branch=null,deskId=null;
+const desks=()=>[...items.values()].filter(i=>i.kind==='desk');
+const branchNames=()=>[...new Set([...desks().map(d=>d.branch),...sorted().filter(i=>i.kind==='line'&&i.group!=='bakery').map(i=>i.name)])].sort((a,b)=>a.localeCompare(b,'ar'));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const cleanAid=v=>{const x=latin(String(v||'')).trim();return /^[\d\s-]+$/.test(x)?x.replace(/[\s-]/g,''):x};
+const okAid=a=>/^\d{9,10}$/.test(a)||/^[\w.-]+@[\w.-]+$/.test(a);
+function connect(d){
+  try{navigator.clipboard&&navigator.clipboard.writeText(d.aid).catch(()=>{})}catch(e){}
+  toast('الرقم اتنسخ. بنفتح AnyDesk…');
+  location.href='anydesk:'+d.aid;
+}
+function renderDesks(){
+  const grid=$('deskGrid');grid.replaceChildren();
+  $('deskBack').hidden=branch===null;$('deskTitle').textContent=branch===null?'AnyDesk':branch;
+  if(branch===null){
+    const names=branchNames();
+    for(const n of names){
+      const b=btn('',()=>{branch=n;render()},'glass dtile');
+      b.append(el('h3',null,n),el('span','muted','الأجهزة: '+desks().filter(d=>d.branch===n).length));grid.append(b);
+    }
+    if(!names.length)grid.append(empty('مفيش فروع لسه. ضيف جهاز أو الزق من الشيت.'));
+    return;
+  }
+  const list=desks().filter(d=>d.branch===branch).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  for(const d of list){
+    const box=el('div','glass dbox'),go=btn('',()=>connect(d),'dtile');
+    go.append(el('h3',null,d.name),el('span','num',d.aid));
+    if(d.note)go.append(el('span','muted',d.note));
+    box.append(go,btn('تعديل',()=>openDesk(d.id)));grid.append(box);
+  }
+  for(let n=list.length;n<5;n++){const b=btn('+ إضافة جهاز',()=>openDesk(null),'glass dtile muted');grid.append(b)}
+}
+function openDesk(id){
+  const d=id&&items.get(id);deskId=id;$('deskForm').reset();$('dErr').textContent='';
+  $('deskFormTitle').textContent=d?'تعديل جهاز':'جهاز جديد';
+  $('dBranch').value=d?d.branch:branch||'';$('dName').value=d?d.name:'';$('dAid').value=d?d.aid:'';$('dNote').value=d?d.note:'';
+  $('branches').replaceChildren(...branchNames().map(n=>new Option(n)));
+  $('dDel').hidden=!d;$('dDel').textContent='مسح الجهاز';$('deskSheet').hidden=false;
+}
+$('deskBack').onclick=()=>{branch=null;render()};
+$('deskAdd').onclick=()=>{if(ready)openDesk(null)};
+$('dCancel').onclick=()=>$('deskSheet').hidden=true;
+$('dDel').onclick=()=>{
+  if($('dDel').textContent==='مسح الجهاز'){$('dDel').textContent='دوس تاني لتأكيد المسح';return}
+  const old=items.get(deskId);$('deskSheet').hidden=true;if(old){put(old.id,null);toast('الجهاز اتمسح',()=>put(old.id,old))}
+};
+$('deskForm').onsubmit=e=>{
+  e.preventDefault();
+  const b=$('dBranch').value.trim(),name=$('dName').value.trim(),aid=cleanAid($('dAid').value);
+  const err=!b?'اكتب اسم الفرع.':!name?'اكتب اسم الجهاز.':!okAid(aid)?'رقم AnyDesk لازم يكون 9 أو 10 أرقام.':'';
+  if(err){$('dErr').textContent=err;return}
+  const id=deskId||newId();$('deskSheet').hidden=true;branch=b;
+  put(id,{id,kind:'desk',branch:b,name,aid,note:$('dNote').value.trim()});toast('اتحفظ');
+};
+$('deskImport').onclick=()=>{if(!ready)return;$('impForm').reset();$('impErr').textContent='';$('impSheet').hidden=false};
+$('impCancel').onclick=()=>$('impSheet').hidden=true;
+$('impForm').onsubmit=async e=>{
+  e.preventDefault();
+  const rows=$('impText').value.split(/\r?\n/).filter(l=>l.trim()),good=[];
+  for(const line of rows){
+    const c=line.split(line.includes('\t')?'\t':/[,،;]/).map(x=>x.trim());
+    const aid=cleanAid(c[2]);
+    if(c[0]&&c[1]&&okAid(aid))good.push({kind:'desk',branch:c[0].slice(0,60),name:c[1].slice(0,60),aid,note:(c[3]||'').slice(0,120)});
+  }
+  if(!good.length){$('impErr').textContent='ملقيتش صفوف صح. اتأكد من ترتيب الأعمدة.';return}
+  $('impSheet').hidden=true;
+  for(const g of good){
+    const old=desks().find(d=>d.aid===g.aid&&d.branch===g.branch),id=old?old.id:newId();
+    items.set(id,{...g,id});persist(id);await queue.get(id);
+  }
+  render();const skipped=rows.length-good.length;
+  toast('اتضاف '+good.length+' جهاز'+(skipped?'، واتساب '+skipped+' صف':''));
+};
+
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify([...items.values()]));localStorage.setItem(KEY+'_p',JSON.stringify(profile))}catch(e){toast('المتصفح ده مش بيحفظ البيانات')}}
 const queue=new Map();
 function persist(id){
@@ -480,7 +583,7 @@ function openForm(id){
   $('del').hidden=!it;$('del').textContent='مسح';$('err').textContent='';syncKind();$('sheet').hidden=false;
 }
 const close=()=>$('sheet').hidden=true;
-$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(ready)openForm(null)};
+$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='desk'?openDesk(null):openForm(null)};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('del').onclick=()=>{
   if($('del').textContent==='مسح'){$('del').textContent='دوس تاني لتأكيد المسح';return}

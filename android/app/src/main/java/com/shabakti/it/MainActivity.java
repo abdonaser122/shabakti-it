@@ -29,7 +29,10 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (r.getUrl().toString().startsWith(HOME)) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) {}
+                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); }
+                catch (Exception e) {
+                    if ("anydesk".equals(r.getUrl().getScheme())) openAnyDesk();
+                }
                 return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -53,6 +56,12 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
         Reminders.schedule(this);
+    }
+
+    private void openAnyDesk() {
+        Intent app = getPackageManager().getLaunchIntentForPackage("com.anydesk.anydeskandroid");
+        if (app != null) startActivity(app);
+        else android.widget.Toast.makeText(this, "AnyDesk مش متثبت على الموبايل", android.widget.Toast.LENGTH_LONG).show();
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
