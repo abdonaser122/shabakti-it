@@ -571,7 +571,7 @@ function startLocal(){
 }
 async function start(){
   render();
-  const local={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+  const local={save:async({filename,data})=>{if(window.AndroidApp){if(!window.AndroidApp.save(filename,data))throw{code:'failed'};return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
   const use=n=>Promise.resolve(n==='downloads'?local:n==='db'?cloud.db:n==='user'?cloud.user:null);
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.shabakti.it'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.shabakti.it'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    lint { checkReleaseBuilds false }
+}

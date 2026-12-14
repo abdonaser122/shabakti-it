@@ -1,0 +1,85 @@
+package com.shabakti.it;
+
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.webkit.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+
+public class MainActivity extends Activity {
+    private static final String HOME = "https://abdonaser122.github.io/shabakti-it/";
+    private WebView web;
+    private ValueCallback<Uri[]> picker;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        web.addJavascriptInterface(new Bridge(), "AndroidApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if (r.getUrl().toString().startsWith(HOME)) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) {}
+                return true;
+            }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (!r.isForMainFrame()) return;
+                v.loadDataWithBaseURL(null, "<html dir='rtl'><body style='font-family:sans-serif;text-align:center;padding-top:40vh'>"
+                    + "<p>مفيش اتصال بالنت</p><a href='" + HOME + "'>حاول تاني</a></body></html>", "text/html", "utf-8", null);
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
+                String accept = String.join(",", p.getAcceptTypes());
+                i.setType(accept.contains("image") ? "image/*" : "*/*");
+                try { startActivityForResult(i, 1); } catch (Exception e) { picker = null; return false; }
+                return true;
+            }
+        });
+        web.loadUrl(HOME);
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code != 1 || picker == null) return;
+        picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        picker = null;
+    }
+
+    @Override public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+
+    private class Bridge {
+        @JavascriptInterface public boolean save(String name, String data) {
+            String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+            try {
+                OutputStream out;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    out = getContentResolver().openOutputStream(
+                        getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v));
+                } else {
+                    out = new FileOutputStream(new File(getExternalFilesDir(null), safe));
+                }
+                try (OutputStream o = out) { o.write(data.getBytes(StandardCharsets.UTF_8)); }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+    }
+}
