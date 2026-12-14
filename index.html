@@ -589,6 +589,12 @@ async function start(){
 }
 const sb=window.supabase.createClient('https://tijqzopxymlyiroyuhjz.supabase.co','sb_publishable_ML79elQQqrc9bWxH0if4mg_Pw4wvRnc');
 let uid=null,writes=0,pending=0,timer=null;
+const LOGIN_KEY='shabakti_login';
+const expired=()=>{try{const t=+localStorage.getItem(LOGIN_KEY);return !t||Date.now()-t>864e5}catch(e){return false}};
+async function endSession(){clearInterval(timer);try{localStorage.removeItem(LOGIN_KEY)}catch(e){}await sb.auth.signOut({scope:'local'});location.reload()}
+const checkDay=()=>{if(uid&&expired()){uid=null;endSession()}};
+setInterval(checkDay,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
 const rowId=id=>id==='_profile'?'_profile_'+uid:id;
 const check=r=>{if(r.error)throw r.error;return r.data};
 async function write(fn){writes++;pending++;try{check(await fn())}finally{pending--}}
@@ -624,11 +630,11 @@ $('authForm').onsubmit=async e=>{
   e.preventDefault();$('authErr').textContent='';$('authBtn').disabled=true;
   const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
   if(error)$('authErr').textContent=error.status===400?'الإيميل أو الباسورد غلط.':'تعذر الدخول. اتأكد من النت.';
-  else{$('pass').value='';await enter(data.session)}
+  else{$('pass').value='';try{localStorage.setItem(LOGIN_KEY,Date.now())}catch(e){}await enter(data.session)}
   $('authBtn').disabled=false;
 };
-$('logout').onclick=async()=>{clearInterval(timer);await sb.auth.signOut();location.reload()};
-sb.auth.getSession().then(({data})=>{if(data.session)enter(data.session)});
+$('logout').onclick=endSession;
+sb.auth.getSession().then(async({data})=>{if(!data.session)return;if(expired())await sb.auth.signOut({scope:'local'});else enter(data.session)});
 })();
 </script>
 
