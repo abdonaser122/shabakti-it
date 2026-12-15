@@ -196,6 +196,22 @@ form h2,.panel h2{margin-bottom:2px}
 .calg .day button{font-size:.66rem;font-weight:600}
 #toast{font-size:.95rem;font-weight:600}
 p.late,p.soon{font-weight:600}
+
+/* brand row cards */
+.dgrid.stack{grid-template-columns:1fr;gap:12px}
+.rc{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;gap:14px;padding:14px 16px;min-height:96px;border-radius:24px;border:0;text-align:start;width:100%;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--bt);box-shadow:0 12px 24px color-mix(in srgb,var(--c2) 40%,transparent)}
+.rc .ic{width:54px;height:54px;border-radius:50%;background:#ffffff40;display:grid;place-items:center;flex:none}
+.rc .ic svg{width:28px;height:28px;stroke:currentColor}
+.rc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rc h3{font-size:1.25rem;color:inherit;overflow-wrap:anywhere}
+.rc .sub{font-size:.95rem;font-weight:600;opacity:.92}
+.rc .big{flex:none;width:78px;height:78px;border-radius:50%;background:#ffffff33;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;margin-inline-end:-6px}
+.rc .big b{font-size:1.6rem;font-weight:700}
+.rc .big small{font-size:.7rem;font-weight:600;opacity:.9}
+.rc.far{background:repeating-linear-gradient(90deg,#f97316 0 18px,#fff 18px 36px);border:2px solid #f97316;box-shadow:0 12px 24px #f9731640}
+.rc.far .ic{background:#fff;color:#ea580c}
+.rc.far .tx>*{background:#fff;color:#c2410c;border-radius:12px;padding:1px 10px;align-self:flex-start}
+.rc.far .big{background:#fff;color:#c2410c}
 /* Farooja: awning stripes */
 .bt.far{background:repeating-linear-gradient(90deg,#f97316 0 16px,#fff 16px 32px);box-shadow:none;border:2px solid #f97316;color:#c2410c}
 .bt.far h3,.bt.far .muted{background:#fff;color:#c2410c;padding:2px 14px;border-radius:99px;opacity:1}
@@ -543,16 +559,29 @@ function syncNotifications(){
 }
 let branch=null,deskId=null,brand=null;
 const BRANDS=[
-  {id:'KUFTA',c:'#dc2626',t:'#fff',alias:['كوفتا']},
-  {id:'REEM',c:'#facc15',t:'#3b2a00',alias:['الريم','ريم']},
-  {id:'LIL',c:'#f97316',t:'#fff',alias:['ليل','ليل كيتشن','lil kitchen']},
-  {id:'Farooja',c:'#f97316',t:'#fff',ring:true,alias:['فروجة','فروجه','farouga','farogah']}];
-const OTHER={id:'_',label:'BAKERY / PREP',c:'#8a4b1f',t:'#fff'};
+  {id:'KUFTA',c:'#dc2626',g:['#f26b6b','#c62828'],t:'#fff',ic:'flame',alias:['كوفتا']},
+  {id:'REEM',c:'#f5b800',g:['#fde047','#f59e0b'],t:'#3b2a00',ic:'crown',alias:['الريم','ريم']},
+  {id:'LIL',c:'#f97316',g:['#fb923c','#ea580c'],t:'#fff',ic:'hat',alias:['ليل','ليل كيتشن','lil kitchen']},
+  {id:'Farooja',c:'#f97316',g:['#f97316','#f97316'],t:'#c2410c',ring:true,ic:'leg',alias:['فروجة','فروجه','farouga','farogah']}];
+const ICONS={
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
+  hat:'<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><path d="M6 17h12"/>',
+  leg:'<path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/>',
+  pot:'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>'};
+const OTHER={id:'_',label:'BAKERY / PREP',c:'#8a4b1f',g:['#b7712f','#6b3a12'],t:'#fff',ic:'pot'};
 const brandOf=n=>{const r=boxes().find(b=>b.name===n);return r&&r.brand||'_'};
 const brandInfo=id=>BRANDS.find(b=>b.id===id)||OTHER;
 const brandByText=x=>{const v=String(x||'').trim().toLowerCase();return BRANDS.find(b=>b.id.toLowerCase()===v||b.alias.includes(v))};
 const brandNames=id=>branchNames().filter(n=>brandOf(n)===id);
-const brandStyle=id=>{const b=brandInfo(id);return '--bc:'+b.c+';--bt:'+b.t};
+const brandStyle=id=>{const b=brandInfo(id);return '--bc:'+b.c+';--bt:'+b.t+';--c1:'+b.g[0]+';--c2:'+b.g[1]};
+function rowCard(id,title,sub,num,label,fn){
+  const B=brandInfo(id),b=btn('',fn,'rc'+(B.ring?' far':''));b.setAttribute('style',brandStyle(id));
+  const ic=el('span','ic');ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[B.ic]+'</svg>';
+  const tx=el('span','tx');tx.append(el('h3',null,title),el('span','sub',sub));
+  const big=el('span','big');big.append(el('b',null,String(num)),el('small',null,label));
+  b.append(ic,tx,big);return b;
+}
 const desks=()=>[...items.values()].filter(i=>i.kind==='desk');
 const boxes=()=>[...items.values()].filter(i=>i.kind==='branch');
 const branchNames=()=>[...new Set([...boxes().map(i=>i.name),...desks().map(d=>d.branch)])].sort((a,b)=>a.localeCompare(b,'ar'));
@@ -608,7 +637,7 @@ function moveInd(){
 }
 addEventListener('resize',moveInd);
 function renderDesks(){
-  const grid=$('deskGrid');grid.replaceChildren();grid.classList.toggle('devs',branch!==null);
+  const grid=$('deskGrid');grid.replaceChildren();grid.classList.remove('stack');grid.classList.toggle('devs',branch!==null);
   $('boxAdd').hidden=branch!==null;$('boxEdit').hidden=branch===null;$('deskAdd').hidden=branch===null;
   $('deskBack').hidden=branch===null&&brand===null;$('deskTitle').textContent=branch!==null?branch:brand!==null?brandInfo(brand).label||brandInfo(brand).id:'AnyDesk';
   const q=$('deskQ').value.trim().toLowerCase().replace(/\s+/g,' '),qd=q.replace(/\s/g,'');
@@ -626,19 +655,18 @@ function renderDesks(){
   if(branch===null&&brand===null){
     const all=branchNames();
     if(!all.length){grid.append(empty('مفيش فروع لسه. دوس «إضافة فرع».'));return}
+    grid.classList.add('stack');
     for(const B of [...BRANDS,OTHER]){
-      const ns=brandNames(B.id);
-      const n=desks().filter(d=>ns.includes(d.branch)).length;
-      const b=btn('',()=>{brand=B.id;if(ns.length===1)branch=ns[0];render()},'dtile bt'+(B.ring?' far':''));b.setAttribute('style',brandStyle(B.id));
-      b.append(el('h3',null,B.label||B.id),el('span','muted','الفروع: '+ns.length+' · الأجهزة: '+n));grid.append(b);
+      const ns=brandNames(B.id),n=desks().filter(d=>ns.includes(d.branch)).length;
+      grid.append(rowCard(B.id,B.label||B.id,ns.length+' فرع',n,'جهاز',()=>{brand=B.id;if(ns.length===1)branch=ns[0];render()}));
     }
     return;
   }
   if(branch===null){
-    const names=brandNames(brand);
+    const names=brandNames(brand);grid.classList.add('stack');
     for(const n of names){
-      const b=btn('',()=>{branch=n;render()},'dtile bt'+(brandInfo(brand).ring?' far':''));b.setAttribute('style',brandStyle(brand));
-      b.append(el('h3',null,n),el('span','muted','الأجهزة: '+desks().filter(d=>d.branch===n).length));grid.append(b);
+      const c=desks().filter(d=>d.branch===n).length;
+      grid.append(rowCard(brand,n,brandInfo(brand).label||brandInfo(brand).id,c,'جهاز',()=>{branch=n;render()}));
     }
     if(!names.length)grid.append(empty('مفيش فروع في العلامة دي. دوس «إضافة فرع».'));
     return;
