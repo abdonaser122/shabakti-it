@@ -113,7 +113,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
-<div id="auth_screen" style="max-width:420px;margin:auto;padding:48px 16px 24px">
+<div id="splash" style="display:flex;justify-content:center;padding-top:30vh"><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px"></div>
+<div id="auth_screen" hidden style="max-width:420px;margin:auto;padding:48px 16px 24px">
   <form id="authForm" class="glass" style="border-radius:26px;background:var(--card);width:100%" novalidate>
     <img src="icon-192.png" alt="لوجو شبكتي" style="width:110px;height:110px;border-radius:26px;align-self:center">
     <h1 style="text-align:center">شبكتي</h1>
@@ -166,6 +167,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   <div id="v_cal" class="list" hidden><h2>التقويم</h2><div id="calList" class="list"></div></div>
   <div id="v_desk" class="list" hidden>
     <div class="sec"><h2 id="deskTitle">AnyDesk</h2><button class="link" id="deskBack" hidden>رجوع للفروع</button></div>
+    <input id="deskQ" type="search" placeholder="بحث بالاسم أو الرقم أو IP" autocomplete="off" style="margin-bottom:10px">
     <div id="deskGrid" class="dgrid"></div>
     <button class="primary" id="boxAdd">إضافة مربع جديد</button>
     <button id="boxEdit" hidden>تغيير اسم المربع</button>
@@ -463,6 +465,18 @@ function renderDesks(){
   const grid=$('deskGrid');grid.replaceChildren();grid.classList.toggle('devs',branch!==null);
   $('boxAdd').hidden=branch!==null;$('boxEdit').hidden=branch===null;$('deskAdd').hidden=branch===null;
   $('deskBack').hidden=branch===null;$('deskTitle').textContent=branch===null?'AnyDesk':branch;
+  const q=$('deskQ').value.trim().toLowerCase().replace(/\s+/g,' '),qd=q.replace(/\s/g,'');
+  if(q){
+    grid.classList.add('devs');$('boxAdd').hidden=$('boxEdit').hidden=$('deskAdd').hidden=$('deskBack').hidden=true;$('deskTitle').textContent='نتائج البحث';
+    const hit=desks().filter(d=>[d.name,d.branch,d.ip||''].some(x=>x.toLowerCase().includes(q))||(qd&&d.aid.includes(qd)));
+    for(const d of hit){
+      const box=el('div','glass mini'),go=btn('',()=>connect(d),'dtile'),pen=btn('✎',()=>openDesk(d.id),'pen');
+      go.append(el('h3',null,d.name),el('span','num',d.aid));if(d.ip)go.append(el('span','num muted',d.ip));go.append(el('span','muted',d.branch));
+      box.append(go,pen);grid.append(box);
+    }
+    if(!hit.length)grid.append(empty('مفيش نتيجة.'));
+    return;
+  }
   if(branch===null){
     const names=branchNames();
     for(const n of names){
@@ -482,6 +496,7 @@ function renderDesks(){
   }
   for(let n=list.length;n<5;n++){const b=btn('+ إضافة جهاز',()=>openDesk(null),'glass dtile muted');grid.append(b)}
 }
+$('deskQ').oninput=()=>renderDesks();
 function openDesk(id){
   const d=id&&items.get(id);deskId=id;$('deskForm').reset();$('dErr').textContent='';
   $('deskFormTitle').textContent=d?'تعديل جهاز':'جهاز جديد';
@@ -490,7 +505,7 @@ function openDesk(id){
   $('dDel').hidden=!d;$('dDel').textContent='مسح الجهاز';$('deskSheet').hidden=false;
 }
 $('deskBack').onclick=()=>{branch=null;render()};
-document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;renderDesks()});
+document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;$('deskQ').value='';renderDesks()});
 let renaming=null;
 function openBox(name){
   renaming=name;$('boxForm').reset();$('boxErr').textContent='';$('boxTitle').textContent=name===null?'مربع جديد':'تغيير اسم المربع';
@@ -795,7 +810,7 @@ async function enter(session){
   const r=await sb.rpc('is_member');
   if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';return}
   if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';return}
-  uid=session.user.id;$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
+  uid=session.user.id;$('splash').hidden=true;$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
   sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}});
 }
 $('authForm').onsubmit=async e=>{
@@ -834,7 +849,18 @@ $('uAdd').onclick=async()=>{
   catch(e){$('uErr').textContent=e.message}
   $('uAdd').disabled=false;
 };
-sb.auth.getSession().then(async({data})=>{if(!data.session)return;if(expired())await sb.auth.signOut({scope:'local'});else enter(data.session)});
+const showLogin=()=>{$('splash').hidden=true;$('auth_screen').hidden=false};
+let fast=false;
+try{
+  const t=JSON.parse(localStorage.getItem('sb-tijqzopxymlyiroyuhjz-auth-token')||'null');
+  if(t&&t.user&&t.user.id&&!expired()){fast=true;uid=t.user.id;$('splash').hidden=true;$('app').hidden=$('nav').hidden=false;start();
+    sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}})}
+}catch(e){}
+sb.auth.getSession().then(async({data})=>{
+  if(!data.session){if(fast){uid=null;await endSession()}else showLogin();return}
+  if(expired()){await sb.auth.signOut({scope:'local'});if(fast)location.reload();else showLogin();return}
+  if(!fast)enter(data.session)
+}).catch(()=>{if(!fast)showLogin()});
 })();
 </script>
 
