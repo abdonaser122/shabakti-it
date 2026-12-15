@@ -79,6 +79,13 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public int versionCode() {
+            try {
+                android.content.pm.PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return Build.VERSION.SDK_INT >= 28 ? (int) p.getLongVersionCode() : p.versionCode;
+            } catch (Exception e) { return 0; }
+        }
+
         @JavascriptInterface public boolean openApp(String pkg) {
             if (!"com.ucare.we".equals(pkg) && !"com.anydesk.anydeskandroid".equals(pkg)) return false;
             try {

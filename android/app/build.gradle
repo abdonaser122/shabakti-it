@@ -6,9 +6,20 @@ android {
         applicationId 'com.shabakti.it'
         minSdk 24
         targetSdk 34
-        versionCode 13
-        versionName '2.2'
+        versionCode 14
+        versionName '2.3'
     }
-    buildTypes { release { signingConfig signingConfigs.debug } }
+    signingConfigs {
+        stable {
+            if (file('release.p12').exists()) {
+                storeFile file('release.p12')
+                storePassword 'shabakti'
+                keyAlias 'shabakti'
+                keyPassword 'shabakti'
+                storeType 'pkcs12'
+            }
+        }
+    }
+    buildTypes { release { signingConfig file('release.p12').exists() ? signingConfigs.stable : signingConfigs.debug } }
     lint { checkReleaseBuilds false }
 }

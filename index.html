@@ -163,6 +163,10 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #splash.out{opacity:0;pointer-events:none}
 @keyframes splashpop{from{opacity:0;transform:scale(.5) rotate(-8deg)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#splash img{animation:none}}
+#updBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px;z-index:50;display:flex;align-items:center;gap:8px;background:#1e1b4b;color:#fff;border-radius:18px;padding:8px 8px 8px 12px;box-shadow:0 12px 28px #1e1b4b66;animation:rise .35s}
+#updBar span{flex:1;font-weight:600;font-size:.92rem}
+#updBar button{min-height:38px;padding:4px 14px;border-radius:14px;font-size:.9rem}
+#updBar #updX{background:#ffffff22;color:#fff;border:0;min-width:38px;padding:0}
 /* compact top bar */
 .topbar{order:-1;justify-content:flex-start;padding:8px 10px;border-radius:22px;background:#ffffffb0;gap:12px}
 .topbar .who{flex:1;min-width:0}
@@ -323,6 +327,9 @@ p.late,p.soon{font-weight:600}
     <button id="restore">استرجاع من نسخة</button>
     <input id="restoreFile" type="file" accept=".json,application/json" hidden>
     <p class="muted">النسخة فيها أرقامك وبيانات خطوطك، فاحفظها في مكان آمن.</p>
+    <p class="muted" id="verLine" dir="auto"></p>
+    <button id="forceUpd">تحديث التطبيق</button>
+    <button id="restoreSnap" hidden>استرجاع النسخة التلقائية</button>
     <button id="logout">تسجيل خروج</button>
   </div>
 </main>
@@ -367,6 +374,16 @@ p.late,p.soon{font-weight:600}
     <button type="button" id="dCancel">إلغاء</button>
     <button type="button" id="dDel" class="late">مسح الجهاز</button>
   </form>
+</div>
+
+<div id="updBar" role="status" hidden><span id="updMsg"></span><button type="button" id="updGo" class="primary"></button><button type="button" id="updX" aria-label="إخفاء">✕</button></div>
+
+<div class="sheet" id="newSheet" hidden>
+  <div class="panel glass" style="display:flex;flex-direction:column;gap:10px;padding:18px">
+    <h2>إيه الجديد في نسخة <span id="newV" dir="ltr"></span></h2>
+    <ul id="newList" style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px"></ul>
+    <button class="primary" type="button" id="newOk">تمام</button>
+  </div>
 </div>
 
 <div class="sheet" id="boxSheet" hidden>
@@ -656,6 +673,60 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
+const APP_V='2.3';
+const NOTES=['فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
+async function hardRefresh(){
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+  location.reload();
+}
+let updShown='';
+function showUpd(kind,msg,label,go){
+  if(updShown===kind||!$('app')||$('app').hidden)return;
+  try{if(kind==='apk'&&localStorage.getItem('shabakti_apk_skip')===String(go.code))return}catch(e){}
+  updShown=kind;$('updMsg').textContent=msg;$('updGo').textContent=label;$('updBar').hidden=false;
+  $('updGo').onclick=()=>{$('updBar').hidden=true;go.run()};
+  $('updX').onclick=()=>{$('updBar').hidden=true;updShown='';if(kind==='apk'){try{localStorage.setItem('shabakti_apk_skip',String(go.code))}catch(e){}}};
+}
+async function checkUpdate(){
+  try{
+    const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j.v&&j.v!==APP_V)return showUpd('web','في تحديث جديد للتطبيق','حدّث',{run:hardRefresh});
+    const have=window.AndroidApp&&AndroidApp.versionCode?AndroidApp.versionCode():0;
+    if(have&&j.apk&&j.apk.code>have)showUpd('apk','فيه نسخة جديدة من ملف التطبيق','نزّل',{code:j.apk.code,run:()=>{location.href=APK_URL}});
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)checkUpdate()},90000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setTimeout(checkUpdate,4000);
+$('forceUpd').onclick=()=>{toast('بنحدّث…');hardRefresh()};
+$('verLine').textContent='نسخة '+APP_V;
+try{
+  const seen=localStorage.getItem('shabakti_seen');
+  if(seen&&seen!==APP_V){$('newV').textContent=APP_V;for(const n of NOTES)$('newList').append(el('li',null,n));setTimeout(()=>$('newSheet').hidden=false,1500)}
+  localStorage.setItem('shabakti_seen',APP_V);
+}catch(e){}
+$('newOk').onclick=()=>$('newSheet').hidden=true;
+const SNAP='shabakti_snap';
+function maybeSnap(){
+  try{
+    if(!ready||!items.size)return;
+    const old=JSON.parse(localStorage.getItem(SNAP)||'null'),day=Date.now()-864e5;
+    if(old&&old.t>day&&old.v===APP_V)return;
+    localStorage.setItem(SNAP,JSON.stringify({t:Date.now(),v:APP_V,items:[...items.values()].filter(v=>valid(v))}));
+    showSnap();
+  }catch(e){}
+}
+function showSnap(){try{const o=JSON.parse(localStorage.getItem(SNAP)||'null');if(o&&o.items&&o.items.length){$('restoreSnap').hidden=false;$('restoreSnap').textContent='استرجاع النسخة التلقائية ('+new Date(o.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')'}}catch(e){}}
+$('restoreSnap').onclick=async()=>{
+  if($('restoreSnap').dataset.sure!=='1'){$('restoreSnap').dataset.sure='1';const o=$('restoreSnap').textContent;$('restoreSnap').textContent='دوس تاني لتأكيد الاسترجاع';setTimeout(()=>{$('restoreSnap').dataset.sure='';$('restoreSnap').textContent=o},4000);return}
+  $('restoreSnap').dataset.sure='';
+  try{const o=JSON.parse(localStorage.getItem(SNAP));const list=o.items.filter(v=>valid(v)&&typeof v.id==='string'&&/^[a-z0-9_]{1,40}$/i.test(v.id));
+    for(const v of list){items.set(v.id,{...v});persist(v.id);await queue.get(v.id)}render();toast('رجّعنا '+list.length+' من النسخة التلقائية')}catch(e){toast('تعذر الاسترجاع')}
+  showSnap();
+};
+showSnap();
 const t0=performance.now();
 function hideSplash(){const sp=$('splash');if(sp.hidden)return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.hidden=true,450)},Math.max(0,1000-(performance.now()-t0)))}
 let lastGo=null;
@@ -1003,7 +1074,7 @@ async function start(){
     if(s.metadata.fromCache&&s.empty&&!ready)return;
     items.clear();for(const d of s.docs){if(d.id==='_profile'){const p=d.data();if(typeof p.name==='string')profile=readProfile(p);continue}const v=d.data();if(valid(v))items.set(d.id,{...v,id:d.id})}
     ready=true;if(!s.metadata.fromCache||profile.name)loaded=true;
-    if(!s.metadata.fromCache){clearTimeout(slow);$('status').textContent=''}
+    if(!s.metadata.fromCache){clearTimeout(slow);$('status').textContent='';setTimeout(maybeSnap,3000)}
     render();
   },()=>{clearTimeout(slow);$('status').textContent='تعذر تحميل بياناتك. اقفل التطبيق وافتحه تاني.'});
 }

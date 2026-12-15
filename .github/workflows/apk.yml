@@ -15,6 +15,11 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - name: Stable signing key (optional secret KEYSTORE_B64)
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/app/release.p12; echo "using stable key"; else echo "no secret, using debug key"; fi
       - run: gradle -p android assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk shabakti.apk
       - run: gh release create "app-${{ github.run_number }}" shabakti.apk --title "شبكتي" --notes "ملف تطبيق الأندرويد"
