@@ -10,11 +10,15 @@
 <title>شبكتي</title>
 <meta name="claude:search" content="تطبيق موبايل بالعربي لتذكير مواعيد دفع الباقات والاشتراكات وحفظ أرقام الخطوط ومواعيد تجديدها. A phone bill and subscription renewal tracker with calendar reminders.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
+@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(fonts/cairo-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+0660-0669}@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(fonts/cairo-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(fonts/cairo-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+0660-0669}@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(fonts/cairo-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+0660-0669}@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
 /* layout: phone app after the user's reference — greeting, 3 glass tiles, violet hero, task rows, bottom tab bar with round add. Single light look. */
 :root{color-scheme:light;--bg:#eef0fb;--card:#ffffffb3;--solid:#fff;--ink:#14163a;--muted:#6b7092;--line:#ffffff;--edge:#dfe2f6;--brand:#6366f1;--brand2:#a78bfa;--on-brand:#fff;--late:#c2253b;--soon:#9a5b00;
---display:"Alexandria",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,sans-serif}
+--display:"Cairo",system-ui,sans-serif;--body:"Cairo",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
 body[data-bg="blue"]{--bg:#eaf4fd;--g1:#cfe6ff;--g2:#d5f0fb}
 body[data-bg="pink"]{--bg:#fdeef4;--g1:#ffdbe8;--g2:#f3ddfb}
@@ -66,7 +70,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .check:hover,.check:focus-visible{background:var(--brand);border-color:var(--brand);color:#fff}
 .more{border:0;background:none;color:var(--muted);padding:0;width:32px;flex:none}
 .late{color:var(--late)}.soon{color:var(--soon)}
-.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;user-select:all}
+.num{font-family:var(--mono);font-size:.92em;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;user-select:all}
 .field{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:6px;border-top:1px solid var(--edge);margin-top:8px}
 .field>div{min-width:0;overflow-wrap:anywhere}
 .field small{display:block;color:var(--muted);font-size:.76rem}
@@ -109,6 +113,14 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1p
 .nav{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;--x:-100px;
  -webkit-mask:radial-gradient(circle 37px at var(--x) -3px,transparent 98%,#000 100%);mask:radial-gradient(circle 37px at var(--x) -3px,transparent 98%,#000 100%)}
 .nav.ready{transition:--x .55s cubic-bezier(.45,1.35,.5,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04);box-shadow:0 0 0 6px #22c55e33}100%{transform:scale(1)}}
+body.enter .item,body.enter .dtile,body.enter .mini,body.enter .calg .day,body.enter .stat,body.enter .empty{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.item.pop{animation:pop .6s ease}
+.check{transition:transform .25s cubic-bezier(.34,1.6,.5,1),background .2s}.check:active{transform:scale(.85)}
+button{transition:transform .15s}button:active{transform:scale(.97)}
+.sheet:not([hidden]) .panel{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){body.enter *,.item.pop,.sheet .panel{animation:none!important}}
 .ind{position:fixed;top:0;left:0;width:54px;height:54px;pointer-events:none;z-index:6;transform:translate(-200px,0)}
 .nav.ready+.ind{transition:transform .55s cubic-bezier(.45,1.35,.5,1)}
 .ind i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#6366f1,#c026d3);box-shadow:0 8px 16px #6366f155}
@@ -369,7 +381,7 @@ function progress(it){
 const locked=i=>!!i.paid&&daysTo(i.due)>Math.max(i.before,3);
 function showDetail(id){detailId=id;$('notif').hidden=true;render()}
 function card(it,full){
-  const n=daysTo(it.due),c=el('article','item glass'),r=el('div','row'),txt=el('div','grow');
+  const n=daysTo(it.due),c=el('article','item glass'+(it.id===popId?' pop':'')),r=el('div','row'),txt=el('div','grow');
   const chk=btn('✓',()=>pay(it.id),locked(it)?'check done':'check');chk.setAttribute('aria-label',(locked(it)?'اتدفع: ':'تم الدفع: ')+it.name);
   txt.append(el('h3',null,it.name),el('p','muted',meta(it)),el('p','muted '+(n<0?'late':isDue(it)?'soon':''),when(n)+' · '+fmtDate(it.due)));
   r.append(chk,txt);c.append(r);
@@ -635,11 +647,12 @@ function unpay(id){
   const it=items.get(id);if(!it||!it.paid)return;
   put(id,{...it,due:it.paid,paid:''});toast('رجّعنا الميعاد '+fmtDate(it.paid));
 }
+let popId=null;
 function pay(id){
   const old=items.get(id);if(!old)return;
   if(locked(old)){toast('اتدفع خلاص. الميعاد الجاي '+fmtDate(old.due));return}
   if(old.cycle==='once'){put(id,null);toast('اتدفع واتشال من القائمة',()=>put(id,old));return}
-  const due=nextDue(old);put(id,{...old,due,paid:old.due});
+  const due=nextDue(old);popId=id;put(id,{...old,due,paid:old.due});setTimeout(()=>popId=null,900);
   toast('الميعاد الجاي '+fmtDate(due),()=>put(id,old));
 }
 
@@ -678,7 +691,14 @@ $('loginForm').onsubmit=e=>{
   $('loginErr').textContent='';view='home';setProfile({...profile,name:n,out:false});
 };
 $('logout').onclick=()=>{$('uname').value=profile.name;setProfile({...profile,out:true})};
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;render();scrollTo(0,0)}});
+let enterT;
+function playEnter(){
+  const b=document.body;b.classList.remove('enter');void b.offsetWidth;
+  for(const c of document.querySelectorAll('#app :is(.item,.dtile,.mini,.day,.stat,.empty)'))c.style.setProperty('--i',Math.min([...c.parentNode.children].indexOf(c),14));
+  b.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>b.classList.remove('enter'),1200);
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;render();scrollTo(0,0);playEnter()}});
+setTimeout(playEnter,300);
 $('bell').onclick=()=>$('notif').hidden=false;
 $('detailClose').onclick=()=>{detailId=null;render()};
 $('detail').onclick=e=>{if(e.target===$('detail')){detailId=null;render()}};
