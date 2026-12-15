@@ -117,14 +117,6 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1p
 .bt .muted{color:inherit;opacity:.85}
 .bt.far{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px var(--bc)}
 .mini{border-top:3px solid var(--bc,transparent)}
-#side{position:fixed;top:0;bottom:0;right:0;width:min(80vw,310px);z-index:9;background:var(--solid);box-shadow:-8px 0 30px #14163a33;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 14px;overflow-y:auto;border-radius:22px 0 0 22px}
-#side.open{transform:none}
-#side h3{margin:0;font-size:1.05rem}
-#side .sidehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#side .now{background:var(--brand);color:#fff;border-radius:14px;padding:8px 12px;font-size:.85rem}
-#side .dev{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:start;padding:10px 12px;border-radius:14px;background:#6366f114;border:0;font:inherit;color:inherit}
-#side .dev b{font-weight:600}
-#sideTab{position:fixed;right:0;top:40%;z-index:8;border:0;background:var(--brand);color:#fff;border-radius:14px 0 0 14px;padding:14px 6px;writing-mode:vertical-rl;font:600 .8rem var(--body);box-shadow:0 6px 14px #6366f155}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04);box-shadow:0 0 0 6px #22c55e33}100%{transform:scale(1)}}
 body.enter .item,body.enter .dtile,body.enter .mini,body.enter .calg .day,body.enter .stat,body.enter .empty{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
@@ -349,9 +341,6 @@ p.late,p.soon{font-weight:600}
     <button type="button" id="dDel" class="late">مسح الجهاز</button>
   </form>
 </div>
-
-<aside id="side" aria-label="أجهزة الفرع"><div class="sidehead"><h3 id="sideTitle"></h3><button type="button" id="sideClose" aria-label="إغلاق">✕</button></div><div class="now" id="sideNow"></div><div id="sideList" style="display:flex;flex-direction:column;gap:8px"></div></aside>
-<button id="sideTab" hidden>أجهزة الفرع</button>
 
 <div class="sheet" id="boxSheet" hidden>
   <form id="boxForm" novalidate>
@@ -588,21 +577,10 @@ const branchNames=()=>[...new Set([...boxes().map(i=>i.name),...desks().map(d=>d
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cleanAid=v=>{const x=latin(String(v||'')).trim();return /^[\d\s-]+$/.test(x)?x.replace(/[\s-]/g,''):x};
 const okAid=a=>/^\d{9,10}$/.test(a)||/^[\w.-]+@[\w.-]+$/.test(a);
-let sideBranch=null,sideDev=null;
-function renderSide(){
-  const d=sideDev;if(!d)return;
-  $('sideTitle').textContent=d.branch;$('sideNow').textContent='متصل دلوقتي: '+d.name;
-  const list=desks().filter(x=>x.branch===d.branch&&x.id!==d.id).sort((a,b)=>a.name.localeCompare(b.name,'ar')),box=$('sideList');box.replaceChildren();
-  for(const x of list){const b=btn('',()=>connect(x),'dev');b.append(el('b',null,x.name),el('span','num',x.aid));if(x.ip)b.append(el('span','num muted',x.ip));box.append(b)}
-  if(!list.length)box.append(el('p','muted','مفيش أجهزة تانية في الفرع ده.'));
-}
-const openSide=o=>{const s=$('side');s.classList.toggle('open',o);$('sideTab').hidden=o||!sideDev}
-$('sideClose').onclick=()=>openSide(false);$('sideTab').onclick=()=>openSide(true);
 function connect(d){
   try{navigator.clipboard&&navigator.clipboard.writeText(d.aid).catch(()=>{})}catch(e){}
-  sideDev=d;renderSide();openSide(true);
   toast('الرقم اتنسخ. بنفتح AnyDesk…');
-  setTimeout(()=>{location.href='anydesk:'+d.aid},350);
+  location.href='anydesk:'+d.aid;
 }
 let calY=new Date().getFullYear(),calM=new Date().getMonth();
 function renderCal(all){
