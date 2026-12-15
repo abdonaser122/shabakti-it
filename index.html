@@ -153,6 +153,54 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #loginForm h1,#loginForm>p{text-align:center}
 #toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));left:16px;right:16px;max-width:488px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
+
+/* typography polish */
+body{line-height:1.55;font-size:16px;font-weight:400;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.35;font-weight:700;letter-spacing:0}
+h1{font-size:1.75rem}h2{font-size:1.3rem}h3{font-size:1.05rem}
+.muted{font-size:.88rem;line-height:1.55;font-weight:500}
+.head p.muted{font-size:.92rem}
+.head h1{margin-block:2px}
+main{gap:18px}
+.sec h2{font-size:1.3rem}
+.link{font-size:.92rem;font-weight:600;color:var(--brand)}
+.stat{padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:1.7rem;line-height:1.2}
+.stat span{font-size:.84rem;font-weight:600}
+.hero{padding:20px;gap:6px}
+.hero p{font-size:.95rem}
+.hero h2{font-size:1.6rem;line-height:1.3}
+.tabs{flex-wrap:wrap}
+.tabs button{font-size:.92rem;font-weight:600;min-height:40px;padding:6px 10px;flex:1 1 auto}
+.item{padding:14px 16px}
+.item h3{margin-bottom:2px}
+.item .muted{margin:0}
+.more{display:none}
+.row{gap:14px}
+button{font-size:1rem;font-weight:600;min-height:46px;line-height:1.3}
+button.primary{font-size:1.05rem}
+.check{font-size:1rem}
+details>summary{font-weight:600}
+label{font-size:.95rem;font-weight:600;gap:6px}
+label input,label select{font-weight:400}
+form h2,.panel h2{margin-bottom:2px}
+.nav button{font-size:.75rem;font-weight:600}
+.field small{font-size:.8rem;font-weight:600}
+.field{padding-block:10px}
+.dtile h3{font-size:1.1rem}
+.dtile .muted{font-size:.84rem}
+.mini h3{font-size:.88rem;line-height:1.4}
+.mini .num{font-size:.72rem}
+.calg .dn{font-size:.78rem;font-weight:600}
+.calg .day b{font-size:.88rem}
+.calg .day button{font-size:.66rem;font-weight:600}
+#toast{font-size:.95rem;font-weight:600}
+p.late,p.soon{font-weight:600}
+/* Farooja: awning stripes */
+.bt.far{background:repeating-linear-gradient(90deg,#f97316 0 16px,#fff 16px 32px);box-shadow:none;border:2px solid #f97316;color:#c2410c}
+.bt.far h3,.bt.far .muted{background:#fff;color:#c2410c;padding:2px 14px;border-radius:99px;opacity:1}
+.bt.far .muted{font-weight:700;border-radius:12px;font-size:.8rem;line-height:1.4;padding:2px 10px}
+.bt.far h3{margin-bottom:4px}
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}</style>
@@ -217,7 +265,6 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <button class="primary" id="boxAdd">إضافة فرع</button>
     <button id="boxEdit" hidden>تغيير اسم الفرع</button>
     <button class="primary" id="deskAdd">إضافة جهاز</button>
-    <button id="deskImport">لصق من الشيت</button>
   </div>
   <div id="v_me" class="list" hidden>
     <h2>حسابي</h2>
@@ -500,7 +547,7 @@ const BRANDS=[
   {id:'REEM',c:'#facc15',t:'#3b2a00',alias:['الريم','ريم']},
   {id:'LIL',c:'#f97316',t:'#fff',alias:['ليل','ليل كيتشن','lil kitchen']},
   {id:'Farooja',c:'#f97316',t:'#fff',ring:true,alias:['فروجة','فروجه','farouga','farogah']}];
-const OTHER={id:'_',label:'غير مصنّف',c:'#64748b',t:'#fff'};
+const OTHER={id:'_',label:'BAKERY / PREP',c:'#8a4b1f',t:'#fff'};
 const brandOf=n=>{const r=boxes().find(b=>b.name===n);return r&&r.brand||'_'};
 const brandInfo=id=>BRANDS.find(b=>b.id===id)||OTHER;
 const brandByText=x=>{const v=String(x||'').trim().toLowerCase();return BRANDS.find(b=>b.id.toLowerCase()===v||b.alias.includes(v))};
@@ -578,9 +625,9 @@ function renderDesks(){
   }
   if(branch===null&&brand===null){
     const all=branchNames();
-    if(!all.length){grid.append(empty('مفيش فروع لسه. دوس «إضافة فرع» أو الزق من الشيت.'));return}
+    if(!all.length){grid.append(empty('مفيش فروع لسه. دوس «إضافة فرع».'));return}
     for(const B of [...BRANDS,OTHER]){
-      const ns=brandNames(B.id);if(!ns.length&&B.id==='_')continue;
+      const ns=brandNames(B.id);
       const n=desks().filter(d=>ns.includes(d.branch)).length;
       const b=btn('',()=>{brand=B.id;if(ns.length===1)branch=ns[0];render()},'dtile bt'+(B.ring?' far':''));b.setAttribute('style',brandStyle(B.id));
       b.append(el('h3',null,B.label||B.id),el('span','muted','الفروع: '+ns.length+' · الأجهزة: '+n));grid.append(b);
@@ -618,7 +665,7 @@ $('deskBack').onclick=()=>{if(branch!==null){const one=brandNames(brand).length=
 document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;brand=null;$('deskQ').value='';renderDesks()});
 let renaming=null;
 function openBox(name){
-  renaming=name;$('boxForm').reset();$('boxBrand').replaceChildren(...BRANDS.map(b=>new Option(b.id,b.id)),new Option('غير مصنّف','_'));$('boxBrand').value=name!==null?brandOf(name):(brand&&brand!=='_'?brand:BRANDS[0].id);$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
+  renaming=name;$('boxForm').reset();$('boxBrand').replaceChildren(...BRANDS.map(b=>new Option(b.id,b.id)),new Option('BAKERY / PREP','_'));$('boxBrand').value=name!==null?brandOf(name):(brand&&brand!=='_'?brand:BRANDS[0].id);$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
   $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح الفرع';$('boxSheet').hidden=false;
 }
 $('boxAdd').onclick=()=>{if(ready)openBox(null)};
@@ -658,7 +705,7 @@ $('deskForm').onsubmit=e=>{
   const id=deskId||newId();$('deskSheet').hidden=true;branch=b;
   put(id,{...items.get(id),id,kind:'desk',branch:b,name,aid,ip:latin($('dIp').value.trim())});toast('اتحفظ');
 };
-$('deskImport').onclick=()=>{if(!ready)return;$('impForm').reset();$('impErr').textContent='';$('impSheet').hidden=false};
+{const di=$('deskImport');if(di)di.onclick=()=>{if(!ready)return;$('impForm').reset();$('impErr').textContent='';$('impSheet').hidden=false};}
 $('impCancel').onclick=()=>$('impSheet').hidden=true;
 $('impForm').onsubmit=async e=>{
   e.preventDefault();
