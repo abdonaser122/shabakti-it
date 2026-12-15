@@ -83,6 +83,13 @@ details:not([open]){display:block}
 .dtile{min-height:110px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center}
 .dbox{display:flex;flex-direction:column;gap:6px;padding:8px}
 .dbox .dtile{border:0;background:none;padding:0;flex:1}
+.dgrid.devs{grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{position:relative;border-radius:14px}
+.mini .dtile{width:100%;min-height:0;border:0;background:none;padding:8px 4px;line-height:1.5}
+.mini h3{font-size:.82rem;padding-inline:14px}
+.mini .num{font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .pen{position:absolute;top:0;left:0;min-height:30px;width:30px;padding:0;border:0;background:none;color:var(--muted)}
+.dgrid.devs>.dtile{min-height:78px;font-size:.8rem;padding:6px}
 textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:10px}
 .check.done,.check.done:hover{background:#15803d;border-color:#15803d;color:#fff}
 .empty{text-align:center;padding:26px 14px}
@@ -160,6 +167,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   <div id="v_desk" class="list" hidden>
     <div class="sec"><h2 id="deskTitle">AnyDesk</h2><button class="link" id="deskBack" hidden>رجوع للفروع</button></div>
     <div id="deskGrid" class="dgrid"></div>
+    <button class="primary" id="boxAdd">إضافة مربع جديد</button>
+    <button id="boxEdit" hidden>تغيير اسم المربع</button>
     <button class="primary" id="deskAdd">إضافة جهاز</button>
     <button id="deskImport">لصق من الشيت</button>
   </div>
@@ -190,8 +199,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 </main>
 
 <nav class="nav glass" id="nav" hidden>
-  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>الرئيسية</button>
   <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
+  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
   <button class="add" id="add" aria-label="إضافة خط أو صنف"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-go="cal"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>التقويم</button>
   <button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>حسابي</button>
@@ -222,7 +231,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <datalist id="branches"></datalist>
     <label>اسم الجهاز<input id="dName" maxlength="60" autocomplete="off"></label>
     <label>رقم AnyDesk<input id="dAid" dir="ltr" maxlength="60" autocomplete="off" autocapitalize="off"></label>
-    <label>ملاحظة<input id="dNote" maxlength="120" autocomplete="off"></label>
+    <label>IP<input id="dIp" dir="ltr" inputmode="decimal" maxlength="45" autocomplete="off"></label>
     <p id="dErr" class="late" role="alert"></p>
     <button class="primary" type="submit">حفظ</button>
     <button type="button" id="dCancel">إلغاء</button>
@@ -230,10 +239,21 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   </form>
 </div>
 
+<div class="sheet" id="boxSheet" hidden>
+  <form id="boxForm" novalidate>
+    <h2 id="boxTitle"></h2>
+    <label>اسم المربع<input id="boxName" maxlength="60" autocomplete="off"></label>
+    <p id="boxErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">حفظ</button>
+    <button type="button" id="boxCancel">إلغاء</button>
+    <button type="button" id="boxDel" class="late">مسح المربع</button>
+  </form>
+</div>
+
 <div class="sheet" id="impSheet" hidden>
   <form id="impForm" novalidate>
     <h2>لصق من الشيت</h2>
-    <p class="muted">رتّب الأعمدة كده: الفرع، اسم الجهاز، رقم AnyDesk، ملاحظة. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
+    <p class="muted">رتّب الأعمدة كده: الفرع، اسم الجهاز، رقم AnyDesk، IP. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
     <textarea id="impText" rows="8" dir="auto"></textarea>
     <p id="impErr" class="late" role="alert"></p>
     <button class="primary" type="submit">إضافة الأجهزة</button>
@@ -305,14 +325,14 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
-const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk').sort((a,b)=>a.due.localeCompare(b.due));
+const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch').sort((a,b)=>a.due.localeCompare(b.due));
 const groupOf=sel=>sel==='bakery'||sel==='dsl'?sel:'';
 const selOf=i=>i.kind==='line'?(groupOf(i.group)||'line'):i.kind;
 const inTab=(i,f)=>f==='all'||selOf(i)===f;
@@ -429,7 +449,8 @@ function syncNotifications(){
 }
 let branch=null,deskId=null;
 const desks=()=>[...items.values()].filter(i=>i.kind==='desk');
-const branchNames=()=>[...new Set([...desks().map(d=>d.branch),...sorted().filter(i=>i.kind==='line'&&i.group!=='bakery').map(i=>i.name)])].sort((a,b)=>a.localeCompare(b,'ar'));
+const boxes=()=>[...items.values()].filter(i=>i.kind==='branch');
+const branchNames=()=>[...new Set([...boxes().map(i=>i.name),...desks().map(d=>d.branch)])].sort((a,b)=>a.localeCompare(b,'ar'));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cleanAid=v=>{const x=latin(String(v||'')).trim();return /^[\d\s-]+$/.test(x)?x.replace(/[\s-]/g,''):x};
 const okAid=a=>/^\d{9,10}$/.test(a)||/^[\w.-]+@[\w.-]+$/.test(a);
@@ -439,7 +460,8 @@ function connect(d){
   location.href='anydesk:'+d.aid;
 }
 function renderDesks(){
-  const grid=$('deskGrid');grid.replaceChildren();
+  const grid=$('deskGrid');grid.replaceChildren();grid.classList.toggle('devs',branch!==null);
+  $('boxAdd').hidden=branch!==null;$('boxEdit').hidden=branch===null;$('deskAdd').hidden=branch===null;
   $('deskBack').hidden=branch===null;$('deskTitle').textContent=branch===null?'AnyDesk':branch;
   if(branch===null){
     const names=branchNames();
@@ -447,26 +469,55 @@ function renderDesks(){
       const b=btn('',()=>{branch=n;render()},'glass dtile');
       b.append(el('h3',null,n),el('span','muted','الأجهزة: '+desks().filter(d=>d.branch===n).length));grid.append(b);
     }
-    if(!names.length)grid.append(empty('مفيش فروع لسه. ضيف جهاز أو الزق من الشيت.'));
+    if(!names.length)grid.append(empty('مفيش مربعات لسه. دوس «إضافة مربع جديد» أو الزق من الشيت.'));
     return;
   }
   const list=desks().filter(d=>d.branch===branch).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   for(const d of list){
-    const box=el('div','glass dbox'),go=btn('',()=>connect(d),'dtile');
+    const box=el('div','glass mini'),go=btn('',()=>connect(d),'dtile'),pen=btn('✎',()=>openDesk(d.id),'pen');
+    pen.setAttribute('aria-label','تعديل '+d.name);
     go.append(el('h3',null,d.name),el('span','num',d.aid));
-    if(d.note)go.append(el('span','muted',d.note));
-    box.append(go,btn('تعديل',()=>openDesk(d.id)));grid.append(box);
+    if(d.ip)go.append(el('span','num muted',d.ip));
+    box.append(go,pen);grid.append(box);
   }
   for(let n=list.length;n<5;n++){const b=btn('+ إضافة جهاز',()=>openDesk(null),'glass dtile muted');grid.append(b)}
 }
 function openDesk(id){
   const d=id&&items.get(id);deskId=id;$('deskForm').reset();$('dErr').textContent='';
   $('deskFormTitle').textContent=d?'تعديل جهاز':'جهاز جديد';
-  $('dBranch').value=d?d.branch:branch||'';$('dName').value=d?d.name:'';$('dAid').value=d?d.aid:'';$('dNote').value=d?d.note:'';
+  $('dBranch').value=d?d.branch:branch||'';$('dName').value=d?d.name:'';$('dAid').value=d?d.aid:'';$('dIp').value=d?d.ip||'':'';
   $('branches').replaceChildren(...branchNames().map(n=>new Option(n)));
   $('dDel').hidden=!d;$('dDel').textContent='مسح الجهاز';$('deskSheet').hidden=false;
 }
 $('deskBack').onclick=()=>{branch=null;render()};
+document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;renderDesks()});
+let renaming=null;
+function openBox(name){
+  renaming=name;$('boxForm').reset();$('boxErr').textContent='';$('boxTitle').textContent=name===null?'مربع جديد':'تغيير اسم المربع';
+  $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح المربع';$('boxSheet').hidden=false;
+}
+$('boxAdd').onclick=()=>{if(ready)openBox(null)};
+$('boxEdit').onclick=()=>openBox(branch);
+$('boxCancel').onclick=()=>$('boxSheet').hidden=true;
+$('boxForm').onsubmit=e=>{
+  e.preventDefault();const name=$('boxName').value.trim(),old=renaming;
+  if(!name){$('boxErr').textContent='اكتب اسم المربع.';return}
+  if(name!==old&&branchNames().includes(name)){$('boxErr').textContent='في مربع بنفس الاسم.';return}
+  $('boxSheet').hidden=true;
+  if(old===null){const id=newId();put(id,{id,kind:'branch',name});toast('المربع اتضاف');return}
+  if(name===old)return;
+  branch=name;
+  const rec=boxes().find(i=>i.name===old),id=rec?rec.id:newId();
+  put(id,{id,kind:'branch',name});
+  for(const d of desks().filter(d=>d.branch===old))put(d.id,{...d,branch:name});
+  toast('الاسم اتغير');
+};
+$('boxDel').onclick=()=>{
+  if(desks().some(d=>d.branch===renaming)){$('boxErr').textContent='امسح أو انقل الأجهزة اللي جواه الأول.';return}
+  if($('boxDel').textContent==='مسح المربع'){$('boxDel').textContent='دوس تاني لتأكيد المسح';return}
+  const recs=boxes().filter(i=>i.name===renaming);$('boxSheet').hidden=true;branch=null;
+  for(const i of recs)put(i.id,null);render();toast('المربع اتمسح');
+};
 $('deskAdd').onclick=()=>{if(ready)openDesk(null)};
 $('dCancel').onclick=()=>$('deskSheet').hidden=true;
 $('dDel').onclick=()=>{
@@ -479,7 +530,7 @@ $('deskForm').onsubmit=e=>{
   const err=!b?'اكتب اسم الفرع.':!name?'اكتب اسم الجهاز.':!okAid(aid)?'رقم AnyDesk لازم يكون 9 أو 10 أرقام.':'';
   if(err){$('dErr').textContent=err;return}
   const id=deskId||newId();$('deskSheet').hidden=true;branch=b;
-  put(id,{id,kind:'desk',branch:b,name,aid,note:$('dNote').value.trim()});toast('اتحفظ');
+  put(id,{...items.get(id),id,kind:'desk',branch:b,name,aid,ip:latin($('dIp').value.trim())});toast('اتحفظ');
 };
 $('deskImport').onclick=()=>{if(!ready)return;$('impForm').reset();$('impErr').textContent='';$('impSheet').hidden=false};
 $('impCancel').onclick=()=>$('impSheet').hidden=true;
@@ -489,13 +540,13 @@ $('impForm').onsubmit=async e=>{
   for(const line of rows){
     const c=line.split(line.includes('\t')?'\t':/[,،;]/).map(x=>x.trim());
     const aid=cleanAid(c[2]);
-    if(c[0]&&c[1]&&okAid(aid))good.push({kind:'desk',branch:c[0].slice(0,60),name:c[1].slice(0,60),aid,note:(c[3]||'').slice(0,120)});
+    if(c[0]&&c[1]&&okAid(aid))good.push({kind:'desk',branch:c[0].slice(0,60),name:c[1].slice(0,60),aid,ip:latin(c[3]||'').slice(0,45)});
   }
   if(!good.length){$('impErr').textContent='ملقيتش صفوف صح. اتأكد من ترتيب الأعمدة.';return}
   $('impSheet').hidden=true;
   for(const g of good){
     const old=desks().find(d=>d.aid===g.aid&&d.branch===g.branch),id=old?old.id:newId();
-    items.set(id,{...g,id});persist(id);await queue.get(id);
+    items.set(id,{...old,...g,id});persist(id);await queue.get(id);
   }
   render();const skipped=rows.length-good.length;
   toast('اتضاف '+good.length+' جهاز'+(skipped?'، واتساب '+skipped+' صف':''));
