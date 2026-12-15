@@ -103,7 +103,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1p
 .calnav{justify-content:space-between}.calnav button{font-size:1.6rem;min-width:44px}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .calg .dn{text-align:center;font-size:.68rem;color:var(--muted);padding:4px 0}
-.calg .day{min-height:72px;border-radius:12px;background:#ffffffb0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.calg .day{min-height:56px;border-radius:12px;background:#ffffffb0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
 .calg .day.out{background:none}
 .calg .day b{font-size:.78rem;font-weight:600}
 .calg .day.today b{background:var(--brand);color:#fff;border-radius:50%;min-width:22px;height:22px;display:grid;place-items:center}
@@ -133,7 +133,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 @keyframes hop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(.8)}100%{transform:translateY(0) scale(1)}}
 .nav button[aria-current="page"] svg{opacity:0}
 @media(prefers-reduced-motion:reduce){.nav.ready,.nav.ready+.ind,.ind.hop i{transition:none;animation:none}}
-.nav .add{width:58px;height:58px;border-radius:50%;justify-self:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#7c6cf5);color:#fff;box-shadow:0 8px 18px #6366f166}
+.nav .add{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;justify-self:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#7c6cf5);color:#fff;box-shadow:0 8px 18px #6366f166}
 .sheet{position:fixed;inset:0;background:#14163a80;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 form,.panel{background:#f5f6ff;width:min(520px,100%);max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:500;min-width:0}
@@ -146,6 +146,23 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));left:16px;right:16px;max-width:488px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 
+.addlbl{font:700 .62rem var(--body);color:#fff;line-height:1;margin-top:-2px;white-space:nowrap}
+.nav .add{flex-direction:column;gap:0}
+.nav .add svg{width:24px!important;height:24px!important}
+.calg .day{border:0;font:inherit;color:inherit;cursor:pointer;justify-content:flex-start;padding-top:6px}
+.calg .day.sel{outline:2px solid var(--brand);background:#6366f114}
+.calg .day .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:34px}
+.calg .day .dots i,.calrow i{width:8px;height:8px;border-radius:50%;display:block}
+.calrow{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;text-align:start;background:#6366f10f;border-radius:14px;padding:10px 12px;min-height:0}
+.calrow .calname{flex:1;font-weight:600}
+.dev-ic{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--bc,#6366f1) 22%,transparent);display:grid;place-items:center;margin-bottom:4px}
+.dev-ic svg{width:18px;height:18px;stroke:var(--brand);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dtile.mini-t{}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(160deg,#6366f1,#a855f7 60%,#c026d3);transition:opacity .4s}
+#splash img{width:112px;height:112px;border-radius:30px;box-shadow:0 20px 40px #1e1b4b55;animation:splashpop .7s cubic-bezier(.34,1.5,.5,1) both}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes splashpop{from{opacity:0;transform:scale(.5) rotate(-8deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}}
 /* compact top bar */
 .topbar{order:-1;justify-content:flex-start;padding:8px 10px;border-radius:22px;background:#ffffffb0;gap:12px}
 .topbar .who{flex:1;min-width:0}
@@ -224,7 +241,7 @@ p.late,p.soon{font-weight:600}
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
-<div id="splash" style="display:flex;justify-content:center;padding-top:30vh"><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px"></div>
+<div id="splash"><img src="icon-192.png" alt=""></div>
 <div id="auth_screen" hidden style="max-width:420px;margin:auto;padding:48px 16px 24px">
   <form id="authForm" class="glass" style="border-radius:26px;background:var(--card);width:100%" novalidate>
     <img src="icon-192.png" alt="لوجو شبكتي" style="width:110px;height:110px;border-radius:26px;align-self:center">
@@ -273,7 +290,8 @@ p.late,p.soon{font-weight:600}
     <div id="list" class="list"></div>
   </div>
 
-  <div id="v_cal" class="list" hidden><h2>التقويم</h2><div class="sec calnav"><button class="link" id="calPrev" aria-label="الشهر السابق">›</button><strong id="calTitle"></strong><button class="link" id="calNext" aria-label="الشهر التالي">‹</button></div><div id="calGrid" class="calg"></div></div>
+  <div id="v_cal" class="list" hidden><h2>التقويم</h2><div class="sec calnav"><button class="link" id="calPrev" aria-label="الشهر السابق">›</button><strong id="calTitle"></strong><button class="link" id="calNext" aria-label="الشهر التالي">‹</button></div><div id="calGrid" class="calg"></div>
+  <div id="calDay" class="glass item list" hidden></div></div>
   <div id="v_desk" class="list" hidden>
     <div class="sec"><h2 id="deskTitle">AnyDesk</h2><button class="link" id="deskBack" hidden>رجوع للفروع</button></div>
     <input id="deskQ" type="search" placeholder="بحث بالاسم أو الرقم أو IP" autocomplete="off" style="margin-bottom:10px">
@@ -312,7 +330,7 @@ p.late,p.soon{font-weight:600}
 <nav class="nav glass" id="nav" hidden>
   <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
-  <button class="add" id="add" aria-label="إضافة خط أو صنف"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="add" id="add" aria-label="إضافة"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg><span class="addlbl" id="addLbl">خط</span></button>
   <button data-go="cal"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>التقويم</button>
   <button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>حسابي</button>
 </nav>
@@ -546,6 +564,7 @@ function render(){
   for(const v of ['home','cal','desk','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   moveInd();requestAnimationFrame(moveInd);
+  $('addLbl').textContent=view==='desk'?(branch===null?'فرع':'جهاز'):view==='cal'?'تذكير':'خط';
 
 }
 
@@ -592,6 +611,18 @@ function connect(d){
   location.href='anydesk:'+d.aid;
 }
 let calY=new Date().getFullYear(),calM=new Date().getMonth();
+const DEVT=n=>{n=String(n).toUpperCase();return n.includes('SERVER')?'server':/^POS/.test(n)||n.includes('POS')?'pos':n.includes('KDS')?'kds':/MANAGER|MANGER/.test(n)?'mgr':'pc'};
+const DEVRANK={server:0,pos:1,kds:2,mgr:3,pc:4};
+const devOrder=(a,b)=>DEVRANK[DEVT(a.name)]-DEVRANK[DEVT(b.name)]||a.name.localeCompare(b.name,'en',{numeric:true});
+const DEVICON={
+  server:'<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/>',
+  pos:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  kds:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  mgr:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>'};
+const devIcon=n=>{const i=el('span','dev-ic');i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+DEVICON[DEVT(n)]+'</svg>';return i};
+const GCOL={'':'#3b82f6',dsl:'#8b5cf6',bakery:'#f97316'},GNAME={'':'فرع 4G',dsl:'فرع DSL',bakery:'مخبز'};
+let calSel=null;
 function renderCal(all){
   const g=$('calGrid');g.replaceChildren();
   $('calTitle').textContent=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(calY,calM,1)));
@@ -601,14 +632,32 @@ function renderCal(all){
   const now=new Date(),todayS=ymd(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
   for(let i=0;i<lead;i++)g.append(el('div','day out'));
   for(let d=1;d<=days;d++){
-    const key=ymd(new Date(Date.UTC(calY,calM,d))),c=el('div','day'+(key===todayS?' today':''));
+    const key=ymd(new Date(Date.UTC(calY,calM,d))),list=by[key]||[];
+    const c=btn('',()=>{calSel=calSel===key?null:key;renderCal(all)},'day'+(key===todayS?' today':'')+(key===calSel?' sel':''));
+    c.setAttribute('aria-label',d+' — '+list.length+' تجديد');
     c.append(el('b',null,String(d)));
-    for(const it of by[key]||[]){const b=btn(it.name,()=>showDetail(it.id),daysTo(key)<0&&!it.paid?'late':'');b.title=it.name;c.append(b)}
+    if(list.length){
+      const dots=el('span','dots');
+      for(const it of list.slice(0,6)){const i=el('i');i.style.background=daysTo(key)<0&&!it.paid?'#dc2626':GCOL[it.group||'']||GCOL[''];dots.append(i)}
+      c.append(dots);
+    }
     g.append(c);
+  }
+  const box=$('calDay');box.replaceChildren();box.hidden=!calSel;
+  if(calSel){
+    const list=by[calSel]||[];
+    box.append(el('h3',null,fmtDate(calSel)));
+    if(!list.length)box.append(el('p','muted','مفيش تجديدات في اليوم ده.'));
+    for(const it of list){
+      const b=btn('',()=>showDetail(it.id),'calrow'),dot=el('i');dot.style.background=GCOL[it.group||'']||GCOL[''];
+      b.append(dot,el('span','calname',it.name),el('span','muted',GNAME[it.group||'']||''));box.append(b);
+    }
   }
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
+const t0=performance.now();
+function hideSplash(){const sp=$('splash');if(sp.hidden)return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.hidden=true,450)},Math.max(0,1000-(performance.now()-t0)))}
 let lastGo=null;
 function moveInd(){
   const nav=$('nav'),cur=nav.querySelector('[aria-current]'),ind=$('ind');
@@ -630,10 +679,10 @@ function renderDesks(){
   const q=$('deskQ').value.trim().toLowerCase().replace(/\s+/g,' '),qd=q.replace(/\s/g,'');
   if(q){
     grid.classList.add('devs');$('boxAdd').hidden=$('boxEdit').hidden=$('deskAdd').hidden=$('deskBack').hidden=true;$('deskTitle').textContent='نتائج البحث';
-    const hit=desks().filter(d=>[d.name,d.branch,d.ip||''].some(x=>x.toLowerCase().includes(q))||(qd&&d.aid.includes(qd)));
+    const hit=desks().sort(devOrder).filter(d=>[d.name,d.branch,d.ip||''].some(x=>x.toLowerCase().includes(q))||(qd&&d.aid.includes(qd)));
     for(const d of hit){
       const box=el('div','glass mini'),go=btn('',()=>connect(d),'dtile'),pen=btn('✎',()=>openDesk(d.id),'pen');
-      go.append(el('h3',null,d.name),el('span','num',d.aid));if(d.ip)go.append(el('span','num muted',d.ip));go.append(el('span','muted',d.branch));
+      go.append(devIcon(d.name),el('h3',null,d.name),el('span','num',d.aid));if(d.ip)go.append(el('span','num muted',d.ip));go.append(el('span','muted',d.branch));
       box.append(go,pen);grid.append(box);
     }
     if(!hit.length)grid.append(empty('مفيش نتيجة.'));
@@ -658,11 +707,11 @@ function renderDesks(){
     if(!names.length)grid.append(empty('مفيش فروع في العلامة دي. دوس «إضافة فرع».'));
     return;
   }
-  const list=desks().filter(d=>d.branch===branch).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  const list=desks().filter(d=>d.branch===branch).sort(devOrder);
   for(const d of list){
     const box=el('div','glass mini'),go=btn('',()=>connect(d),'dtile'),pen=btn('✎',()=>openDesk(d.id),'pen');box.setAttribute('style',brandStyle(brandOf(d.branch)));
     pen.setAttribute('aria-label','تعديل '+d.name);
-    go.append(el('h3',null,d.name),el('span','num',d.aid));
+    go.append(devIcon(d.name),el('h3',null,d.name),el('span','num',d.aid));
     if(d.ip)go.append(el('span','num muted',d.ip));
     box.append(go,pen);grid.append(box);
   }
@@ -995,7 +1044,7 @@ async function enter(session){
   const r=await sb.rpc('is_member');
   if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';return}
   if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';return}
-  uid=session.user.id;$('splash').hidden=true;$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
+  uid=session.user.id;hideSplash();$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
   sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}});
 }
 $('authForm').onsubmit=async e=>{
@@ -1034,11 +1083,11 @@ $('uAdd').onclick=async()=>{
   catch(e){$('uErr').textContent=e.message}
   $('uAdd').disabled=false;
 };
-const showLogin=()=>{$('splash').hidden=true;$('auth_screen').hidden=false};
+const showLogin=()=>{hideSplash();$('auth_screen').hidden=false};
 let fast=false;
 try{
   const t=JSON.parse(localStorage.getItem('sb-tijqzopxymlyiroyuhjz-auth-token')||'null');
-  if(t&&t.user&&t.user.id&&!expired()){fast=true;uid=t.user.id;$('splash').hidden=true;$('app').hidden=$('nav').hidden=false;start();
+  if(t&&t.user&&t.user.id&&!expired()){fast=true;uid=t.user.id;hideSplash();$('app').hidden=$('nav').hidden=false;start();
     sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}})}
 }catch(e){}
 sb.auth.getSession().then(async({data})=>{
