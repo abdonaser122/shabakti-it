@@ -79,6 +79,17 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public boolean openApp(String pkg) {
+            if (!"com.ucare.we".equals(pkg) && !"com.anydesk.anydeskandroid".equals(pkg)) return false;
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                if (i == null) return false;
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
         @JavascriptInterface public void sync(String json) {
             Reminders.save(getApplicationContext(), json);
         }

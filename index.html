@@ -163,6 +163,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #splash.out{opacity:0;pointer-events:none}
 @keyframes splashpop{from{opacity:0;transform:scale(.5) rotate(-8deg)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#splash img{animation:none}}
+.more.show{display:grid;place-items:center;min-height:36px;min-width:36px;padding:0;border-radius:50%;background:#6366f114}
+.paytip{margin:2px 0 0;font-size:.8rem;font-weight:700;color:var(--brand)}
 /* compact top bar */
 .topbar{order:-1;justify-content:flex-start;padding:8px 10px;border-radius:22px;background:#ffffffb0;gap:12px}
 .topbar .who{flex:1;min-width:0}
@@ -475,14 +477,27 @@ function progress(it){
 }
 const locked=i=>!!i.paid&&daysTo(i.due)>Math.max(i.before,3);
 function showDetail(id){detailId=id;$('notif').hidden=true;render()}
+const PAY_PKG='com.ucare.we',PAY_STORE='https://play.google.com/store/apps/details?id=com.ucare.we';
+function payDsl(it){
+  const num=String(it.number||'');
+  try{navigator.clipboard&&num&&navigator.clipboard.writeText(num).catch(()=>{})}catch(e){}
+  let ok=false;
+  try{ok=!!(window.AndroidApp&&AndroidApp.openApp&&AndroidApp.openApp(PAY_PKG))}catch(e){}
+  if(ok){toast(num?'رقم الخط اتنسخ. بنفتح My WE…':'بنفتح My WE…');return}
+  if(window.AndroidApp&&AndroidApp.openApp){toast('تطبيق My WE مش متثبت. بنفتح صفحته…')}
+  else toast(num?'رقم الخط اتنسخ. افتح My WE وادفع.':'افتح My WE وادفع.');
+  setTimeout(()=>{location.href=PAY_STORE},700);
+}
 function card(it,full){
   const n=daysTo(it.due),c=el('article','item glass'+(it.id===popId?' pop':'')),r=el('div','row'),txt=el('div','grow');
   const chk=btn('✓',()=>pay(it.id),locked(it)?'check done':'check');chk.setAttribute('aria-label',(locked(it)?'اتدفع: ':'تم الدفع: ')+it.name);
   txt.append(el('h3',null,it.name),el('p','muted',meta(it)),el('p','muted '+(n<0?'late':isDue(it)?'soon':''),when(n)+' · '+fmtDate(it.due)));
   r.append(chk,txt);c.append(r);
   if(!full){
-    const more=btn('‹',()=>showDetail(it.id),'more');more.setAttribute('aria-label','تفاصيل '+it.name);r.append(more);
-    c.classList.add('tap');c.onclick=e=>{if(!e.target.closest('button'))showDetail(it.id)};
+    const dsl=it.kind==='line'&&it.group==='dsl';
+    const more=btn('‹',()=>showDetail(it.id),'more'+(dsl?' show':''));more.setAttribute('aria-label','تفاصيل '+it.name);r.append(more);
+    if(dsl){txt.append(el('p','paytip','اضغط لدفع الفاتورة في My WE'))}
+    c.classList.add('tap');c.onclick=e=>{if(!e.target.closest('button'))dsl?payDsl(it):showDetail(it.id)};
     return c;
   }
   for(const[k,label]of[['number','رقم الخط'],['router','نوع الراوتر'],['ip','IP'],['login','يوزر الدخول'],['serial','سيريال الشريحة']]){
@@ -496,6 +511,7 @@ function card(it,full){
     }));
     c.append(f);
   }
+  if(it.kind==='line'&&it.group==='dsl')c.append(btn('ادفع الفاتورة في My WE',()=>payDsl(it),'primary'));
   const f=el('div','field');
   f.append(locked(it)?btn('إلغاء آخر دفعة',()=>unpay(it.id)):btn('تم الدفع',()=>pay(it.id),'primary'),btn('نقل',()=>openMove(it.id)),btn('تعديل',()=>openForm(it.id)));c.append(f);
   history(c,it);
