@@ -146,6 +146,16 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));left:16px;right:16px;max-width:488px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 
+/* compact top bar */
+.topbar{order:-1;justify-content:flex-start;padding:8px 10px;border-radius:22px;background:#ffffffb0;gap:12px}
+.topbar .who{flex:1;min-width:0}
+.topbar #avatar{width:44px;height:44px;font-size:1.15rem;box-shadow:0 4px 10px #6366f133}
+.topbar #greet{font-size:.8rem;margin:0;line-height:1.3}
+.topbar h1{font-size:1.1rem;margin:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .round{width:42px;height:42px;flex:none}
+#status:empty{display:none}
+#adminBox>summary{font-weight:700;font-size:1.05rem;cursor:pointer;padding:2px 0}
+#adminBox[open]>summary{margin-bottom:10px}
 /* typography polish */
 body{line-height:1.55;font-size:16px;font-weight:400;-webkit-text-size-adjust:100%}
 h1,h2,h3{line-height:1.35;font-weight:700;letter-spacing:0}
@@ -238,14 +248,12 @@ p.late,p.soon{font-weight:600}
 </div>
 
 <main id="app" hidden>
-  <div class="head">
-    <div><p class="muted" id="greet"></p><h1 id="hello">شبكتي</h1><p class="muted">خليك سابق مواعيد التجديد.</p></div>
+  <div class="head topbar">
     <span class="avatar" id="avatar" aria-hidden="true">م</span>
-  </div>
-  <div class="head" style="order:-1">
+    <div class="who"><p class="muted" id="greet"></p><h1 id="hello">شبكتي</h1></div>
     <button class="round glass" id="bell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span id="dot" hidden></span></button>
-    <span class="muted" id="status" role="status">بنحمّل بياناتك…</span>
   </div>
+  <p class="muted" id="status" role="status">بنحمّل بياناتك…</p>
 
   <div id="v_home" class="list">
     <div class="totals">
@@ -285,12 +293,13 @@ p.late,p.soon{font-weight:600}
     <button id="noPhoto" hidden>مسح الصورة</button>
     </details>
     <div id="admin" class="item glass list" hidden>
-      <h3>المستخدمين</h3>
+      <details id="adminBox"><summary>المستخدمين</summary>
       <div id="userList" class="list"></div>
       <label>إيميل المستخدم الجديد<input id="uEmail" type="email" dir="ltr" autocomplete="off"></label>
       <label>الباسورد (8 حروف على الأقل)<input id="uPass" type="text" dir="ltr" autocomplete="off" autocapitalize="off"></label>
       <button class="primary" id="uAdd">إضافة مستخدم</button>
       <p id="uErr" class="late" role="alert"></p>
+      </details>
     </div>
     <button id="backup" class="primary">تنزيل نسخة احتياطية</button>
     <button id="restore">استرجاع من نسخة</button>
@@ -350,7 +359,7 @@ p.late,p.soon{font-weight:600}
     <p id="boxErr" class="late" role="alert"></p>
     <button class="primary" type="submit">حفظ</button>
     <button type="button" id="boxCancel">إلغاء</button>
-    <button type="button" id="boxDel" class="late">مسح الفرع</button>
+    <button type="button" id="boxDel" class="late">مسح الفرع كامل</button>
   </form>
 </div>
 
@@ -672,7 +681,7 @@ document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{bran
 let renaming=null;
 function openBox(name){
   renaming=name;$('boxForm').reset();$('boxBrand').replaceChildren(...BRANDS.map(b=>new Option(b.id,b.id)),new Option('BAKERY / PREP','_'));$('boxBrand').value=name!==null?brandOf(name):(brand&&brand!=='_'?brand:BRANDS[0].id);$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
-  $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح الفرع';$('boxSheet').hidden=false;
+  $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح الفرع كامل';$('boxErr').textContent='';$('boxSheet').hidden=false;
 }
 $('boxAdd').onclick=()=>{if(ready)openBox(null)};
 $('boxEdit').onclick=()=>openBox(branch);
@@ -692,10 +701,11 @@ $('boxForm').onsubmit=e=>{
   toast('الاسم اتغير');
 };
 $('boxDel').onclick=()=>{
-  if(desks().some(d=>d.branch===renaming)){$('boxErr').textContent='امسح أو انقل الأجهزة اللي جواه الأول.';return}
-  if($('boxDel').textContent==='مسح الفرع'){$('boxDel').textContent='دوس تاني لتأكيد المسح';return}
-  const recs=boxes().filter(i=>i.name===renaming);$('boxSheet').hidden=true;branch=null;
-  for(const i of recs)put(i.id,null);render();toast('المربع اتمسح');
+  const ds=desks().filter(d=>d.branch===renaming),recs=boxes().filter(i=>i.name===renaming);
+  if($('boxDel').textContent!=='دوس تاني لتأكيد المسح'){$('boxDel').textContent='دوس تاني لتأكيد المسح';$('boxErr').textContent=ds.length?'هيتمسح الفرع و'+ds.length+' جهاز جواه.':'هيتمسح الفرع.';return}
+  $('boxSheet').hidden=true;branch=null;
+  const gone=[...recs,...ds];for(const i of gone)put(i.id,null);
+  render();toast('الفرع اتمسح'+(ds.length?' و'+ds.length+' جهاز':''),()=>{for(const i of gone)put(i.id,i)});
 };
 $('deskAdd').onclick=()=>{if(ready)openDesk(null)};
 $('dCancel').onclick=()=>$('deskSheet').hidden=true;
