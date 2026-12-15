@@ -190,8 +190,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <div class="sec"><h2 id="deskTitle">AnyDesk</h2><button class="link" id="deskBack" hidden>رجوع للفروع</button></div>
     <input id="deskQ" type="search" placeholder="بحث بالاسم أو الرقم أو IP" autocomplete="off" style="margin-bottom:10px">
     <div id="deskGrid" class="dgrid"></div>
-    <button class="primary" id="boxAdd">إضافة مربع جديد</button>
-    <button id="boxEdit" hidden>تغيير اسم المربع</button>
+    <button class="primary" id="boxAdd">إضافة فرع</button>
+    <button id="boxEdit" hidden>تغيير اسم الفرع</button>
     <button class="primary" id="deskAdd">إضافة جهاز</button>
     <button id="deskImport">لصق من الشيت</button>
   </div>
@@ -270,7 +270,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <p id="boxErr" class="late" role="alert"></p>
     <button class="primary" type="submit">حفظ</button>
     <button type="button" id="boxCancel">إلغاء</button>
-    <button type="button" id="boxDel" class="late">مسح المربع</button>
+    <button type="button" id="boxDel" class="late">مسح الفرع</button>
   </form>
 </div>
 
@@ -532,7 +532,7 @@ function renderDesks(){
       const b=btn('',()=>{branch=n;render()},'glass dtile');
       b.append(el('h3',null,n),el('span','muted','الأجهزة: '+desks().filter(d=>d.branch===n).length));grid.append(b);
     }
-    if(!names.length)grid.append(empty('مفيش مربعات لسه. دوس «إضافة مربع جديد» أو الزق من الشيت.'));
+    if(!names.length)grid.append(empty('مفيش فروع لسه. دوس «إضافة فرع» أو الزق من الشيت.'));
     return;
   }
   const list=desks().filter(d=>d.branch===branch).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
@@ -557,8 +557,8 @@ $('deskBack').onclick=()=>{branch=null;render()};
 document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;$('deskQ').value='';renderDesks()});
 let renaming=null;
 function openBox(name){
-  renaming=name;$('boxForm').reset();$('boxErr').textContent='';$('boxTitle').textContent=name===null?'مربع جديد':'تغيير اسم المربع';
-  $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح المربع';$('boxSheet').hidden=false;
+  renaming=name;$('boxForm').reset();$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
+  $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح الفرع';$('boxSheet').hidden=false;
 }
 $('boxAdd').onclick=()=>{if(ready)openBox(null)};
 $('boxEdit').onclick=()=>openBox(branch);
@@ -578,7 +578,7 @@ $('boxForm').onsubmit=e=>{
 };
 $('boxDel').onclick=()=>{
   if(desks().some(d=>d.branch===renaming)){$('boxErr').textContent='امسح أو انقل الأجهزة اللي جواه الأول.';return}
-  if($('boxDel').textContent==='مسح المربع'){$('boxDel').textContent='دوس تاني لتأكيد المسح';return}
+  if($('boxDel').textContent==='مسح الفرع'){$('boxDel').textContent='دوس تاني لتأكيد المسح';return}
   const recs=boxes().filter(i=>i.name===renaming);$('boxSheet').hidden=true;branch=null;
   for(const i of recs)put(i.id,null);render();toast('المربع اتمسح');
 };
@@ -698,7 +698,7 @@ function openForm(id){
   $('del').hidden=!it;$('del').textContent='مسح';$('err').textContent='';syncKind();$('sheet').hidden=false;
 }
 const close=()=>$('sheet').hidden=true;
-$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='desk'?openDesk(null):openForm(null)};
+$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('del').onclick=()=>{
   if($('del').textContent==='مسح'){$('del').textContent='دوس تاني لتأكيد المسح';return}
