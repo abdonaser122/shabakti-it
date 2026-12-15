@@ -113,6 +113,18 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1p
 .nav{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;--x:-100px;
  -webkit-mask:radial-gradient(circle 37px at var(--x) -3px,transparent 98%,#000 100%);mask:radial-gradient(circle 37px at var(--x) -3px,transparent 98%,#000 100%)}
 .nav.ready{transition:--x .55s cubic-bezier(.45,1.35,.5,1)}
+.bt{background:var(--bc);color:var(--bt);border-color:transparent}
+.bt .muted{color:inherit;opacity:.85}
+.bt.far{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px var(--bc)}
+.mini{border-top:3px solid var(--bc,transparent)}
+#side{position:fixed;top:0;bottom:0;right:0;width:min(80vw,310px);z-index:9;background:var(--solid);box-shadow:-8px 0 30px #14163a33;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 14px;overflow-y:auto;border-radius:22px 0 0 22px}
+#side.open{transform:none}
+#side h3{margin:0;font-size:1.05rem}
+#side .sidehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#side .now{background:var(--brand);color:#fff;border-radius:14px;padding:8px 12px;font-size:.85rem}
+#side .dev{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:start;padding:10px 12px;border-radius:14px;background:#6366f114;border:0;font:inherit;color:inherit}
+#side .dev b{font-weight:600}
+#sideTab{position:fixed;right:0;top:40%;z-index:8;border:0;background:var(--brand);color:#fff;border-radius:14px 0 0 14px;padding:14px 6px;writing-mode:vertical-rl;font:600 .8rem var(--body);box-shadow:0 6px 14px #6366f155}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04);box-shadow:0 0 0 6px #22c55e33}100%{transform:scale(1)}}
 body.enter .item,body.enter .dtile,body.enter .mini,body.enter .calg .day,body.enter .stat,body.enter .empty{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
@@ -275,10 +287,14 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   </form>
 </div>
 
+<aside id="side" aria-label="أجهزة الفرع"><div class="sidehead"><h3 id="sideTitle"></h3><button type="button" id="sideClose" aria-label="إغلاق">✕</button></div><div class="now" id="sideNow"></div><div id="sideList" style="display:flex;flex-direction:column;gap:8px"></div></aside>
+<button id="sideTab" hidden>أجهزة الفرع</button>
+
 <div class="sheet" id="boxSheet" hidden>
   <form id="boxForm" novalidate>
     <h2 id="boxTitle"></h2>
-    <label>اسم المربع<input id="boxName" maxlength="60" autocomplete="off"></label>
+    <label>اسم الفرع<input id="boxName" maxlength="60" autocomplete="off"></label>
+    <label>العلامة<select id="boxBrand"></select></label>
     <p id="boxErr" class="late" role="alert"></p>
     <button class="primary" type="submit">حفظ</button>
     <button type="button" id="boxCancel">إلغاء</button>
@@ -289,7 +305,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 <div class="sheet" id="impSheet" hidden>
   <form id="impForm" novalidate>
     <h2>لصق من الشيت</h2>
-    <p class="muted">رتّب الأعمدة كده: الفرع، اسم الجهاز، رقم AnyDesk، IP. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
+    <p class="muted">رتّب الأعمدة كده: [العلامة اختياري: KUFTA أو REEM أو LIL أو Farooja]، الفرع، اسم الجهاز، رقم AnyDesk، IP. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
     <textarea id="impText" rows="8" dir="auto"></textarea>
     <p id="impErr" class="late" role="alert"></p>
     <button class="primary" type="submit">إضافة الأجهزة</button>
@@ -478,17 +494,39 @@ function syncNotifications(){
   const data=JSON.stringify(sorted().map(i=>({name:i.name,due:i.due,before:i.before||0})));
   if(data!==synced){synced=data;window.AndroidApp.sync(data)}
 }
-let branch=null,deskId=null;
+let branch=null,deskId=null,brand=null;
+const BRANDS=[
+  {id:'KUFTA',c:'#dc2626',t:'#fff',alias:['كوفتا']},
+  {id:'REEM',c:'#facc15',t:'#3b2a00',alias:['الريم','ريم']},
+  {id:'LIL',c:'#f97316',t:'#fff',alias:['ليل','ليل كيتشن','lil kitchen']},
+  {id:'Farooja',c:'#f97316',t:'#fff',ring:true,alias:['فروجة','فروجه','farouga','farogah']}];
+const OTHER={id:'_',label:'غير مصنّف',c:'#64748b',t:'#fff'};
+const brandOf=n=>{const r=boxes().find(b=>b.name===n);return r&&r.brand||'_'};
+const brandInfo=id=>BRANDS.find(b=>b.id===id)||OTHER;
+const brandByText=x=>{const v=String(x||'').trim().toLowerCase();return BRANDS.find(b=>b.id.toLowerCase()===v||b.alias.includes(v))};
+const brandNames=id=>branchNames().filter(n=>brandOf(n)===id);
+const brandStyle=id=>{const b=brandInfo(id);return '--bc:'+b.c+';--bt:'+b.t};
 const desks=()=>[...items.values()].filter(i=>i.kind==='desk');
 const boxes=()=>[...items.values()].filter(i=>i.kind==='branch');
 const branchNames=()=>[...new Set([...boxes().map(i=>i.name),...desks().map(d=>d.branch)])].sort((a,b)=>a.localeCompare(b,'ar'));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cleanAid=v=>{const x=latin(String(v||'')).trim();return /^[\d\s-]+$/.test(x)?x.replace(/[\s-]/g,''):x};
 const okAid=a=>/^\d{9,10}$/.test(a)||/^[\w.-]+@[\w.-]+$/.test(a);
+let sideBranch=null,sideDev=null;
+function renderSide(){
+  const d=sideDev;if(!d)return;
+  $('sideTitle').textContent=d.branch;$('sideNow').textContent='متصل دلوقتي: '+d.name;
+  const list=desks().filter(x=>x.branch===d.branch&&x.id!==d.id).sort((a,b)=>a.name.localeCompare(b.name,'ar')),box=$('sideList');box.replaceChildren();
+  for(const x of list){const b=btn('',()=>connect(x),'dev');b.append(el('b',null,x.name),el('span','num',x.aid));if(x.ip)b.append(el('span','num muted',x.ip));box.append(b)}
+  if(!list.length)box.append(el('p','muted','مفيش أجهزة تانية في الفرع ده.'));
+}
+const openSide=o=>{const s=$('side');s.classList.toggle('open',o);$('sideTab').hidden=o||!sideDev}
+$('sideClose').onclick=()=>openSide(false);$('sideTab').onclick=()=>openSide(true);
 function connect(d){
   try{navigator.clipboard&&navigator.clipboard.writeText(d.aid).catch(()=>{})}catch(e){}
+  sideDev=d;renderSide();openSide(true);
   toast('الرقم اتنسخ. بنفتح AnyDesk…');
-  location.href='anydesk:'+d.aid;
+  setTimeout(()=>{location.href='anydesk:'+d.aid},350);
 }
 let calY=new Date().getFullYear(),calM=new Date().getMonth();
 function renderCal(all){
@@ -525,7 +563,7 @@ addEventListener('resize',moveInd);
 function renderDesks(){
   const grid=$('deskGrid');grid.replaceChildren();grid.classList.toggle('devs',branch!==null);
   $('boxAdd').hidden=branch!==null;$('boxEdit').hidden=branch===null;$('deskAdd').hidden=branch===null;
-  $('deskBack').hidden=branch===null;$('deskTitle').textContent=branch===null?'AnyDesk':branch;
+  $('deskBack').hidden=branch===null&&brand===null;$('deskTitle').textContent=branch!==null?branch:brand!==null?brandInfo(brand).label||brandInfo(brand).id:'AnyDesk';
   const q=$('deskQ').value.trim().toLowerCase().replace(/\s+/g,' '),qd=q.replace(/\s/g,'');
   if(q){
     grid.classList.add('devs');$('boxAdd').hidden=$('boxEdit').hidden=$('deskAdd').hidden=$('deskBack').hidden=true;$('deskTitle').textContent='نتائج البحث';
@@ -538,18 +576,29 @@ function renderDesks(){
     if(!hit.length)grid.append(empty('مفيش نتيجة.'));
     return;
   }
+  if(branch===null&&brand===null){
+    const all=branchNames();
+    if(!all.length){grid.append(empty('مفيش فروع لسه. دوس «إضافة فرع» أو الزق من الشيت.'));return}
+    for(const B of [...BRANDS,OTHER]){
+      const ns=brandNames(B.id);if(!ns.length&&B.id==='_')continue;
+      const n=desks().filter(d=>ns.includes(d.branch)).length;
+      const b=btn('',()=>{brand=B.id;if(ns.length===1)branch=ns[0];render()},'dtile bt'+(B.ring?' far':''));b.setAttribute('style',brandStyle(B.id));
+      b.append(el('h3',null,B.label||B.id),el('span','muted','الفروع: '+ns.length+' · الأجهزة: '+n));grid.append(b);
+    }
+    return;
+  }
   if(branch===null){
-    const names=branchNames();
+    const names=brandNames(brand);
     for(const n of names){
-      const b=btn('',()=>{branch=n;render()},'glass dtile');
+      const b=btn('',()=>{branch=n;render()},'dtile bt'+(brandInfo(brand).ring?' far':''));b.setAttribute('style',brandStyle(brand));
       b.append(el('h3',null,n),el('span','muted','الأجهزة: '+desks().filter(d=>d.branch===n).length));grid.append(b);
     }
-    if(!names.length)grid.append(empty('مفيش فروع لسه. دوس «إضافة فرع» أو الزق من الشيت.'));
+    if(!names.length)grid.append(empty('مفيش فروع في العلامة دي. دوس «إضافة فرع».'));
     return;
   }
   const list=desks().filter(d=>d.branch===branch).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   for(const d of list){
-    const box=el('div','glass mini'),go=btn('',()=>connect(d),'dtile'),pen=btn('✎',()=>openDesk(d.id),'pen');
+    const box=el('div','glass mini'),go=btn('',()=>connect(d),'dtile'),pen=btn('✎',()=>openDesk(d.id),'pen');box.setAttribute('style',brandStyle(brandOf(d.branch)));
     pen.setAttribute('aria-label','تعديل '+d.name);
     go.append(el('h3',null,d.name),el('span','num',d.aid));
     if(d.ip)go.append(el('span','num muted',d.ip));
@@ -565,11 +614,11 @@ function openDesk(id){
   $('branches').replaceChildren(...branchNames().map(n=>new Option(n)));
   $('dDel').hidden=!d;$('dDel').textContent='مسح الجهاز';$('deskSheet').hidden=false;
 }
-$('deskBack').onclick=()=>{branch=null;render()};
-document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;$('deskQ').value='';renderDesks()});
+$('deskBack').onclick=()=>{if(branch!==null){const one=brandNames(brand).length===1;branch=null;if(one)brand=null}else brand=null;render()};
+document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;brand=null;$('deskQ').value='';renderDesks()});
 let renaming=null;
 function openBox(name){
-  renaming=name;$('boxForm').reset();$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
+  renaming=name;$('boxForm').reset();$('boxBrand').replaceChildren(...BRANDS.map(b=>new Option(b.id,b.id)),new Option('غير مصنّف','_'));$('boxBrand').value=name!==null?brandOf(name):(brand&&brand!=='_'?brand:BRANDS[0].id);$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
   $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح الفرع';$('boxSheet').hidden=false;
 }
 $('boxAdd').onclick=()=>{if(ready)openBox(null)};
@@ -580,11 +629,12 @@ $('boxForm').onsubmit=e=>{
   if(!name){$('boxErr').textContent='اكتب اسم المربع.';return}
   if(name!==old&&branchNames().includes(name)){$('boxErr').textContent='في مربع بنفس الاسم.';return}
   $('boxSheet').hidden=true;
-  if(old===null){const id=newId();put(id,{id,kind:'branch',name});toast('المربع اتضاف');return}
-  if(name===old)return;
-  branch=name;
+  const br=$('boxBrand').value==='_'?'':$('boxBrand').value;
+  if(old===null){const id=newId();put(id,{id,kind:'branch',name,brand:br});brand=br||'_';toast('الفرع اتضاف');return}
+  branch=name;brand=br||'_';
   const rec=boxes().find(i=>i.name===old),id=rec?rec.id:newId();
-  put(id,{id,kind:'branch',name});
+  put(id,{id,kind:'branch',name,brand:br});
+  if(name===old){toast('اتحفظ');return}
   for(const d of desks().filter(d=>d.branch===old))put(d.id,{...d,branch:name});
   toast('الاسم اتغير');
 };
@@ -614,13 +664,16 @@ $('impForm').onsubmit=async e=>{
   e.preventDefault();
   const rows=$('impText').value.split(/\r?\n/).filter(l=>l.trim()),good=[];
   for(const line of rows){
-    const c=line.split(line.includes('\t')?'\t':/[,،;]/).map(x=>x.trim());
+    let c=line.split(line.includes('\t')?'\t':/[,،;]/).map(x=>x.trim());
+    const bd=c.length>=5&&brandByText(c[0]);if(bd)c=c.slice(1);
     const aid=cleanAid(c[2]);
-    if(c[0]&&c[1]&&okAid(aid))good.push({kind:'desk',branch:c[0].slice(0,60),name:c[1].slice(0,60),aid,ip:latin(c[3]||'').slice(0,45)});
+    if(c[0]&&c[1]&&okAid(aid))good.push({kind:'desk',branch:c[0].slice(0,60),name:c[1].slice(0,60),aid,ip:latin(c[3]||'').slice(0,45),_b:bd?bd.id:''});
   }
   if(!good.length){$('impErr').textContent='ملقيتش صفوف صح. اتأكد من ترتيب الأعمدة.';return}
   $('impSheet').hidden=true;
   for(const g of good){
+    if(g._b){const rec=boxes().find(r=>r.name===g.branch);if(!rec||rec.brand!==g._b){const rid=rec?rec.id:newId();items.set(rid,{...rec,id:rid,kind:'branch',name:g.branch,brand:g._b});persist(rid);await queue.get(rid)}}
+    delete g._b;
     const old=desks().find(d=>d.aid===g.aid&&d.branch===g.branch),id=old?old.id:newId();
     items.set(id,{...old,...g,id});persist(id);await queue.get(id);
   }
