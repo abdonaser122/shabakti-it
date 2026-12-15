@@ -105,11 +105,18 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1p
 .calg .day.today b{background:var(--brand);color:#fff;border-radius:50%;min-width:22px;height:22px;display:grid;place-items:center}
 .calg .day button{border:0;background:#6366f126;color:var(--brand);border-radius:6px;font-size:.6rem;line-height:1.25;padding:2px 3px;width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:0;text-align:center}
 .calg .day button.late{background:#dc262622;color:#b91c1c}
-.nav .ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:#6366f11f;transition:transform .45s cubic-bezier(.34,1.45,.5,1),width .45s cubic-bezier(.34,1.45,.5,1);pointer-events:none;z-index:0}
-.nav button{position:relative;z-index:1}
-.nav button[aria-current="page"] svg{transform:translateY(-2px) scale(1.12)}
-.nav button svg{transition:transform .35s cubic-bezier(.34,1.45,.5,1)}
-@media(prefers-reduced-motion:reduce){.nav .ind,.nav button svg{transition:none}}
+@property --x{syntax:'<length>';inherits:false;initial-value:-100px}
+.nav{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;--x:-100px;
+ -webkit-mask:radial-gradient(circle 37px at var(--x) -3px,transparent 98%,#000 100%);mask:radial-gradient(circle 37px at var(--x) -3px,transparent 98%,#000 100%)}
+.nav.ready{transition:--x .55s cubic-bezier(.45,1.35,.5,1)}
+.ind{position:fixed;top:0;left:0;width:54px;height:54px;pointer-events:none;z-index:6;transform:translate(-200px,0)}
+.nav.ready+.ind{transition:transform .55s cubic-bezier(.45,1.35,.5,1)}
+.ind i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#6366f1,#c026d3);box-shadow:0 8px 16px #6366f155}
+.ind svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ind.hop i{animation:hop .55s cubic-bezier(.3,1.2,.5,1)}
+@keyframes hop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(.8)}100%{transform:translateY(0) scale(1)}}
+.nav button[aria-current="page"] svg{opacity:0}
+@media(prefers-reduced-motion:reduce){.nav.ready,.nav.ready+.ind,.ind.hop i{transition:none;animation:none}}
 .nav .add{width:58px;height:58px;border-radius:50%;justify-self:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#7c6cf5);color:#fff;box-shadow:0 8px 18px #6366f166}
 .sheet{position:fixed;inset:0;background:#14163a80;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 form,.panel{background:#f5f6ff;width:min(520px,100%);max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
@@ -214,13 +221,14 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   </div>
 </main>
 
-<nav class="nav glass" id="nav" hidden><span class="ind" id="ind"></span>
+<nav class="nav glass" id="nav" hidden>
   <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
   <button class="add" id="add" aria-label="إضافة خط أو صنف"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-go="cal"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>التقويم</button>
   <button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>حسابي</button>
 </nav>
+<span class="ind" id="ind" hidden></span>
 
 <div class="sheet" id="detail" hidden><div class="panel" role="dialog" aria-label="التفاصيل"><h2>التفاصيل</h2><div id="detailBody" class="list"></div><button id="detailClose">رجوع</button></div></div>
 
@@ -488,10 +496,18 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
+let lastGo=null;
 function moveInd(){
   const nav=$('nav'),cur=nav.querySelector('[aria-current]'),ind=$('ind');
   if(!cur||nav.hidden||!cur.offsetWidth)return;
-  const w=cur.offsetWidth-6;ind.style.width=w+'px';ind.style.transform='translateX('+(cur.offsetLeft+3)+'px)';
+  const cx=cur.offsetLeft+cur.offsetWidth/2;
+  nav.style.setProperty('--x',cx+'px');const r=nav.getBoundingClientRect();ind.hidden=false;ind.style.transform='translate('+(r.left+cx-27)+'px,'+(r.top-24)+'px)';
+  if(lastGo!==cur.dataset.go){
+    ind.replaceChildren();const i=document.createElement('i'),sv=cur.querySelector('svg').cloneNode(true);sv.removeAttribute('style');i.append(sv);ind.append(i);
+    if(lastGo!==null){ind.classList.remove('hop');void ind.offsetWidth;ind.classList.add('hop')}
+    else requestAnimationFrame(()=>requestAnimationFrame(()=>nav.classList.add('ready')));
+    lastGo=cur.dataset.go;
+  }
 }
 addEventListener('resize',moveInd);
 function renderDesks(){
