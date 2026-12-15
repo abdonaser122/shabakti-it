@@ -96,6 +96,20 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1p
 .nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;background:#ffffffe0;z-index:5}
 .nav button{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--muted)}
 .nav button[aria-current="page"]{color:var(--brand);font-weight:600}
+.calnav{justify-content:space-between}.calnav button{font-size:1.6rem;min-width:44px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calg .dn{text-align:center;font-size:.68rem;color:var(--muted);padding:4px 0}
+.calg .day{min-height:72px;border-radius:12px;background:#ffffffb0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.calg .day.out{background:none}
+.calg .day b{font-size:.78rem;font-weight:600}
+.calg .day.today b{background:var(--brand);color:#fff;border-radius:50%;min-width:22px;height:22px;display:grid;place-items:center}
+.calg .day button{border:0;background:#6366f126;color:var(--brand);border-radius:6px;font-size:.6rem;line-height:1.25;padding:2px 3px;width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:0;text-align:center}
+.calg .day button.late{background:#dc262622;color:#b91c1c}
+.nav .ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:#6366f11f;transition:transform .45s cubic-bezier(.34,1.45,.5,1),width .45s cubic-bezier(.34,1.45,.5,1);pointer-events:none;z-index:0}
+.nav button{position:relative;z-index:1}
+.nav button[aria-current="page"] svg{transform:translateY(-2px) scale(1.12)}
+.nav button svg{transition:transform .35s cubic-bezier(.34,1.45,.5,1)}
+@media(prefers-reduced-motion:reduce){.nav .ind,.nav button svg{transition:none}}
 .nav .add{width:58px;height:58px;border-radius:50%;justify-self:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#7c6cf5);color:#fff;box-shadow:0 8px 18px #6366f166}
 .sheet{position:fixed;inset:0;background:#14163a80;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 form,.panel{background:#f5f6ff;width:min(520px,100%);max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
@@ -164,7 +178,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
     <div id="list" class="list"></div>
   </div>
 
-  <div id="v_cal" class="list" hidden><h2>التقويم</h2><div id="calList" class="list"></div></div>
+  <div id="v_cal" class="list" hidden><h2>التقويم</h2><div class="sec calnav"><button class="link" id="calPrev" aria-label="الشهر السابق">›</button><strong id="calTitle"></strong><button class="link" id="calNext" aria-label="الشهر التالي">‹</button></div><div id="calGrid" class="calg"></div></div>
   <div id="v_desk" class="list" hidden>
     <div class="sec"><h2 id="deskTitle">AnyDesk</h2><button class="link" id="deskBack" hidden>رجوع للفروع</button></div>
     <input id="deskQ" type="search" placeholder="بحث بالاسم أو الرقم أو IP" autocomplete="off" style="margin-bottom:10px">
@@ -200,7 +214,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
   </div>
 </main>
 
-<nav class="nav glass" id="nav" hidden>
+<nav class="nav glass" id="nav" hidden><span class="ind" id="ind"></span>
   <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
   <button class="add" id="add" aria-label="إضافة خط أو صنف"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -419,13 +433,7 @@ function render(){
   if(ready&&!shown.length)list.append(empty(filter==='stock'?'المخزن فاضي. ضيف راوتر أو شريحة من علامة +':'مفيش حاجة هنا لسه. ضيفها من علامة +'));
   list.append(...shown.map(i=>i.kind==='stock'?stockCard(i):card(i)));
 
-  const cal=$('calList');cal.replaceChildren();let month='';
-  for(const it of all){
-    const m=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(parse(it.due));
-    if(m!==month){month=m;cal.append(el('p','muted',m))}
-    cal.append(card(it));
-  }
-  if(!all.length)cal.append(empty('مفيش مواعيد لسه.'));
+  renderCal(all);
 
   renderDesks();
 
@@ -440,6 +448,7 @@ function render(){
   syncNotifications();
   for(const v of ['home','cal','desk','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  moveInd();requestAnimationFrame(moveInd);
 
 }
 
@@ -461,6 +470,30 @@ function connect(d){
   toast('الرقم اتنسخ. بنفتح AnyDesk…');
   location.href='anydesk:'+d.aid;
 }
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+function renderCal(all){
+  const g=$('calGrid');g.replaceChildren();
+  $('calTitle').textContent=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(calY,calM,1)));
+  for(const n of ['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'])g.append(el('div','dn',n));
+  const first=new Date(Date.UTC(calY,calM,1)),lead=(first.getUTCDay()+1)%7,days=new Date(Date.UTC(calY,calM+1,0)).getUTCDate();
+  const by={};for(const it of all)(by[it.due]=by[it.due]||[]).push(it);
+  const now=new Date(),todayS=ymd(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
+  for(let i=0;i<lead;i++)g.append(el('div','day out'));
+  for(let d=1;d<=days;d++){
+    const key=ymd(new Date(Date.UTC(calY,calM,d))),c=el('div','day'+(key===todayS?' today':''));
+    c.append(el('b',null,String(d)));
+    for(const it of by[key]||[]){const b=btn(it.name,()=>showDetail(it.id),daysTo(key)<0&&!it.paid?'late':'');b.title=it.name;c.append(b)}
+    g.append(c);
+  }
+}
+$('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
+$('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
+function moveInd(){
+  const nav=$('nav'),cur=nav.querySelector('[aria-current]'),ind=$('ind');
+  if(!cur||nav.hidden||!cur.offsetWidth)return;
+  const w=cur.offsetWidth-6;ind.style.width=w+'px';ind.style.transform='translateX('+(cur.offsetLeft+3)+'px)';
+}
+addEventListener('resize',moveInd);
 function renderDesks(){
   const grid=$('deskGrid');grid.replaceChildren();grid.classList.toggle('devs',branch!==null);
   $('boxAdd').hidden=branch!==null;$('boxEdit').hidden=branch===null;$('deskAdd').hidden=branch===null;
