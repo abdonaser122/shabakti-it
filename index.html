@@ -173,6 +173,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .dlcard .muted{font-size:.95rem}
 .dlic{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;flex:none;box-shadow:0 6px 14px color-mix(in srgb,var(--c2) 35%,transparent)}
 .dlic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rc.dlgreen .big{background:#16a34a!important;box-shadow:0 4px 12px #16a34a55}
+.rc.dlgreen .big,.rc.dlgreen .big *{color:#fff!important}
 .dlbar{height:7px;border-radius:99px;background:#e6e8f6;overflow:hidden}
 .dlbar i{display:block;height:100%;border-radius:99px;background:#16a34a;transition:width .4s}
 #dlList .item:not(.dlcard) h3{font-size:1.12rem}
@@ -855,8 +857,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='3.4';
-const NOTES=['تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='3.5';
+const NOTES=['تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1126,13 +1128,14 @@ function renderDl(){
     const scope=dlBrand===null?all:all.filter(i=>brandNames(dlBrand).includes(i.branch));
     const sl=scope.filter(i=>!dlDone(i)),nbr=new Set(sl.map(i=>i.branch)).size;
     $('dlSub').textContent=sl.length?'باقي '+sl.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر يوم 2 من كل شهر':scope.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
-    const rk=t=>!t.length?1:t.some(i=>!dlDone(i))?0:2;
+    const rk=t=>!t.length?2:t.some(i=>!dlDone(i))?1:0;
     const cnt=t=>{const l=t.filter(i=>!dlDone(i)).length;return t.length&&!l?['✓','خلص']:[String(l),'تحميل']};
     const names=branchNames();
     if(!names.length)list.append(empty('ضيف فروع من صفحة AnyDesk الأول.'));
     for(const{n,t,bid}of names.map(n=>({n,t:all.filter(i=>i.branch===n),bid:brandOf(n)})).sort((a,b)=>rk(a.t)-rk(b.t)||brandRank(a.n)-brandRank(b.n)||a.n.localeCompare(b.n,'ar'))){
       const[num,lab]=cnt(t),B=brandInfo(bid);
-      list.append(rowCard(bid,n,(B.label||B.id)+(t.length?' · '+(t.length-t.filter(i=>!dlDone(i)).length)+' من '+t.length+' اتحمّلوا':' · مفيش تحميلات'),num,lab,()=>{dlBranch=n;render();scrollTo(0,0)}));
+      const rc=rowCard(bid,n,(B.label||B.id)+(t.length?' · '+(t.length-t.filter(i=>!dlDone(i)).length)+' من '+t.length+' اتحمّلوا':' · مفيش تحميلات'),num,lab,()=>{dlBranch=n;render();scrollTo(0,0)});
+      if(num==='✓')rc.classList.add('dlgreen');list.append(rc);
     }
   }else{
     const t=all.filter(i=>i.branch===dlBranch).sort((a,b)=>dlDone(a)-dlDone(b)||a.name.localeCompare(b.name,'ar'));
