@@ -855,8 +855,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='3.0';
-const NOTES=['زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='3.1';
+const NOTES=['صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1091,7 +1091,7 @@ $('saveName').onclick=()=>{
 $('pickPhoto').onclick=()=>$('photo').click();
 /* زرار الرجوع بتاع الموبايل: يرجع خطوة جوه التطبيق بدل ما يقفله */
 let lastK=null,popping=false;
-const navSnap=()=>({view,brand,branch,dlBranch});
+const navSnap=()=>({view,brand,branch,dlBranch,dlBrand});
 function syncHist(){
   const sn=navSnap(),k=JSON.stringify(sn);
   if(lastK===null){window.history.replaceState(sn,'');lastK=k;return}
@@ -1102,11 +1102,11 @@ addEventListener('popstate',e=>{
   const open=[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden);
   if(open.length){for(const x of open)x.hidden=true;detailId=null;window.history.pushState(navSnap(),'');return}
   const st=e.state;if(!st)return;
-  popping=true;view=st.view||'home';brand=st.brand??null;branch=st.branch??null;dlBranch=st.dlBranch??null;lastK=JSON.stringify(navSnap());
+  popping=true;view=st.view||'home';brand=st.brand??null;branch=st.branch??null;dlBranch=st.dlBranch??null;dlBrand=st.dlBrand??null;lastK=JSON.stringify(navSnap());
   render();scrollTo(0,0);popping=false;
 });
 /* تحميلات شهرية: كل تحميل بيتعلّم لشهر معين وبيتصفّر لوحده أول الشهر */
-let dlBranch=null;
+let dlBranch=null,dlBrand=null;
 const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const dls=()=>[...items.values()].filter(i=>i.kind==='dl');
 const dlDone=i=>i.done===ymNow();
@@ -1116,24 +1116,29 @@ function renderDl(){
   const all=dls(),left=all.filter(i=>!dlDone(i)),nb=$('dlBadge');
   nb.hidden=!left.length;nb.textContent=left.length;
   if(view!=='dl')return;
-  if(dlBranch!==null&&!branchNames().includes(dlBranch)&&!all.some(i=>i.branch===dlBranch))dlBranch=null;
+  if(dlBranch!==null&&!branchNames().includes(dlBranch)&&!all.some(i=>i.branch===dlBranch)){dlBranch=null;dlBrand=null}
   const list=$('dlList');list.replaceChildren();
-  $('dlBack').hidden=dlBranch===null;
-  $('dlTitle').textContent=dlBranch===null?'تحميلات':dlBranch;
+  $('dlBack').hidden=dlBranch===null&&dlBrand===null;
+  $('dlTitle').textContent=dlBranch!==null?dlBranch:dlBrand!==null?(brandInfo(dlBrand).label||brandInfo(dlBrand).id):'تحميلات';
+  list.className=dlBranch===null?'dgrid stack':'list';
   if(dlBranch===null){
-    const nbr=new Set(left.map(i=>i.branch)).size;
-    $('dlSub').textContent=left.length?'باقي '+left.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر أول كل شهر':all.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
-    const rows=branchNames().map(n=>{const t=all.filter(i=>i.branch===n);return{n,t,l:t.filter(i=>!dlDone(i)).length}});
-    rows.sort((a,b)=>(b.l>0)-(a.l>0)||brandRank(a.n)-brandRank(b.n)||a.n.localeCompare(b.n,'ar'));
-    if(!rows.length)list.append(empty('ضيف فروع من صفحة AnyDesk الأول.'));
-    for(const r of rows){
-      const bid=brandOf(r.n),bd=brandInfo(bid),a=el('article','item glass tap dlcard'),row=el('div','row'),tx=el('div','grow');
-      a.setAttribute('style',brandStyle(bid));
-      const ic=el('span','dlic');ic.style.color=bid==='Farooja'?'#fff':bd.t;ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[bd.ic]+'</svg>';
-      tx.append(el('h3',null,r.n),el('p','muted',(bid==='_'?'BAKERY':bid)+' · '+(r.t.length?(r.t.length-r.l)+' من '+r.t.length+' اتحمّلوا':'مفيش تحميلات')));
-      row.append(ic,tx,el('span','dlb '+(!r.t.length?'none':r.l?'todo':'ok'),!r.t.length?'—':r.l?String(r.l):'✓'));a.append(row);
-      if(r.t.length){const bar=el('div','dlbar'),f=el('i');f.style.width=Math.round((r.t.length-r.l)/r.t.length*100)+'%';bar.append(f);a.append(bar)}
-      a.onclick=()=>{dlBranch=r.n;render();scrollTo(0,0)};list.append(a);
+    const scope=dlBrand===null?all:all.filter(i=>brandNames(dlBrand).includes(i.branch));
+    const sl=scope.filter(i=>!dlDone(i)),nbr=new Set(sl.map(i=>i.branch)).size;
+    $('dlSub').textContent=sl.length?'باقي '+sl.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر أول كل شهر':scope.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
+    const cnt=t=>{const l=t.filter(i=>!dlDone(i)).length;return t.length&&!l?['✓','خلص']:[String(l),'تحميل']};
+    if(dlBrand===null){
+      if(!branchNames().length)list.append(empty('ضيف فروع من صفحة AnyDesk الأول.'));
+      else for(const B of [...BRANDS,OTHER]){
+        const ns=brandNames(B.id),t=all.filter(i=>ns.includes(i.branch)),[num,lab]=cnt(t);
+        list.append(rowCard(B.id,B.label||B.id,ns.length+' فرع'+(t.length?' · '+(t.length-t.filter(i=>!dlDone(i)).length)+' من '+t.length+' اتحمّلوا':''),num,lab,()=>{dlBrand=B.id;if(ns.length===1)dlBranch=ns[0];render();scrollTo(0,0)}));
+      }
+    }else{
+      const names=brandNames(dlBrand);
+      for(const n of names){
+        const t=all.filter(i=>i.branch===n),[num,lab]=cnt(t);
+        list.append(rowCard(dlBrand,n,t.length?(t.length-t.filter(i=>!dlDone(i)).length)+' من '+t.length+' اتحمّلوا':'مفيش تحميلات',num,lab,()=>{dlBranch=n;render();scrollTo(0,0)}));
+      }
+      if(!names.length)list.append(empty('مفيش فروع في العلامة دي.'));
     }
   }else{
     const t=all.filter(i=>i.branch===dlBranch).sort((a,b)=>dlDone(a)-dlDone(b)||a.name.localeCompare(b.name,'ar'));
@@ -1150,19 +1155,19 @@ function renderDl(){
     }
   }
 }
-function openDl(pre){
+function openDl(pre,brandPre){
   const sel=$('dlTarget');sel.replaceChildren(new Option('كل الفروع','all'));
   const bg=document.createElement('optgroup');bg.label='كل فروع براند';
   for(const b of [...BRANDS,OTHER])if(brandNames(b.id).length)bg.append(new Option('كل '+(b.id==='_'?'BAKERY / PREP':b.id),'b:'+b.id));
   const ng=document.createElement('optgroup');ng.label='فرع واحد';
   for(const n of branchNames())ng.append(new Option(n,'n:'+n));
-  sel.append(bg,ng);sel.value=pre?'n:'+pre:'all';
-  $('dlName').value='';$('dlErr').textContent='';$('dlHint').textContent=pre?'':'اختار «كل الفروع» لو التحميل ده بيتعمل لكل فرع.';
+  sel.append(bg,ng);sel.value=pre?'n:'+pre:brandPre?'b:'+brandPre:'all';
+  $('dlName').value='';$('dlErr').textContent='';$('dlHint').textContent=pre||brandPre?'':'اختار «كل الفروع» لو التحميل ده بيتعمل لكل فرع.';
   $('dlSheet').hidden=false;
 }
-$('dlAdd').onclick=()=>{if(ready)openDl(dlBranch)};
+$('dlAdd').onclick=()=>{if(ready)openDl(dlBranch,dlBrand)};
 $('dlCancel').onclick=()=>$('dlSheet').hidden=true;
-$('dlBack').onclick=()=>{dlBranch=null;render();scrollTo(0,0)};
+$('dlBack').onclick=()=>{if(dlBranch!==null){const one=brandNames(dlBrand).length===1;dlBranch=null;if(one)dlBrand=null}else dlBrand=null;render();scrollTo(0,0)};
 $('dlForm').onsubmit=e=>{
   e.preventDefault();const name=$('dlName').value.trim(),v=$('dlTarget').value;
   if(!name){$('dlErr').textContent='اكتب اسم التحميل.';return}
@@ -1206,7 +1211,7 @@ function playEnter(){
   for(const c of document.querySelectorAll('#app :is(.item,.dtile,.mini,.day,.stat,.empty)'))c.style.setProperty('--i',Math.min([...c.parentNode.children].indexOf(c),14));
   b.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>b.classList.remove('enter'),1200);
 }
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;if(view==='desk'){branch=null;brand=null;$('deskQ').value=''}if(view==='dl'){dlBranch=null}render();scrollTo(0,0);playEnter()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;if(view==='desk'){branch=null;brand=null;$('deskQ').value=''}if(view==='dl'){dlBranch=null;dlBrand=null}render();scrollTo(0,0);playEnter()}});
 setTimeout(playEnter,300);
 $('bell').onclick=()=>$('notif').hidden=false;
 $('detailClose').onclick=()=>{detailId=null;render()};
@@ -1227,7 +1232,7 @@ function openForm(id){
   $('del').hidden=!it;$('del').textContent='مسح';$('err').textContent='';syncKind();$('sheet').hidden=false;
 }
 const close=()=>$('sheet').hidden=true;
-$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='dl'?openDl(dlBranch):view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
+$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='dl'?openDl(dlBranch,dlBrand):view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('del').onclick=()=>{
   if($('del').textContent==='مسح'){$('del').textContent='دوس تاني لتأكيد المسح';return}
