@@ -161,6 +161,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .calg .day span.cn{color:color-mix(in srgb,var(--c) 60%,#000)}
 .calg .day span.cn.late{box-shadow:inset 0 0 0 1.5px #dc2626}
 .odue .orow.branded{border-inline-start:4px solid var(--bc)}
+.stat[aria-pressed=true]{outline:2.5px solid var(--brand);outline-offset:-2px;background:#fff}
 #auth_screen{position:relative;min-height:100dvh;overflow:hidden}
 .authband{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(135deg,#4338ca,#6d4df0 60%,#9b5cf6)}
 .authwrap{position:relative;max-width:400px;margin:auto;padding:calc(34px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
@@ -404,7 +405,7 @@ p.late,p.soon{font-weight:600}
     </div>
     <section id="overdue" class="glass odue" hidden></section>
     <section id="hero" class="hero" aria-live="polite"></section>
-    <div class="tabs" id="tabs">
+    <div class="tabs" id="tabs" hidden>
       <button data-f="all" aria-pressed="true">الكل</button>
       <button data-f="dsl" aria-pressed="false">فروع DSL</button>
       <button data-f="line" aria-pressed="false">فروع 4G</button>
@@ -818,8 +819,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='2.7';
-const NOTES=['لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='2.8';
+const NOTES=['شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1128,10 +1129,10 @@ $('form').onsubmit=e=>{
     number:kind==='line'?latin($('number').value.trim()):'',operator:kind==='line'?$('operator').value:''});
   toast('اتحفظ');
 };
-function setFilter(f){filter=f;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.f===f);render()}
+function setFilter(f){filter=f;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.f===f);for(const b of document.querySelectorAll('.totals .stat'))b.setAttribute('aria-pressed',b.dataset.t===f);render()}
 $('homeBot').onclick=()=>toast($('homeBot').dataset.msg||'');
 $('tabs').onclick=e=>{const f=e.target.dataset.f;if(f)setFilter(f)};
-document.querySelector('.totals').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setFilter(t.dataset.t);$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}};
+document.querySelector('.totals').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setFilter(filter===t.dataset.t?'all':t.dataset.t);$('list').scrollIntoView({behavior:'smooth',block:'start'})}};
 
 $('backup').onclick=()=>{
   if(!ready){toast('استنى لما البيانات تحمّل');return}
