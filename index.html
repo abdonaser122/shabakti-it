@@ -855,8 +855,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='3.1';
-const NOTES=['صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='3.2';
+const NOTES=['في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1125,17 +1125,18 @@ function renderDl(){
     const scope=dlBrand===null?all:all.filter(i=>brandNames(dlBrand).includes(i.branch));
     const sl=scope.filter(i=>!dlDone(i)),nbr=new Set(sl.map(i=>i.branch)).size;
     $('dlSub').textContent=sl.length?'باقي '+sl.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر أول كل شهر':scope.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
+    const rk=t=>!t.length?1:t.some(i=>!dlDone(i))?0:2;
     const cnt=t=>{const l=t.filter(i=>!dlDone(i)).length;return t.length&&!l?['✓','خلص']:[String(l),'تحميل']};
     if(dlBrand===null){
       if(!branchNames().length)list.append(empty('ضيف فروع من صفحة AnyDesk الأول.'));
-      else for(const B of [...BRANDS,OTHER]){
-        const ns=brandNames(B.id),t=all.filter(i=>ns.includes(i.branch)),[num,lab]=cnt(t);
+      else for(const e of [...BRANDS,OTHER].map(B=>{const ns=brandNames(B.id);return{B,ns,t:all.filter(i=>ns.includes(i.branch))}}).sort((a,b)=>rk(a.t)-rk(b.t))){
+        const{B,ns,t}=e,[num,lab]=cnt(t);
         list.append(rowCard(B.id,B.label||B.id,ns.length+' فرع'+(t.length?' · '+(t.length-t.filter(i=>!dlDone(i)).length)+' من '+t.length+' اتحمّلوا':''),num,lab,()=>{dlBrand=B.id;if(ns.length===1)dlBranch=ns[0];render();scrollTo(0,0)}));
       }
     }else{
       const names=brandNames(dlBrand);
-      for(const n of names){
-        const t=all.filter(i=>i.branch===n),[num,lab]=cnt(t);
+      for(const{n,t}of names.map(n=>({n,t:all.filter(i=>i.branch===n)})).sort((a,b)=>rk(a.t)-rk(b.t))){
+        const[num,lab]=cnt(t);
         list.append(rowCard(dlBrand,n,t.length?(t.length-t.filter(i=>!dlDone(i)).length)+' من '+t.length+' اتحمّلوا':'مفيش تحميلات',num,lab,()=>{dlBranch=n;render();scrollTo(0,0)}));
       }
       if(!names.length)list.append(empty('مفيش فروع في العلامة دي.'));
