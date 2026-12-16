@@ -181,6 +181,7 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .dlb.todo{background:#fee2e2;color:#b91c1c}.dlb.ok{background:#dcfce7;color:#15803d}.dlb.none{background:#eef0fb;color:var(--muted)}
 .dlx{min-height:34px;width:34px;padding:0;border:0;background:none;color:var(--muted);font-size:1.4rem;line-height:1;flex:none}
 #dlHint:empty,#dlErr:empty{display:none}
+.dlnote{border-inline-start:5px solid #dc2626}
 #auth_screen{position:relative;min-height:100dvh;overflow:hidden}
 .authband{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(135deg,#4338ca,#6d4df0 60%,#9b5cf6)}
 .authwrap{position:relative;max-width:400px;margin:auto;padding:calc(34px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
@@ -724,9 +725,12 @@ function render(){
     }
     if(late.length>4)od.append(el('p','omore','و '+(late.length-4)+' كمان، شوفهم من «عرض الكل».'));
   }
-  {const hb=$('homeBot'),dueN=all.filter(i=>i.kind==='line'&&isDue(i)).length;
-   hb.dataset.mood=late.length?'sad':dueN?'idle':'happy';
-   hb.dataset.msg=late.length?'في '+late.length+' متأخر. ادفعهم وأنا أفرح.':dueN?'في '+dueN+' قربوا يتجددوا.':'كله مدفوع. شغل نضيف!'}
+  {const hb=$('homeBot'),dueN=all.filter(i=>i.kind==='line'&&isDue(i)).length,dp=dlPending().length,parts=[];
+   hb.dataset.mood=late.length?'sad':dueN||dp?'idle':'happy';
+   if(late.length)parts.push('في '+late.length+' متأخر');
+   if(dueN)parts.push('في '+dueN+' قربوا يتجددوا');
+   if(dp)parts.push('وفي '+dp+' فرع لسه محملش تحميلات');
+   hb.dataset.msg=parts.length?parts.join('، ')+'.':'كله مدفوع ومحمّل. شغل نضيف!'}
   const hero=$('hero');hero.replaceChildren();
   hero.insertAdjacentHTML('beforeend','<svg class="mount" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70L38 22l10 10L66 8l34 62z"/></svg>');
   const first=all[0];
@@ -752,10 +756,18 @@ function render(){
   renderDesks();renderDl();
 
   const due=all.filter(isDue);
-  $('dot').hidden=!due.length;$('dot').textContent=due.length;
-  $('bell').setAttribute('aria-label','الإشعارات: '+due.length);
+  const dpn=dlPending(),bn=due.length+(dpn.length?1:0);
+  $('dot').hidden=!bn;$('dot').textContent=bn;
+  $('bell').setAttribute('aria-label','الإشعارات: '+bn);
   const nl=$('notifList');nl.replaceChildren(...due.map(i=>card(i)));
-  if(!due.length)nl.append(empty('مفيش تنبيهات دلوقتي.'));
+  if(dpn.length){
+    const c=el('article','item glass tap dlnote'),tx=el('div','grow');
+    tx.append(el('h3',null,'تحميلات لسه: '+dpn.length+' فرع'),el('p','muted',dpn.slice(0,6).join('، ')+(dpn.length>6?' و'+(dpn.length-6)+' كمان':'')));
+    const r=el('div','row');r.append(tx);c.append(r);
+    c.onclick=()=>{$('notif').hidden=true;view='dl';dlBranch=null;dlBrand=null;render();scrollTo(0,0);playEnter()};
+    nl.prepend(c);
+  }
+  if(!bn)nl.append(empty('مفيش تنبيهات دلوقتي.'));
 
   const d=detailId&&items.get(detailId);
   $('detail').hidden=!d;$('detailBody').replaceChildren(...(d?[card(d,true)]:[]));
@@ -771,7 +783,14 @@ function render(){
 let synced='';
 function syncNotifications(){
   if(!ready||!window.AndroidApp||!window.AndroidApp.sync)return;
-  const data=JSON.stringify(sorted().map(i=>({name:i.name,due:i.due,before:i.before||0})));
+  const arr=sorted().map(i=>({name:i.name,due:i.due,before:i.before||0}));
+  /* تذكير التحميلات بيشتغل بس من نسخة الـAPK 16 */
+  if((+window.AndroidApp.versionCode?.()||0)>=16){
+    const ym=ymNow(),by={};
+    for(const i of dls())(by[i.branch]??=[]).push(i);
+    for(const n of Object.keys(by))arr.push({dl:1,name:n,ym,total:by[n].length,left:by[n].filter(i=>!dlDone(i)).length});
+  }
+  const data=JSON.stringify(arr);
   if(data!==synced){synced=data;window.AndroidApp.sync(data)}
 }
 let branch=null,deskId=null,brand=null;
@@ -857,8 +876,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='3.5';
-const NOTES=['تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='3.6';
+const NOTES=['الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1113,6 +1132,7 @@ const dlDate=()=>{const d=new Date();d.setDate(d.getDate()-1);return d};/* ال�
 const ymNow=()=>{const d=dlDate();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const dls=()=>[...items.values()].filter(i=>i.kind==='dl');
 const dlDone=i=>i.done===ymNow();
+const dlPending=()=>[...new Set(dls().filter(i=>!dlDone(i)).map(i=>i.branch))];
 const monthName=()=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'}).format(dlDate());
 const brandRank=n=>{const b=brandOf(n),k=BRANDS.findIndex(x=>x.id===b);return k<0?99:k};
 function renderDl(){
