@@ -173,6 +173,10 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .nav .add svg{width:24px!important;height:24px!important}
 .calg .day{border:0;font:inherit;color:inherit;cursor:pointer;justify-content:flex-start;padding-top:6px}
 .calg .day.sel{outline:2px solid var(--brand);background:#6366f114}
+.calg .day{min-height:92px}
+.calg .day .cnames{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
+.calg .day .cn{display:block;font-size:.58rem;font-weight:600;line-height:1.2;padding:2px 3px;border-radius:5px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,#fff);overflow:hidden;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}
+.calg .day .cmore{font-size:.58rem;color:var(--muted);text-align:center}
 .calg .day .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:34px}
 .calg .day .dots i,.calrow i{width:8px;height:8px;border-radius:50%;display:block}
 .calrow{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;text-align:start;background:#6366f10f;border-radius:14px;padding:10px 12px;min-height:0}
@@ -572,7 +576,7 @@ const locked=i=>!!i.paid&&daysTo(i.due)>Math.max(i.before,3);
 function showDetail(id){detailId=id;$('notif').hidden=true;render()}
 function card(it,full){
   const n=daysTo(it.due),c=el('article','item glass'+(it.id===popId?' pop':'')),r=el('div','row'),txt=el('div','grow');
-  const chk=btn('✓',()=>pay(it.id),locked(it)?'check done':'check');chk.setAttribute('aria-label',(locked(it)?'اتدفع: ':'تم الدفع: ')+it.name);
+  const chk=btn('✓',()=>pay(it.id),locked(it)?'check done':'check');chk.setAttribute('aria-label',(locked(it)?'إلغاء الدفع: ':'تم الدفع: ')+it.name);
   txt.append(el('h3',null,it.name),el('p','muted',meta(it)),el('p','muted '+(n<0?'late':isDue(it)?'soon':''),when(n)+' · '+fmtDate(it.due)));
   r.append(chk,txt);c.append(r);
   if(!full){
@@ -732,9 +736,10 @@ function renderCal(all){
     c.setAttribute('aria-label',d+' — '+list.length+' تجديد');
     c.append(el('b',null,String(d)));
     if(list.length){
-      const dots=el('span','dots');
-      for(const it of list.slice(0,6)){const i=el('i');i.style.background=daysTo(key)<0&&!it.paid?'#dc2626':GCOL[it.group||'']||GCOL[''];dots.append(i)}
-      c.append(dots);
+      const nm=el('span','cnames');
+      for(const it of list.slice(0,2)){const i=el('span','cn',it.name),late=daysTo(key)<0&&!it.paid,col=late?'#dc2626':GCOL[it.group||'']||GCOL[''];i.style.cssText='--c:'+col;if(late)i.classList.add('late');nm.append(i)}
+      if(list.length>2){const m=el('span','cmore','+'+(list.length-2));m.dir='ltr';nm.append(m)};
+      c.append(nm);
     }
     g.append(c);
   }
@@ -751,8 +756,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='2.4';
-const NOTES=['شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='2.5';
+const NOTES=['التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -959,12 +964,12 @@ $('undo').onclick=()=>{undoFn&&undoFn();$('toast').hidden=true};
 
 function unpay(id){
   const it=items.get(id);if(!it||!it.paid)return;
-  put(id,{...it,due:it.paid,paid:''});toast('رجّعنا الميعاد '+fmtDate(it.paid));
+  const prev=it;put(id,{...it,due:it.paid,paid:''});toast('رجّعنا الميعاد '+fmtDate(prev.paid),()=>put(id,prev));
 }
 let popId=null;
 function pay(id){
   const old=items.get(id);if(!old)return;
-  if(locked(old)){toast('اتدفع خلاص. الميعاد الجاي '+fmtDate(old.due));return}
+  if(locked(old)){unpay(id);return}
   if(old.cycle==='once'){put(id,null);toast('اتدفع واتشال من القائمة',()=>put(id,old));return}
   const due=nextDue(old);popId=id;put(id,{...old,due,paid:old.due});setTimeout(()=>popId=null,900);
   toast('الميعاد الجاي '+fmtDate(due),()=>put(id,old));
