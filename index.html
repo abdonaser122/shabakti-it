@@ -162,6 +162,13 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .calg .day span.cn.late{box-shadow:inset 0 0 0 1.5px #dc2626}
 .odue .orow.branded{border-inline-start:4px solid var(--bc)}
 .stat[aria-pressed=true]{outline:2.5px solid var(--brand);outline-offset:-2px;background:#fff}
+.nav button{position:relative}
+.nbadge{position:absolute;top:-4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#dc2626;color:#fff;font-size:.65rem;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.nav button[aria-current] .nbadge{display:none}
+.dlb{min-width:46px;height:34px;padding:0 10px;border-radius:99px;display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+.dlb.todo{background:#fee2e2;color:#b91c1c}.dlb.ok{background:#dcfce7;color:#15803d}.dlb.none{background:#eef0fb;color:var(--muted)}
+.dlx{min-height:34px;width:34px;padding:0;border:0;background:none;color:var(--muted);font-size:1.4rem;line-height:1;flex:none}
+#dlHint:empty,#dlErr:empty{display:none}
 #auth_screen{position:relative;min-height:100dvh;overflow:hidden}
 .authband{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(135deg,#4338ca,#6d4df0 60%,#9b5cf6)}
 .authwrap{position:relative;max-width:400px;margin:auto;padding:calc(34px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
@@ -425,8 +432,15 @@ p.late,p.soon{font-weight:600}
     <button id="boxEdit" hidden>تغيير اسم الفرع</button>
     <button class="primary" id="deskAdd">إضافة جهاز</button>
   </div>
+  <div id="v_dl" class="list" hidden>
+    <div class="sec"><h2 id="dlTitle">تحميلات</h2><button class="link" id="dlBack" hidden>رجوع للفروع</button></div>
+    <p class="muted" id="dlSub"></p>
+    <input id="dlQ" type="search" placeholder="دوّر على فرع" autocomplete="off">
+    <div id="dlList" class="list"></div>
+    <button class="primary" id="dlAdd">إضافة تحميل</button>
+  </div>
   <div id="v_me" class="list" hidden>
-    <h2>حسابي</h2>
+    <div class="sec"><h2>حسابي</h2><button class="link" data-go="home">رجوع ‹</button></div>
     <div class="item glass"><div class="row"><span class="avatar" id="meAvatar" aria-hidden="true"></span><div class="grow"><h3 id="meName"></h3><p class="muted" id="meStore"></p></div></div></div>
     <details id="edit"><summary>تعديل الحساب</summary>
     <label>الاسم<input id="newName" maxlength="30" autocomplete="off" dir="auto"></label>
@@ -460,7 +474,7 @@ p.late,p.soon{font-weight:600}
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
   <button class="add" id="add" aria-label="إضافة"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg><span class="addlbl" id="addLbl">خط</span></button>
   <button data-go="cal"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>التقويم</button>
-  <button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>حسابي</button>
+  <button data-go="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>تحميلات<span class="nbadge" id="dlBadge" hidden></span></button>
 </nav>
 <span class="ind" id="ind" hidden></span>
 
@@ -516,6 +530,19 @@ p.late,p.soon{font-weight:600}
     <button class="primary" type="submit">حفظ</button>
     <button type="button" id="boxCancel">إلغاء</button>
     <button type="button" id="boxDel" class="late">مسح الفرع كامل</button>
+  </form>
+</div>
+
+<div class="sheet" id="dlSheet" hidden>
+  <form id="dlForm" novalidate>
+    <h2>إضافة تحميل</h2>
+    <label>الفرع<select id="dlTarget"></select></label>
+    <label>التحميل<input id="dlName" maxlength="60" autocomplete="off" list="dlNames" placeholder="مثلاً: adapter printer"></label>
+    <datalist id="dlNames"></datalist>
+    <p class="muted" id="dlHint"></p>
+    <p id="dlErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">إضافة</button>
+    <button type="button" id="dlCancel">إلغاء</button>
   </form>
 </div>
 
@@ -594,14 +621,14 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
-const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch').sort((a,b)=>a.due.localeCompare(b.due));
+const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl').sort((a,b)=>a.due.localeCompare(b.due));
 const BRX=[['KUFTA',/kufta|كوفت/i],['REEM',/\breem\b|ريم/i],['LIL',/\blil\b|ليل/i],['Farooja',/farooja|farouga|farogah|فروج/i]];
 function lineBrand(it){
   if(!it||it.kind!=='line')return null;
@@ -712,7 +739,7 @@ function render(){
 
   renderCal(all);
 
-  renderDesks();
+  renderDesks();renderDl();
 
   const due=all.filter(isDue);
   $('dot').hidden=!due.length;$('dot').textContent=due.length;
@@ -723,10 +750,10 @@ function render(){
   const d=detailId&&items.get(detailId);
   $('detail').hidden=!d;$('detailBody').replaceChildren(...(d?[card(d,true)]:[]));
   syncNotifications();
-  for(const v of ['home','cal','desk','me'])$('v_'+v).hidden=v!==view;
+  for(const v of ['home','cal','desk','dl','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   moveInd();requestAnimationFrame(moveInd);
-  $('addLbl').textContent=view==='desk'?(branch===null?'فرع':'جهاز'):view==='cal'?'تذكير':'خط';
+  $('addLbl').textContent=view==='dl'?'تحميل':view==='desk'?(branch===null?'فرع':'جهاز'):view==='cal'?'تذكير':'خط';
 
 }
 
@@ -819,8 +846,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='2.8';
-const NOTES=['شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='2.9';
+const NOTES=['صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -878,7 +905,8 @@ function hideSplash(){const sp=$('splash');if(sp.hidden)return;setTimeout(()=>{s
 let lastGo=null;
 function moveInd(){
   const nav=$('nav'),cur=nav.querySelector('[aria-current]'),ind=$('ind');
-  if(!cur||nav.hidden||!cur.offsetWidth)return;
+  if(!cur){ind.hidden=true;nav.style.setProperty('--x','-100px');lastGo=null;return}
+  if(nav.hidden||!cur.offsetWidth)return;
   const cx=cur.offsetLeft+cur.offsetWidth/2;
   nav.style.setProperty('--x',cx+'px');const r=nav.getBoundingClientRect();ind.hidden=false;ind.style.transform='translate('+(r.left+cx-27)+'px,'+(r.top-24)+'px)';
   if(lastGo!==cur.dataset.go){
@@ -964,13 +992,14 @@ $('boxForm').onsubmit=e=>{
   put(id,{id,kind:'branch',name,brand:br});
   if(name===old){toast('اتحفظ');return}
   for(const d of desks().filter(d=>d.branch===old))put(d.id,{...d,branch:name});
+  for(const d of dls().filter(d=>d.branch===old))put(d.id,{...d,branch:name});
   toast('الاسم اتغير');
 };
 $('boxDel').onclick=()=>{
   const ds=desks().filter(d=>d.branch===renaming),recs=boxes().filter(i=>i.name===renaming);
   if($('boxDel').textContent!=='دوس تاني لتأكيد المسح'){$('boxDel').textContent='دوس تاني لتأكيد المسح';$('boxErr').textContent=ds.length?'هيتمسح الفرع و'+ds.length+' جهاز جواه.':'هيتمسح الفرع.';return}
   $('boxSheet').hidden=true;branch=null;
-  const gone=[...recs,...ds];for(const i of gone)put(i.id,null);
+  const gone=[...recs,...ds,...dls().filter(d=>d.branch===renaming)];for(const i of gone)put(i.id,null);
   render();toast('الفرع اتمسح'+(ds.length?' و'+ds.length+' جهاز':''),()=>{for(const i of gone)put(i.id,i)});
 };
 $('deskAdd').onclick=()=>{if(ready)openDesk(null)};
@@ -1051,8 +1080,82 @@ $('saveName').onclick=()=>{
   setProfile({...profile,name:n});toast('الاسم اتغير');
 };
 $('pickPhoto').onclick=()=>$('photo').click();
-{const av=$('avatar');av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','تغيير صورة البروفيل');av.style.cursor='pointer';
-av.onclick=()=>$('photo').click();av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photo').click()}};}
+/* تحميلات شهرية: كل تحميل بيتعلّم لشهر معين وبيتصفّر لوحده أول الشهر */
+let dlBranch=null;
+const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const dls=()=>[...items.values()].filter(i=>i.kind==='dl');
+const dlDone=i=>i.done===ymNow();
+const monthName=()=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'}).format(new Date());
+const brandRank=n=>{const b=brandOf(n),k=BRANDS.findIndex(x=>x.id===b);return k<0?99:k};
+function renderDl(){
+  const all=dls(),left=all.filter(i=>!dlDone(i)),nb=$('dlBadge');
+  nb.hidden=!left.length;nb.textContent=left.length;
+  if(view!=='dl')return;
+  if(dlBranch!==null&&!branchNames().includes(dlBranch)&&!all.some(i=>i.branch===dlBranch))dlBranch=null;
+  const list=$('dlList');list.replaceChildren();
+  $('dlBack').hidden=dlBranch===null;$('dlQ').hidden=dlBranch!==null;
+  $('dlTitle').textContent=dlBranch===null?'تحميلات':dlBranch;
+  if(dlBranch===null){
+    const nbr=new Set(left.map(i=>i.branch)).size;
+    $('dlSub').textContent=left.length?'باقي '+left.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر أول كل شهر':all.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
+    const q=$('dlQ').value.trim().toLowerCase();
+    const rows=branchNames().filter(n=>!q||n.toLowerCase().includes(q)).map(n=>{const t=all.filter(i=>i.branch===n);return{n,t,l:t.filter(i=>!dlDone(i)).length}});
+    rows.sort((a,b)=>(b.l>0)-(a.l>0)||brandRank(a.n)-brandRank(b.n)||a.n.localeCompare(b.n,'ar'));
+    if(!rows.length)list.append(empty(q?'مفيش فرع بالاسم ده.':'ضيف فروع من صفحة AnyDesk الأول.'));
+    for(const r of rows){
+      const bid=brandOf(r.n),bd=brandInfo(bid),a=el('article','item glass tap branched'),row=el('div','row'),tx=el('div','grow'),h=el('h3',null,r.n);
+      a.style.setProperty('--bc',bd.c);const ch=el('span','bchip',bid==='_'?'BAKERY':bid);ch.style.setProperty('--bt',bd.t);h.append(ch);
+      tx.append(h,el('p','muted',r.t.length?(r.t.length-r.l)+' من '+r.t.length+' اتحمّلوا':'مفيش تحميلات'));
+      row.append(tx,el('span','dlb '+(!r.t.length?'none':r.l?'todo':'ok'),!r.t.length?'—':r.l?String(r.l):'✓'));a.append(row);
+      a.onclick=()=>{dlBranch=r.n;render();scrollTo(0,0)};list.append(a);
+    }
+  }else{
+    const t=all.filter(i=>i.branch===dlBranch).sort((a,b)=>dlDone(a)-dlDone(b)||a.name.localeCompare(b.name,'ar'));
+    const l=t.filter(i=>!dlDone(i)).length;
+    $('dlSub').textContent=t.length?(l?'باقي '+l+' من '+t.length:'كله اتحمّل ✓')+' · '+monthName()+' · دوس ✓ لما تحمّل':'مفيش تحميلات للفرع ده لسه.';
+    if(!t.length)list.append(empty('دوس «إضافة تحميل» وضيف اللي بتحمّله كل شهر.'));
+    for(const i of t){
+      const a=el('article','item glass'),row=el('div','row'),tx=el('div','grow');
+      const chk=btn('✓',()=>{const prev=i;put(i.id,{...i,done:dlDone(i)?'':ymNow()});if(!dlDone(prev))toast('تمام ✓ '+i.name,()=>put(i.id,prev))},dlDone(i)?'check done':'check');
+      chk.setAttribute('aria-label',(dlDone(i)?'إلغاء: ':'تم تحميل: ')+i.name);
+      tx.append(el('h3',null,i.name),el('p','muted'+(dlDone(i)?'':' soon'),dlDone(i)?'اتحمّل الشهر ده':'لسه محتاج تحميل'));
+      const x=btn('×',()=>{put(i.id,null);toast('اتمسح',()=>put(i.id,i))},'dlx');x.setAttribute('aria-label','مسح '+i.name);
+      row.append(chk,tx,x);a.append(row);list.append(a);
+    }
+  }
+}
+function openDl(pre){
+  const sel=$('dlTarget');sel.replaceChildren(new Option('كل الفروع','all'));
+  const bg=document.createElement('optgroup');bg.label='كل فروع براند';
+  for(const b of [...BRANDS,OTHER])if(brandNames(b.id).length)bg.append(new Option('كل '+(b.id==='_'?'BAKERY / PREP':b.id),'b:'+b.id));
+  const ng=document.createElement('optgroup');ng.label='فرع واحد';
+  for(const n of branchNames())ng.append(new Option(n,'n:'+n));
+  sel.append(bg,ng);sel.value=pre?'n:'+pre:'all';
+  $('dlNames').replaceChildren(...[...new Set(dls().map(i=>i.name))].map(n=>{const o=document.createElement('option');o.value=n;return o}));
+  $('dlName').value='';$('dlErr').textContent='';$('dlHint').textContent=pre?'':'اختار «كل الفروع» لو التحميل ده بيتعمل لكل فرع.';
+  $('dlSheet').hidden=false;
+}
+$('dlAdd').onclick=()=>{if(ready)openDl(dlBranch)};
+$('dlCancel').onclick=()=>$('dlSheet').hidden=true;
+$('dlBack').onclick=()=>{dlBranch=null;render();scrollTo(0,0)};
+$('dlQ').oninput=renderDl;
+$('dlForm').onsubmit=e=>{
+  e.preventDefault();const name=$('dlName').value.trim(),v=$('dlTarget').value;
+  if(!name){$('dlErr').textContent='اكتب اسم التحميل.';return}
+  const targets=v==='all'?branchNames():v.startsWith('b:')?brandNames(v.slice(2)):[v.slice(2)];
+  const add=[];
+  for(const n of targets){
+    if(dls().some(i=>i.branch===n&&i.name.toLowerCase()===name.toLowerCase()))continue;
+    const id=newId()+add.length;add.push({id,kind:'dl',branch:n,name,done:''});
+  }
+  $('dlSheet').hidden=true;
+  if(!add.length){toast('التحميل ده موجود قبل كده');return}
+  for(const r of add)items.set(r.id,r);
+  for(const r of add)persist(r.id);
+  render();toast('اتضاف لـ '+add.length+' فرع',()=>{for(const r of add)put(r.id,null)});
+};
+{const av=$('avatar');av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','حسابي');av.style.cursor='pointer';
+const goMe=()=>{view='me';render();scrollTo(0,0);playEnter()};av.onclick=goMe;av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goMe()}};}
 $('noPhoto').onclick=()=>setProfile({...profile,photo:''});
 $('photo').onchange=()=>{
   const file=$('photo').files[0];if(!file)return;
@@ -1100,7 +1203,7 @@ function openForm(id){
   $('del').hidden=!it;$('del').textContent='مسح';$('err').textContent='';syncKind();$('sheet').hidden=false;
 }
 const close=()=>$('sheet').hidden=true;
-$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
+$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='dl'?openDl(dlBranch):view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('del').onclick=()=>{
   if($('del').textContent==='مسح'){$('del').textContent='دوس تاني لتأكيد المسح';return}
