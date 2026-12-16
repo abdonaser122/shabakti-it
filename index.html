@@ -139,6 +139,13 @@ form,.panel{background:#f5f6ff;width:min(520px,100%);max-height:92%;overflow-y:a
 label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:500;min-width:0}
 input,select{width:100%;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:8px 12px;min-height:46px;font-size:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.odue{padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:#fff1f2;border:1px solid #fecdd3}
+.odue h3{color:#b91c1c;font-size:.95rem;font-weight:700}
+.odue .orow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px}
+.odue .orow .grow{flex:1;min-width:0}.odue .orow b{display:block;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odue .orow span{font-size:.78rem;color:#b91c1c}
+.odue .orow button{min-height:36px;padding:4px 14px;background:#dc2626;color:#fff;border:0;font-weight:700}
+.odue .omore{font-size:.8rem;color:var(--muted);text-align:center}
 #auth_screen{position:relative;min-height:100dvh;overflow:hidden}
 .authband{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(135deg,#4338ca,#6d4df0 60%,#9b5cf6)}
 .authwrap{position:relative;max-width:400px;margin:auto;padding:calc(34px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
@@ -365,6 +372,7 @@ p.late,p.soon{font-weight:600}
       <button type="button" class="stat glass" data-t="bakery"><i style="background:#ff9d8a"><svg viewBox="0 0 24 24"><path d="M4 10c0-3 4-5 8-5s8 2 8 5c0 1-1 2-2 2v7H6v-7c-1 0-2-1-2-2z"/></svg></i><b id="tBakery">0</b><span>مخابز</span></button>
       <button type="button" class="stat glass" data-t="stock"><i style="background:#6b8cff"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></i><b id="tStock">0</b><span>مخزن IT</span></button>
     </div>
+    <section id="overdue" class="glass odue" hidden></section>
     <section id="hero" class="hero" aria-live="polite"></section>
     <div class="sec"><h2>مواعيدي</h2><button class="link" id="showAll">عرض الكل ‹</button></div>
     <div class="tabs" id="tabs">
@@ -627,6 +635,16 @@ function render(){
 
   $('meName').textContent=name;$('meStore').textContent=col?'البيانات أونلاين ومشتركة بينكم.':'بياناتك محفوظة على الجهاز ده بس.';
   if(document.activeElement!==$('newName'))$('newName').value=name;
+  const od=$('overdue'),late=all.filter(i=>i.kind==='line'&&daysTo(i.due)<0);
+  od.hidden=!late.length;od.replaceChildren();
+  if(late.length){
+    od.append(el('h3',null,'متأخر ومحتاج دفع · '+late.length));
+    for(const it of late.slice(0,4)){
+      const row=el('div','orow'),tx=el('div','grow'),b=el('b',null,it.name),sp=el('span',null,when(daysTo(it.due))+' · '+fmtDate(it.due));
+      tx.append(b,sp);const pb=btn('دفع',()=>pay(it.id));pb.setAttribute('aria-label','دفع '+it.name);row.append(tx,pb);od.append(row);
+    }
+    if(late.length>4)od.append(el('p','omore','و '+(late.length-4)+' كمان، شوفهم من «عرض الكل».'));
+  }
   const hero=$('hero');hero.replaceChildren();
   hero.insertAdjacentHTML('beforeend','<svg class="mount" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70L38 22l10 10L66 8l34 62z"/></svg>');
   const first=all[0];
@@ -756,8 +774,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='2.5';
-const NOTES=['التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='2.6';
+const NOTES=['قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
