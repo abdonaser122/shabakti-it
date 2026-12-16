@@ -146,6 +146,21 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .odue .orow span{font-size:.78rem;color:#b91c1c}
 .odue .orow button{min-height:36px;padding:4px 14px;background:#dc2626;color:#fff;border:0;font-weight:700}
 .odue .omore{font-size:.8rem;color:var(--muted);text-align:center}
+.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding-block:8px;margin-block:-4px;background:linear-gradient(#eef0fbf2 70%,#eef0fb00);backdrop-filter:blur(8px)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;white-space:nowrap}
+.mbot{width:42px;height:42px;flex:none;animation:mbob 3.2s ease-in-out infinite;cursor:pointer}
+.mbot [class^=e-],.mbot [class^=m-]{display:none}
+.mbot[data-mood=idle] .e-n,.mbot[data-mood=idle] .m-n,.mbot[data-mood=happy] .e-h,.mbot[data-mood=happy] .m-h,.mbot[data-mood=sad] .e-s,.mbot[data-mood=sad] .m-s{display:inline}
+.mbot .eye{transform-box:fill-box;transform-origin:center;animation:mblink 4.2s infinite}
+@keyframes mbob{50%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes mblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.mbot,.mbot .eye{animation:none}}
+.bchip{display:inline-block;font-size:.62rem;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:var(--bc);color:var(--bt,#fff)}
+.item.branded{border-inline-start:5px solid var(--bc)}
+.calg .day span.cn{color:color-mix(in srgb,var(--c) 60%,#000)}
+.calg .day span.cn.late{box-shadow:inset 0 0 0 1.5px #dc2626}
+.odue .orow.branded{border-inline-start:4px solid var(--bc)}
 #auth_screen{position:relative;min-height:100dvh;overflow:hidden}
 .authband{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(135deg,#4338ca,#6d4df0 60%,#9b5cf6)}
 .authwrap{position:relative;max-width:400px;margin:auto;padding:calc(34px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
@@ -361,6 +376,21 @@ p.late,p.soon{font-weight:600}
   <div class="head topbar">
     <span class="avatar" id="avatar" aria-hidden="true">م</span>
     <div class="who"><p class="muted" id="greet"></p><h1 id="hello">شبكتي</h1></div>
+    <svg class="mbot" id="homeBot" data-mood="idle" viewBox="0 0 60 60" role="img" aria-label="الروبوت">
+      <line x1="21" y1="11" x2="18" y2="4" stroke="#4a4d54" stroke-width="2.5" stroke-linecap="round"/><circle cx="17.5" cy="3.5" r="2.6" fill="#2b2c31"/>
+      <line x1="39" y1="11" x2="42" y2="4" stroke="#4a4d54" stroke-width="2.5" stroke-linecap="round"/><circle cx="42.5" cy="3.5" r="2.6" fill="#2b2c31"/>
+      <rect x="3" y="25" width="6" height="15" rx="3" fill="#6a6d74"/><rect x="51" y="25" width="6" height="15" rx="3" fill="#6a6d74"/>
+      <rect x="7" y="10" width="46" height="42" rx="15" fill="#868991" stroke="#4a4d54" stroke-width="1.5"/>
+      <rect x="12" y="15" width="36" height="32" rx="11" fill="#0b0b0d"/>
+      <g fill="none" stroke="#ffd23a" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse class="e-n eye" cx="23" cy="29" rx="3.4" ry="4.4" fill="#ffd23a" stroke="none"/><ellipse class="e-n eye" cx="37" cy="29" rx="3.4" ry="4.4" fill="#ffd23a" stroke="none"/>
+        <path class="e-h" d="M19.5 31 Q23 25 26.5 31 M33.5 31 Q37 25 40.5 31" stroke-width="2.2"/>
+        <path class="e-s" d="M19.5 30.5 L26.5 28.5 M40.5 30.5 L33.5 28.5" stroke-width="2.4"/>
+        <path class="m-n" d="M26 38 Q30 41.5 34 38" stroke-width="2"/>
+        <path class="m-h" d="M25 37 Q30 45 35 37 Z" fill="#ffd23a" stroke-width="1.5"/>
+        <path class="m-s" d="M26 41 Q30 37 34 41" stroke-width="2"/>
+      </g>
+    </svg>
     <button class="round glass" id="bell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span id="dot" hidden></span></button>
   </div>
   <p class="muted" id="status" role="status">بنحمّل بياناتك…</p>
@@ -374,8 +404,8 @@ p.late,p.soon{font-weight:600}
     </div>
     <section id="overdue" class="glass odue" hidden></section>
     <section id="hero" class="hero" aria-live="polite"></section>
-    <div class="sec"><h2>مواعيدي</h2><button class="link" id="showAll">عرض الكل ‹</button></div>
     <div class="tabs" id="tabs">
+      <button data-f="all" aria-pressed="true">الكل</button>
       <button data-f="dsl" aria-pressed="false">فروع DSL</button>
       <button data-f="line" aria-pressed="false">فروع 4G</button>
       <button data-f="bakery" aria-pressed="false">مخابز</button>
@@ -571,6 +601,15 @@ function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclic
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
 const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch').sort((a,b)=>a.due.localeCompare(b.due));
+const BRX=[['KUFTA',/kufta|كوفت/i],['REEM',/\breem\b|ريم/i],['LIL',/\blil\b|ليل/i],['Farooja',/farooja|farouga|farogah|فروج/i]];
+function lineBrand(it){
+  if(!it||it.kind!=='line')return null;
+  const nm=String(it.name||'');let id=null;
+  for(const[b,re]of BRX)if(re.test(nm)){id=b;break}
+  if(!id){const low=nm.toLowerCase();for(const bx of boxes()){const bn=String(bx.name||'').toLowerCase();if(bn.length>=3&&(low.includes(bn)||bn.includes(low))){id=bx.brand||null;break}}}
+  if(!id)return null;
+  return BRANDS.find(b=>b.id===id)||null;
+}
 const groupOf=sel=>sel==='bakery'||sel==='dsl'?sel:'';
 const selOf=i=>i.kind==='line'?(groupOf(i.group)||'line'):i.kind;
 const inTab=(i,f)=>f==='all'||selOf(i)===f;
@@ -585,7 +624,9 @@ function showDetail(id){detailId=id;$('notif').hidden=true;render()}
 function card(it,full){
   const n=daysTo(it.due),c=el('article','item glass'+(it.id===popId?' pop':'')),r=el('div','row'),txt=el('div','grow');
   const chk=btn('✓',()=>pay(it.id),locked(it)?'check done':'check');chk.setAttribute('aria-label',(locked(it)?'إلغاء الدفع: ':'تم الدفع: ')+it.name);
-  txt.append(el('h3',null,it.name),el('p','muted',meta(it)),el('p','muted '+(n<0?'late':isDue(it)?'soon':''),when(n)+' · '+fmtDate(it.due)));
+  const bd=lineBrand(it),h3=el('h3',null,it.name);
+  if(bd){c.classList.add('branded');c.style.setProperty('--bc',bd.c);const ch=el('span','bchip',bd.id==='Farooja'?'Farooja':bd.id);ch.style.setProperty('--bt',bd.t);h3.append(ch)}
+  txt.append(h3,el('p','muted',meta(it)),el('p','muted '+(n<0?'late':isDue(it)?'soon':''),when(n)+' · '+fmtDate(it.due)));
   r.append(chk,txt);c.append(r);
   if(!full){
     const more=btn('‹',()=>showDetail(it.id),'more');more.setAttribute('aria-label','تفاصيل '+it.name);r.append(more);
@@ -640,11 +681,14 @@ function render(){
   if(late.length){
     od.append(el('h3',null,'متأخر ومحتاج دفع · '+late.length));
     for(const it of late.slice(0,4)){
-      const row=el('div','orow'),tx=el('div','grow'),b=el('b',null,it.name),sp=el('span',null,when(daysTo(it.due))+' · '+fmtDate(it.due));
-      tx.append(b,sp);const pb=btn('دفع',()=>pay(it.id));pb.setAttribute('aria-label','دفع '+it.name);row.append(tx,pb);od.append(row);
+      const row=el('div','orow'),obd=lineBrand(it),tx=el('div','grow'),b=el('b',null,it.name),sp=el('span',null,when(daysTo(it.due))+' · '+fmtDate(it.due));
+      if(obd){row.classList.add('branded');row.style.setProperty('--bc',obd.c)}tx.append(b,sp);const pb=btn('دفع',()=>pay(it.id));pb.setAttribute('aria-label','دفع '+it.name);row.append(tx,pb);od.append(row);
     }
     if(late.length>4)od.append(el('p','omore','و '+(late.length-4)+' كمان، شوفهم من «عرض الكل».'));
   }
+  {const hb=$('homeBot'),dueN=all.filter(i=>i.kind==='line'&&isDue(i)).length;
+   hb.dataset.mood=late.length?'sad':dueN?'idle':'happy';
+   hb.dataset.msg=late.length?'في '+late.length+' متأخر. ادفعهم وأنا أفرح.':dueN?'في '+dueN+' قربوا يتجددوا.':'كله مدفوع. شغل نضيف!'}
   const hero=$('hero');hero.replaceChildren();
   hero.insertAdjacentHTML('beforeend','<svg class="mount" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70L38 22l10 10L66 8l34 62z"/></svg>');
   const first=all[0];
@@ -755,7 +799,7 @@ function renderCal(all){
     c.append(el('b',null,String(d)));
     if(list.length){
       const nm=el('span','cnames');
-      for(const it of list.slice(0,2)){const i=el('span','cn',it.name),late=daysTo(key)<0&&!it.paid,col=late?'#dc2626':GCOL[it.group||'']||GCOL[''];i.style.cssText='--c:'+col;if(late)i.classList.add('late');nm.append(i)}
+      for(const it of list.slice(0,2)){const i=el('span','cn',it.name),late=daysTo(key)<0&&!it.paid,col=(lineBrand(it)||{}).c||GCOL[it.group||'']||GCOL[''];i.style.cssText='--c:'+col;if(late)i.classList.add('late');nm.append(i)}
       if(list.length>2){const m=el('span','cmore','+'+(list.length-2));m.dir='ltr';nm.append(m)};
       c.append(nm);
     }
@@ -767,15 +811,15 @@ function renderCal(all){
     box.append(el('h3',null,fmtDate(calSel)));
     if(!list.length)box.append(el('p','muted','مفيش تجديدات في اليوم ده.'));
     for(const it of list){
-      const b=btn('',()=>showDetail(it.id),'calrow'),dot=el('i');dot.style.background=GCOL[it.group||'']||GCOL[''];
+      const b=btn('',()=>showDetail(it.id),'calrow'),dot=el('i');dot.style.background=(lineBrand(it)||{}).c||GCOL[it.group||'']||GCOL[''];
       b.append(dot,el('span','calname',it.name),el('span','muted',GNAME[it.group||'']||''));box.append(b);
     }
   }
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='2.6';
-const NOTES=['قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='2.7';
+const NOTES=['لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1084,8 +1128,8 @@ $('form').onsubmit=e=>{
     number:kind==='line'?latin($('number').value.trim()):'',operator:kind==='line'?$('operator').value:''});
   toast('اتحفظ');
 };
-$('showAll').onclick=()=>setFilter('all');
 function setFilter(f){filter=f;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.f===f);render()}
+$('homeBot').onclick=()=>toast($('homeBot').dataset.msg||'');
 $('tabs').onclick=e=>{const f=e.target.dataset.f;if(f)setFilter(f)};
 document.querySelector('.totals').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setFilter(t.dataset.t);$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}};
 
