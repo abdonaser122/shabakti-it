@@ -378,12 +378,6 @@ p.late,p.soon{font-weight:600}
 .attnrow.warn .ab{background:linear-gradient(135deg,#f59e0b,#d97706)}
 .attnrow.info .ab{background:linear-gradient(135deg,#6366f1,#7c6cf5)}
 .attnrow b{display:block}.attnrow span.s{display:block;color:var(--muted);font-size:.85rem}
-#askBtn{margin:0 0 10px;width:100%;min-height:44px;border-radius:16px;border:1px dashed var(--brand);background:transparent;color:var(--brand);font-weight:700}
-#askLog{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:8px 0}
-#askLog .m{padding:9px 12px;border-radius:16px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
-#askLog .u{align-self:flex-start;background:var(--brand);color:#fff}
-#askLog .a{align-self:flex-end;background:var(--solid);border:1px solid var(--edge);color:var(--ink)}
-#askForm{display:flex;gap:8px}#askForm input{flex:1;min-width:0}
 .wbtns #expExport{width:40px;min-width:40px;padding:0;border-radius:50%;font-size:0;position:relative}
 .wbtns #expExport::before{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 20h16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 20h16'/%3E%3C/svg%3E") center/contain no-repeat}
 .wbtns #expCopy{margin-inline-start:0}.wbtns #expExport{margin-inline-start:auto}
@@ -501,7 +495,6 @@ p.late,p.soon{font-weight:600}
       <button type="button" class="stat glass" data-t="bakery"><i style="background:#ff9d8a"><svg viewBox="0 0 24 24"><path d="M4 10c0-3 4-5 8-5s8 2 8 5c0 1-1 2-2 2v7H6v-7c-1 0-2-1-2-2z"/></svg></i><b id="tBakery">0</b><span>مخابز</span></button>
       <button type="button" class="stat glass" data-t="stock"><i style="background:#6b8cff"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></i><b id="tStock">0</b><span>مخزن IT</span></button>
     </div>
-    <button id="askBtn" type="button">✦ اسأل شبكتي</button>
     <section id="overdue" class="glass odue" hidden></section>
     <section id="hero" class="hero" aria-live="polite"></section>
     <div class="tabs" id="tabs" hidden>
@@ -647,8 +640,6 @@ p.late,p.soon{font-weight:600}
 <div class="sheet" id="attn" hidden><div class="panel" role="dialog" aria-label="محتاجين انتباهك"><h2>محتاجين انتباهك النهاردة</h2><div id="attnList"></div><button id="attnClose" class="primary">تمام</button></div></div>
 <div class="sheet" id="exSheet" hidden><div class="panel" role="dialog" aria-label="تصدير المصاريف"><h2>تصدير المصاريف والعهدة</h2><p class="muted">الملف بيتحفظ في «التنزيلات».</p>
   <button id="exMX" class="primary">الشهر ده · Excel</button><button id="exMC">الشهر ده · CSV</button><button id="exAX" class="primary">كل الشهور · Excel</button><button id="exAC">كل الشهور · CSV</button><button id="exClose">إلغاء</button></div></div>
-<div class="sheet" id="askSheet" hidden><div class="panel" role="dialog" aria-label="اسأل شبكتي"><h2>اسأل شبكتي</h2><p class="muted">اسأل عن خطوطك أو مصاريفك أو تحميلاتك أو أجهزة AnyDesk.</p><div id="askLog"></div>
-  <form id="askForm" novalidate><input id="askQ" maxlength="300" autocomplete="off" placeholder="مثلاً: مين اللي هيتجدد الأسبوع ده؟"><button class="primary" type="submit" id="askGo">ابعت</button></form><button id="askClose">إغلاق</button></div></div>
 <div id="updBar" role="status" hidden><span id="updMsg"></span><button type="button" id="updGo" class="primary"></button><button type="button" id="updX" aria-label="إخفاء">✕</button></div>
 
 <div class="sheet" id="newSheet" hidden>
@@ -1032,8 +1023,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='4.4';
-const NOTES=['قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح، ومساعد «اسأل شبكتي».','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='4.5';
+const NOTES=['قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1944,34 +1935,6 @@ $('exMX').onclick=()=>{$('exSheet').hidden=true;exportExp(expMonth,'xlsx')};
 $('exMC').onclick=()=>{$('exSheet').hidden=true;exportExp(expMonth,'csv')};
 $('exAX').onclick=()=>{$('exSheet').hidden=true;exportExp('','xlsx')};
 $('exAC').onclick=()=>{$('exSheet').hidden=true;exportExp('','csv')};
-
-/* ===== المساعد ===== */
-function buildCtx(){
-  const t=ymd(today()),cm=t.slice(0,7),pd=new Date(Date.UTC(+cm.slice(0,4),+cm.slice(5,7)-2,1)),pm=pd.getUTCFullYear()+'-'+pad(pd.getUTCMonth()+1);
-  return{
-    today:t,
-    lines:sorted().filter(i=>i.kind==='line').slice(0,300).map(i=>({name:i.name,number:i.number,operator:i.operator,amount:i.amount,due:i.due,days_left:daysTo(i.due),group:i.group||''})),
-    branches:branchNames(),
-    desks:desks().slice(0,300).map(d=>({branch:d.branch,name:d.name,anydesk:d.aid,ip:d.ip||''})),
-    downloads:dls().slice(0,300).map(i=>({branch:i.branch,name:i.name,done_this_month:dlDone(i)})),
-    expenses:exps().filter(i=>[cm,pm].includes(String(i.date||'').slice(0,7))).slice(-250).map(i=>({date:i.date,place:i.place,amount:+i.amount,note:i.note||''})),
-    custody:[...items.values()].filter(v=>v.kind==='cust').map(v=>({month:v.month,amount:+v.amount}))
-  };
-}
-function askAdd(cls,text){const m=el('div','m '+cls,text);$('askLog').append(m);$('askLog').scrollTop=1e9;return m}
-$('askBtn').onclick=()=>{$('askSheet').hidden=false;if(!$('askLog').children.length)askAdd('a','أهلاً! اسألني عن خطوطك أو مصاريفك أو تحميلاتك.');setTimeout(()=>$('askQ').focus(),100)};
-$('askClose').onclick=()=>$('askSheet').hidden=true;
-$('askSheet').onclick=e=>{if(e.target===$('askSheet'))$('askSheet').hidden=true};
-$('askForm').onsubmit=async e=>{
-  e.preventDefault();const q=$('askQ').value.trim();if(!q)return;
-  $('askQ').value='';askAdd('u',q);const w=askAdd('a','بفكر…');$('askGo').disabled=true;
-  try{
-    const{data,error}=await sb.functions.invoke('assistant',{body:{question:q,context:buildCtx()}});
-    if(error||!data)throw new Error('x');
-    w.textContent=data.answer||data.error||'مفيش إجابة.';
-  }catch(err){w.textContent='المساعد لسه مش متفعّل على السيرفر. شوف ملف الإعداد (assistant).'}
-  $('askGo').disabled=false;$('askLog').scrollTop=1e9;
-};
 
 async function users(body){
   const{data,error}=await sb.functions.invoke('users',{body});
