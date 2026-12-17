@@ -97,6 +97,10 @@ public class MainActivity extends Activity {
         if (code == 2) Reminders.check(this);
     }
 
+    private void bioResult(boolean ok) {
+        web.post(() -> web.evaluateJavascript("window.onBio&&window.onBio(" + ok + ")", null));
+    }
+
     private class Bridge {
         @JavascriptInterface public int versionCode() {
             try {
@@ -147,20 +151,55 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public boolean save(String name, String data) {
+            return write(name, data.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface public boolean saveB64(String name, String b64) {
+            try { return write(name, android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); }
+            catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface public boolean bioAvailable() {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            try {
+                android.hardware.biometrics.BiometricManager m = getSystemService(android.hardware.biometrics.BiometricManager.class);
+                return m != null && m.canAuthenticate() == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface public void bioAuth() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 28) { bioResult(false); return; }
+                try {
+                    java.util.concurrent.Executor ex = getMainExecutor();
+                    android.hardware.biometrics.BiometricPrompt bp = new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
+                        .setTitle("شبكتي").setSubtitle("افتح بالبصمة")
+                        .setNegativeButton("استخدم PIN", ex, (d, w) -> bioResult(false)).build();
+                    bp.authenticate(new android.os.CancellationSignal(), ex, new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                        @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { bioResult(true); }
+                        @Override public void onAuthenticationError(int c, CharSequence m) { bioResult(false); }
+                    });
+                } catch (Exception e) { bioResult(false); }
+            });
+        }
+
+        private boolean write(String name, byte[] data) {
             String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+            String mime = safe.endsWith(".xlsx") ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                : safe.endsWith(".csv") ? "text/csv" : "application/json";
             try {
                 OutputStream out;
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
-                    v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
                     v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                     out = getContentResolver().openOutputStream(
                         getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v));
                 } else {
                     out = new FileOutputStream(new File(getExternalFilesDir(null), safe));
                 }
-                try (OutputStream o = out) { o.write(data.getBytes(StandardCharsets.UTF_8)); }
+                try (OutputStream o = out) { o.write(data); }
                 return true;
             } catch (Exception e) { return false; }
         }

@@ -356,6 +356,37 @@ p.late,p.soon{font-weight:600}
 .bt.far h3,.bt.far .muted{background:#fff;color:#c2410c;padding:2px 14px;border-radius:99px;opacity:1}
 .bt.far .muted{font-weight:700;border-radius:12px;font-size:.8rem;line-height:1.4;padding:2px 10px}
 .bt.far h3{margin-bottom:4px}
+
+#lockScreen{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#4b34d1,#6d4bf0 55%,#7c5cf0);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+#lockScreen[hidden]{display:none}
+.lkbox{width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.lkbox h2{margin:0;font-size:1.4rem}.lkbox .muted{color:#ffffffcc;margin:0}
+#lkDots{display:flex;gap:14px;margin:10px 0 4px;direction:ltr}
+#lkDots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:block}
+#lkDots i.on{background:#fff}
+#lkDots.bad{animation:lkshake .4s}
+@keyframes lkshake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#lkErr{min-height:1.3em;margin:0;color:#fecaca;font-weight:600}
+#lkPad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;direction:ltr;margin:6px 0}
+#lkPad button{width:76px;height:76px;min-height:0;border-radius:50%;border:1px solid #ffffff55;background:#ffffff26;color:#fff;font-size:1.7rem;font-weight:600;padding:0}
+#lkPad button:active{background:#ffffff59}
+.lkrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lkrow button{min-height:40px;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;border-radius:99px;padding:4px 16px}
+#attnList{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.attnrow{display:flex;align-items:center;gap:12px;text-align:start;width:100%;min-height:0;padding:12px 14px;border-radius:18px;border:1px solid var(--edge);background:var(--solid);color:var(--ink)}
+.attnrow .ab{flex:none;min-width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.15rem;color:#fff;background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.attnrow.warn .ab{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.attnrow.info .ab{background:linear-gradient(135deg,#6366f1,#7c6cf5)}
+.attnrow b{display:block}.attnrow span.s{display:block;color:var(--muted);font-size:.85rem}
+#askBtn{margin:0 0 10px;width:100%;min-height:44px;border-radius:16px;border:1px dashed var(--brand);background:transparent;color:var(--brand);font-weight:700}
+#askLog{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:8px 0}
+#askLog .m{padding:9px 12px;border-radius:16px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+#askLog .u{align-self:flex-start;background:var(--brand);color:#fff}
+#askLog .a{align-self:flex-end;background:var(--solid);border:1px solid var(--edge);color:var(--ink)}
+#askForm{display:flex;gap:8px}#askForm input{flex:1;min-width:0}
+.wbtns #expExport{width:40px;min-width:40px;padding:0;border-radius:50%;font-size:0;position:relative}
+.wbtns #expExport::before{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 20h16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 20h16'/%3E%3C/svg%3E") center/contain no-repeat}
+.wbtns #expCopy{margin-inline-start:0}.wbtns #expExport{margin-inline-start:auto}
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}</style>
@@ -470,6 +501,7 @@ p.late,p.soon{font-weight:600}
       <button type="button" class="stat glass" data-t="bakery"><i style="background:#ff9d8a"><svg viewBox="0 0 24 24"><path d="M4 10c0-3 4-5 8-5s8 2 8 5c0 1-1 2-2 2v7H6v-7c-1 0-2-1-2-2z"/></svg></i><b id="tBakery">0</b><span>مخابز</span></button>
       <button type="button" class="stat glass" data-t="stock"><i style="background:#6b8cff"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></i><b id="tStock">0</b><span>مخزن IT</span></button>
     </div>
+    <button id="askBtn" type="button">✦ اسأل شبكتي</button>
     <section id="overdue" class="glass odue" hidden></section>
     <section id="hero" class="hero" aria-live="polite"></section>
     <div class="tabs" id="tabs" hidden>
@@ -501,7 +533,7 @@ p.late,p.soon{font-weight:600}
           <span class="op">=</span>
           <div class="cc"><small>الباقي</small><b id="custLeft"></b></div>
         </div>
-        <div class="wbtns"><button type="button" id="expAddW">+ مصروف</button><button type="button" id="expCopy" aria-label="نسخ تقرير">نسخ تقرير</button></div>
+        <div class="wbtns"><button type="button" id="expAddW">+ مصروف</button><button type="button" id="expCopy" aria-label="نسخ تقرير">نسخ تقرير</button><button type="button" id="expExport" aria-label="تصدير Excel أو CSV">تصدير</button></div>
       </div>
     </section>
     <section id="expWhere"><h3>روحت فين النهاردة؟</h3><div id="expStrip" class="strip"></div></section>
@@ -547,6 +579,9 @@ p.late,p.soon{font-weight:600}
     <input id="restoreFile" type="file" accept=".json,application/json" hidden>
     <p class="muted">النسخة فيها أرقامك وبيانات خطوطك، فاحفظها في مكان آمن.</p>
     <p class="muted" id="verLine" dir="auto"></p>
+    <button id="lockBtn" type="button">تفعيل قفل التطبيق (PIN)</button>
+    <button id="lockBioBtn" type="button" hidden></button>
+    <p class="muted" id="lockNote">القفل بيتطلب مرة واحدة، ويفضل مفتوح ٦٠ دقيقة من آخر استخدام.</p>
     <div id="bubbleBox" hidden>
       <button id="bubbleBtn"></button>
       <p class="muted" id="bubbleNote">دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.</p>
@@ -599,6 +634,21 @@ p.late,p.soon{font-weight:600}
   </form>
 </div>
 
+
+<div id="lockScreen" hidden role="dialog" aria-label="قفل التطبيق">
+  <div class="lkbox">
+    <h2 id="lkTitle">شبكتي</h2><p class="muted" id="lkSub"></p>
+    <div id="lkDots"><i></i><i></i><i></i><i></i></div>
+    <p id="lkErr" role="alert"></p>
+    <div id="lkPad"></div>
+    <div class="lkrow"><button type="button" id="lkBio" hidden>استخدم البصمة</button><button type="button" id="lkCancel" hidden>إلغاء</button><button type="button" id="lkForgot">نسيت الـPIN؟</button></div>
+  </div>
+</div>
+<div class="sheet" id="attn" hidden><div class="panel" role="dialog" aria-label="محتاجين انتباهك"><h2>محتاجين انتباهك النهاردة</h2><div id="attnList"></div><button id="attnClose" class="primary">تمام</button></div></div>
+<div class="sheet" id="exSheet" hidden><div class="panel" role="dialog" aria-label="تصدير المصاريف"><h2>تصدير المصاريف والعهدة</h2><p class="muted">الملف بيتحفظ في «التنزيلات».</p>
+  <button id="exMX" class="primary">الشهر ده · Excel</button><button id="exMC">الشهر ده · CSV</button><button id="exAX" class="primary">كل الشهور · Excel</button><button id="exAC">كل الشهور · CSV</button><button id="exClose">إلغاء</button></div></div>
+<div class="sheet" id="askSheet" hidden><div class="panel" role="dialog" aria-label="اسأل شبكتي"><h2>اسأل شبكتي</h2><p class="muted">اسأل عن خطوطك أو مصاريفك أو تحميلاتك أو أجهزة AnyDesk.</p><div id="askLog"></div>
+  <form id="askForm" novalidate><input id="askQ" maxlength="300" autocomplete="off" placeholder="مثلاً: مين اللي هيتجدد الأسبوع ده؟"><button class="primary" type="submit" id="askGo">ابعت</button></form><button id="askClose">إغلاق</button></div></div>
 <div id="updBar" role="status" hidden><span id="updMsg"></span><button type="button" id="updGo" class="primary"></button><button type="button" id="updX" aria-label="إخفاء">✕</button></div>
 
 <div class="sheet" id="newSheet" hidden>
@@ -876,7 +926,7 @@ function render(){
   for(const v of ['home','exp','desk','dl','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   moveInd();requestAnimationFrame(moveInd);
-  syncHist();try{bubbleUi()}catch(e){}
+  syncHist();try{bubbleUi()}catch(e){}try{lockUi();maybeAttn()}catch(e){}
   $('addLbl').textContent=view==='dl'?'تحميل':view==='desk'?(branch===null?'فرع':'جهاز'):view==='exp'?'مصروف':'خط';
 
 }
@@ -982,8 +1032,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='4.3';
-const NOTES=['المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='4.4';
+const NOTES=['قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح، ومساعد «اسأل شبكتي».','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1709,7 +1759,220 @@ $('authForm').onsubmit=async e=>{
   else{$('pass').value='';try{localStorage.setItem(LOGIN_KEY,Date.now())}catch(e){}bot.mood('happy');await new Promise(r=>setTimeout(r,700));await enter(data.session)}
   $('authBtn').disabled=false;
 };
-$('logout').onclick=()=>{try{window.AndroidApp&&window.AndroidApp.sync('[]')}catch(e){}return endSession()};
+$('logout').onclick=()=>{try{window.AndroidApp&&window.AndroidApp.sync('[]');localStorage.removeItem(LK);localStorage.removeItem(LA)}catch(e){}return endSession()};
+
+/* ===== قفل التطبيق ===== */
+const LK='shabakti_lock',LA='shabakti_active',LOCK_MS=60*60e3;
+let lockCfg=null;try{lockCfg=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
+const nativeBio=()=>{try{return !!(window.AndroidApp&&AndroidApp.bioAvailable&&(+AndroidApp.versionCode?.()||0)>=21&&AndroidApp.bioAvailable())}catch(e){return false}};
+async function pinHash(pin,salt){
+  const t=salt+':'+pin;
+  try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=5381;for(const c of t)h=((h*33)^c.charCodeAt(0))>>>0;return 'x'+h;
+}
+const lastActive=()=>{try{return +localStorage.getItem(LA)||0}catch(e){return 0}};
+const touchActive=()=>{try{localStorage.setItem(LA,String(Date.now()))}catch(e){}};
+let lkMode='unlock',lkBuf='',lkFirst='',lkFails=0,lkUntil=0;
+const lkDraw=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<lkBuf.length))};
+const lkErr=t=>{$('lkErr').textContent=t};
+function lkShow(mode){
+  lkMode=mode;lkBuf='';lkFirst='';lkErr('');lkDraw();
+  const T={unlock:['افتح شبكتي','اكتب الـPIN'],verify:['إيقاف القفل','اكتب الـPIN الحالي'],set1:['قفل التطبيق','اختار PIN من 4 أرقام'],set2:['قفل التطبيق','اكتب نفس الـPIN تاني للتأكيد']}[mode];
+  $('lkTitle').textContent=T[0];$('lkSub').textContent=T[1];
+  $('lkCancel').hidden=mode==='unlock';$('lkForgot').hidden=mode.startsWith('set');
+  const bio=mode==='unlock'&&lockCfg&&lockCfg.bio&&nativeBio();
+  $('lkBio').hidden=!bio;
+  $('lockScreen').hidden=false;
+  if(bio)setTimeout(()=>{try{AndroidApp.bioAuth()}catch(e){}},250);
+}
+function lkHide(){$('lockScreen').hidden=true;lkBuf='';lkDraw()}
+function lkOk(){touchActive();lkHide();try{maybeAttn()}catch(e){}}
+window.onBio=ok=>{if(ok&&!$('lockScreen').hidden&&lkMode==='unlock')lkOk()};
+async function lkDone(){
+  const pin=lkBuf;
+  if(lkMode==='set1'){lkFirst=pin;lkMode='set2';lkBuf='';lkDraw();$('lkSub').textContent='اكتب نفس الـPIN تاني للتأكيد';return}
+  if(lkMode==='set2'){
+    if(pin!==lkFirst){lkShow('set1');lkErr('الـPIN مش زي بعضه. جرب تاني.');return}
+    const salt=Math.random().toString(36).slice(2,12);
+    lockCfg={s:salt,h:await pinHash(pin,salt),bio:nativeBio()};
+    try{localStorage.setItem(LK,JSON.stringify(lockCfg))}catch(e){}
+    touchActive();lkHide();lockUi();toast('القفل اتفعّل');return;
+  }
+  if(Date.now()<lkUntil){lkBuf='';lkDraw();lkErr('استنى شوية وجرب تاني.');return}
+  const ok=(await pinHash(pin,lockCfg.s))===lockCfg.h;
+  if(ok){
+    lkFails=0;
+    if(lkMode==='verify'){lockCfg=null;try{localStorage.removeItem(LK)}catch(e){}lkHide();lockUi();toast('القفل اتقفل');return}
+    lkOk();return;
+  }
+  lkFails++;lkBuf='';lkDraw();$('lkDots').classList.remove('bad');void $('lkDots').offsetWidth;$('lkDots').classList.add('bad');
+  if(lkFails>=5){lkFails=0;lkUntil=Date.now()+30000;lkErr('غلط كتير. استنى 30 ثانية.')}else lkErr('الـPIN غلط');
+}
+function lkKey(k){
+  if(k==='⌫')lkBuf=lkBuf.slice(0,-1);else if(lkBuf.length<4)lkBuf+=k;
+  lkDraw();lkErr('');
+  if(lkBuf.length===4)setTimeout(lkDone,120);
+}
+for(const k of ['1','2','3','4','5','6','7','8','9','','0','⌫']){
+  const b=el('button',null,k);b.type='button';
+  if(!k){b.disabled=true;b.style.visibility='hidden'}else b.onclick=()=>lkKey(k);
+  $('lkPad').append(b);
+}
+$('lkBio').onclick=()=>{try{AndroidApp.bioAuth()}catch(e){}};
+$('lkCancel').onclick=lkHide;
+$('lkForgot').onclick=()=>{
+  if($('lkForgot').dataset.sure!=='1'){$('lkForgot').dataset.sure='1';$('lkForgot').textContent='تأكيد: خروج ودخول بالإيميل';return}
+  $('lkForgot').dataset.sure='';try{localStorage.removeItem(LK);localStorage.removeItem(LA)}catch(e){}lockCfg=null;lkHide();endSession();
+};
+function lockCheck(){if(lockCfg&&$('lockScreen').hidden&&Date.now()-lastActive()>LOCK_MS)lkShow('unlock')}
+function lockUi(){
+  $('lockBtn').textContent=lockCfg?'إيقاف قفل التطبيق':'تفعيل قفل التطبيق (PIN)';
+  const nb=!!lockCfg&&nativeBio();$('lockBioBtn').hidden=!nb;
+  if(nb)$('lockBioBtn').textContent=lockCfg.bio?'البصمة: شغالة (دوس للإيقاف)':'البصمة: مقفولة (دوس للتشغيل)';
+}
+$('lockBtn').onclick=()=>lkShow(lockCfg?'verify':'set1');
+$('lockBioBtn').onclick=()=>{if(!lockCfg)return;lockCfg.bio=!lockCfg.bio;try{localStorage.setItem(LK,JSON.stringify(lockCfg))}catch(e){}lockUi()};
+{let last=0;const act=()=>{const n=Date.now();if(n-last>5000&&$('lockScreen').hidden){last=n;touchActive()}};
+ for(const ev of ['pointerdown','keydown','scroll','touchstart'])addEventListener(ev,act,{passive:true,capture:true});
+ setInterval(()=>{if(!document.hidden&&$('lockScreen').hidden&&lockCfg)touchActive()},30000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if($('lockScreen').hidden)touchActive()}else lockCheck()})}
+lockCheck();
+
+/* ===== 3 حاجات محتاجة انتباه ===== */
+let attnDone=false;
+function attnItems(){
+  const all=sorted().filter(i=>i.kind==='line'),out=[],cm=ymd(today()).slice(0,7);
+  const late=all.filter(i=>daysTo(i.due)<0).sort((a,b)=>daysTo(a.due)-daysTo(b.due));
+  if(late.length)out.push({p:100,cls:'',n:late.length,t:late.length+(late.length===1?' خط متأخر':' خطوط متأخرة'),s:late.slice(0,2).map(i=>i.name).join('، ')+(late.length>2?' …':'')+' · أقدمهم '+when(daysTo(late[0].due)),go:'home'});
+  const soon=all.filter(i=>daysTo(i.due)>=0&&isDue(i));
+  if(soon.length)out.push({p:80,cls:'warn',n:soon.length,t:soon.length+(soon.length===1?' خط قرب يتجدد':' خطوط قربت تتجدد'),s:soon.slice(0,2).map(i=>i.name+' · '+when(daysTo(i.due))).join('، '),go:'home'});
+  const dp=dlPending();
+  if(dp.length)out.push({p:60,cls:'info',n:dp.length,t:dp.length+' فرع لسه محملش تحميلات الشهر',s:dp.slice(0,2).join('، ')+(dp.length>2?' …':''),go:'dl'});
+  try{
+    const spent=exps().filter(i=>String(i.date||'').startsWith(cm)).reduce((a,i)=>a+(+i.amount||0),0),c=custOf(cm);
+    if(c!==null&&c-spent<0)out.push({p:95,cls:'',n:'!',t:'المصاريف عدّت العهدة',s:'زيادة '+fmtMoney(spent-c)+' ج.م عن عهدة الشهر',go:'exp'});
+    else if(c!==null&&c>0&&c-spent<c*0.2)out.push({p:55,cls:'warn',n:'%',t:'العهدة قربت تخلص',s:'باقي '+fmtMoney(c-spent)+' ج.م بس',go:'exp'});
+    else if(c===null&&spent>0)out.push({p:30,cls:'info',n:'؟',t:'لسه محددتش عهدة الشهر ده',s:'اتصرف '+fmtMoney(spent)+' ج.م',go:'exp'});
+  }catch(e){}
+  return out.sort((a,b)=>b.p-a.p).slice(0,3);
+}
+function maybeAttn(){
+  if(attnDone||!ready||!loaded||!$('lockScreen').hidden||!$('login_screen').hidden)return;
+  attnDone=true;
+  const list=attnItems();if(!list.length)return;
+  $('attnList').replaceChildren(...list.map(x=>{
+    const b=btn('',()=>{$('attn').hidden=true;const t=document.querySelector('[data-go='+x.go+']');t&&t.click()},'attnrow '+x.cls);
+    const ab=el('span','ab',String(x.n)),tx=el('span');tx.append(el('b',null,x.t),el('span','s',x.s));b.append(ab,tx);return b;
+  }));
+  $('attn').hidden=false;
+}
+$('attnClose').onclick=()=>$('attn').hidden=true;
+$('attn').onclick=e=>{if(e.target===$('attn'))$('attn').hidden=true};
+
+/* ===== تصدير المصاريف ===== */
+const xe=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colL=n=>String.fromCharCode(65+n);
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  for(const f of files){
+    const nm=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data),sz=data.length;
+    const lh=Uint8Array.from([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);
+    parts.push(lh,nm,data);cen.push({nm,crc,sz,off});off+=lh.length+nm.length+sz;
+  }
+  let csz=0;const cs=[];
+  for(const c of cen){const h=Uint8Array.from([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c.crc),...u32(c.sz),...u32(c.sz),...u16(c.nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]);cs.push(h,c.nm);csz+=h.length+c.nm.length}
+  const end=Uint8Array.from([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(cen.length),...u16(cen.length),...u32(csz),...u32(off),...u16(0)]);
+  const all=[...parts,...cs,end],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let q=0;for(const b of all){out.set(b,q);q+=b.length}return out;
+}
+function sheetXml(rows,fmt){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="4" width="22" customWidth="1"/></cols><sheetData>';
+  rows.forEach((r,ri)=>{
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach((c,ci)=>{
+      const ref=colL(ci)+(ri+1),st=ri===0?' s="1"':'';
+      if(c&&typeof c==='object'&&c.f)x+='<c r="'+ref+'"'+st+'><f>'+xe(c.f)+'</f><v>'+c.v+'</v></c>';
+      else if(typeof c==='number')x+='<c r="'+ref+'"'+st+'><v>'+c+'</v></c>';
+      else if(c!==''&&c!=null)x+='<c r="'+ref+'" t="inlineStr"'+st+'><is><t>'+xe(c)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  return x+'</sheetData></worksheet>';
+}
+function xlsxBytes(sheets){
+  const files=[
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xe(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    ...sheets.map((s,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:sheetXml(s.rows)}))
+  ];
+  return zipStore(files);
+}
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+function deliverFile(name,u8,mime){
+  const A=window.AndroidApp,vc=A&&A.versionCode?+A.versionCode():0;
+  if(A&&vc>=21&&A.saveB64){if(A.saveB64(name,b64(u8))){toast('اتحفظ في التنزيلات: '+name);return}toast('تعذر الحفظ');return}
+  if(A&&A.save&&mime==='text/csv'){if(A.save(name,new TextDecoder().decode(u8))){toast('اتحفظ في التنزيلات: '+name);return}toast('تعذر الحفظ');return}
+  if(A){toast('حدّث الـAPK لآخر نسخة عشان التصدير');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();toast('اتحمّل: '+name);
+}
+function exportExp(month,fmt){
+  const list=exps().filter(i=>!month||String(i.date||'').startsWith(month)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const months=[...new Set([...list.map(i=>String(i.date||'').slice(0,7)),...[...items.values()].filter(v=>v.kind==='cust'&&(!month||v.month===month)).map(v=>v.month)])].filter(Boolean).sort();
+  const head=['التاريخ','المكان','المبلغ','ملاحظة'],rows=list.map(i=>[String(i.date||''),i.place||'',+i.amount||0,i.note||'']);
+  const total=rows.reduce((a,r)=>a+r[2],0);
+  const sum=[['الشهر','العهدة','المصاريف','الباقي']];
+  for(const m of months){const sp=list.filter(i=>String(i.date||'').startsWith(m)).reduce((a,i)=>a+(+i.amount||0),0),c=custOf(m);sum.push([m,c===null?'':c,sp,c===null?'':c-sp])}
+  const tag=month||'all';
+  if(fmt==='csv'){
+    const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    const lines=[head,...rows,['','الإجمالي',total,''],[],...sum].map(r=>r.map(q).join(','));
+    deliverFile('shabakti-expenses-'+tag+'.csv',new TextEncoder().encode('\ufeff'+lines.join('\r\n')),'text/csv');return;
+  }
+  const s1=[head,...rows,['','الإجمالي',{f:'SUM(C2:C'+(rows.length+1)+')',v:total},'']];
+  const s2=sum.map((r,i)=>i&&r[1]!==''?[r[0],r[1],r[2],{f:'B'+(i+1)+'-C'+(i+1),v:r[3]}]:r);
+  deliverFile('shabakti-expenses-'+tag+'.xlsx',xlsxBytes([{name:'المصاريف',rows:s1},{name:'العهدة',rows:s2}]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+$('expExport').onclick=()=>{$('exSheet').hidden=false};
+$('exClose').onclick=()=>$('exSheet').hidden=true;
+$('exSheet').onclick=e=>{if(e.target===$('exSheet'))$('exSheet').hidden=true};
+$('exMX').onclick=()=>{$('exSheet').hidden=true;exportExp(expMonth,'xlsx')};
+$('exMC').onclick=()=>{$('exSheet').hidden=true;exportExp(expMonth,'csv')};
+$('exAX').onclick=()=>{$('exSheet').hidden=true;exportExp('','xlsx')};
+$('exAC').onclick=()=>{$('exSheet').hidden=true;exportExp('','csv')};
+
+/* ===== المساعد ===== */
+function buildCtx(){
+  const t=ymd(today()),cm=t.slice(0,7),pd=new Date(Date.UTC(+cm.slice(0,4),+cm.slice(5,7)-2,1)),pm=pd.getUTCFullYear()+'-'+pad(pd.getUTCMonth()+1);
+  return{
+    today:t,
+    lines:sorted().filter(i=>i.kind==='line').slice(0,300).map(i=>({name:i.name,number:i.number,operator:i.operator,amount:i.amount,due:i.due,days_left:daysTo(i.due),group:i.group||''})),
+    branches:branchNames(),
+    desks:desks().slice(0,300).map(d=>({branch:d.branch,name:d.name,anydesk:d.aid,ip:d.ip||''})),
+    downloads:dls().slice(0,300).map(i=>({branch:i.branch,name:i.name,done_this_month:dlDone(i)})),
+    expenses:exps().filter(i=>[cm,pm].includes(String(i.date||'').slice(0,7))).slice(-250).map(i=>({date:i.date,place:i.place,amount:+i.amount,note:i.note||''})),
+    custody:[...items.values()].filter(v=>v.kind==='cust').map(v=>({month:v.month,amount:+v.amount}))
+  };
+}
+function askAdd(cls,text){const m=el('div','m '+cls,text);$('askLog').append(m);$('askLog').scrollTop=1e9;return m}
+$('askBtn').onclick=()=>{$('askSheet').hidden=false;if(!$('askLog').children.length)askAdd('a','أهلاً! اسألني عن خطوطك أو مصاريفك أو تحميلاتك.');setTimeout(()=>$('askQ').focus(),100)};
+$('askClose').onclick=()=>$('askSheet').hidden=true;
+$('askSheet').onclick=e=>{if(e.target===$('askSheet'))$('askSheet').hidden=true};
+$('askForm').onsubmit=async e=>{
+  e.preventDefault();const q=$('askQ').value.trim();if(!q)return;
+  $('askQ').value='';askAdd('u',q);const w=askAdd('a','بفكر…');$('askGo').disabled=true;
+  try{
+    const{data,error}=await sb.functions.invoke('assistant',{body:{question:q,context:buildCtx()}});
+    if(error||!data)throw new Error('x');
+    w.textContent=data.answer||data.error||'مفيش إجابة.';
+  }catch(err){w.textContent='المساعد لسه مش متفعّل على السيرفر. شوف ملف الإعداد (assistant).'}
+  $('askGo').disabled=false;$('askLog').scrollTop=1e9;
+};
+
 async function users(body){
   const{data,error}=await sb.functions.invoke('users',{body});
   if(error||!data)throw new Error('خدمة المستخدمين مش شغالة. اتأكد إنك عملت خطوات الإعداد.');
