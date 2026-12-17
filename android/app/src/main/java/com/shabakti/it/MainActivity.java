@@ -116,7 +116,10 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return false; }
         }
 
-        @JavascriptInterface public void connect(String aid) { dial(MainActivity.this, aid); }
+        @JavascriptInterface public void connect(String aid) {
+            if (FloatService.can(MainActivity.this)) getSharedPreferences("r", 0).edit().putBoolean("bubble", true).apply();
+            dial(MainActivity.this, aid);
+        }
 
         @JavascriptInterface public void setDesks(String json) {
             getSharedPreferences("r", 0).edit().putString("desks", json).apply();
