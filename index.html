@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://tijqzopxymlyiroyuhjz.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -581,6 +583,7 @@ p.late,p.soon{font-weight:600}
     </div>
     <button id="forceUpd">تحديث التطبيق</button>
     <button id="restoreSnap" hidden>استرجاع النسخة التلقائية</button>
+    <button id="logoutAll" type="button">خروج من كل الأجهزة</button>
     <button id="logout">تسجيل خروج</button>
   </div>
 </main>
@@ -1023,8 +1026,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='4.5';
-const NOTES=['قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='4.6';
+const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1756,9 +1759,15 @@ $('logout').onclick=()=>{try{window.AndroidApp&&window.AndroidApp.sync('[]');loc
 const LK='shabakti_lock',LA='shabakti_active',LOCK_MS=60*60e3;
 let lockCfg=null;try{lockCfg=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
 const nativeBio=()=>{try{return !!(window.AndroidApp&&AndroidApp.bioAvailable&&(+AndroidApp.versionCode?.()||0)>=21&&AndroidApp.bioAvailable())}catch(e){return false}};
-async function pinHash(pin,salt){
-  const t=salt+':'+pin;
-  try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+async function pinHash(pin,salt,v){
+  const t=salt+':'+pin,hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  try{
+    if(window.crypto&&crypto.subtle){
+      if(v===2){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+        return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+      return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+    }
+  }catch(e){}
   let h=5381;for(const c of t)h=((h*33)^c.charCodeAt(0))>>>0;return 'x'+h;
 }
 const lastActive=()=>{try{return +localStorage.getItem(LA)||0}catch(e){return 0}};
@@ -1785,12 +1794,12 @@ async function lkDone(){
   if(lkMode==='set2'){
     if(pin!==lkFirst){lkShow('set1');lkErr('الـPIN مش زي بعضه. جرب تاني.');return}
     const salt=Math.random().toString(36).slice(2,12);
-    lockCfg={s:salt,h:await pinHash(pin,salt),bio:nativeBio()};
+    lockCfg={v:2,s:salt,h:await pinHash(pin,salt,2),bio:nativeBio()};
     try{localStorage.setItem(LK,JSON.stringify(lockCfg))}catch(e){}
     touchActive();lkHide();lockUi();toast('القفل اتفعّل');return;
   }
   if(Date.now()<lkUntil){lkBuf='';lkDraw();lkErr('استنى شوية وجرب تاني.');return}
-  const ok=(await pinHash(pin,lockCfg.s))===lockCfg.h;
+  const ok=(await pinHash(pin,lockCfg.s,lockCfg.v))===lockCfg.h;
   if(ok){
     lkFails=0;
     if(lkMode==='verify'){lockCfg=null;try{localStorage.removeItem(LK)}catch(e){}lkHide();lockUi();toast('القفل اتقفل');return}
@@ -1936,6 +1945,13 @@ $('exMC').onclick=()=>{$('exSheet').hidden=true;exportExp(expMonth,'csv')};
 $('exAX').onclick=()=>{$('exSheet').hidden=true;exportExp('','xlsx')};
 $('exAC').onclick=()=>{$('exSheet').hidden=true;exportExp('','csv')};
 
+$('logoutAll').onclick=async()=>{
+  if($('logoutAll').dataset.sure!=='1'){$('logoutAll').dataset.sure='1';$('logoutAll').textContent='تأكيد: اخرج من كل الأجهزة';setTimeout(()=>{$('logoutAll').dataset.sure='';$('logoutAll').textContent='خروج من كل الأجهزة'},5000);return}
+  $('logoutAll').disabled=true;
+  try{await sb.auth.signOut({scope:'global'})}catch(e){}
+  try{window.AndroidApp&&window.AndroidApp.sync('[]');localStorage.removeItem(LK);localStorage.removeItem(LA)}catch(e){}
+  return endSession();
+};
 async function users(body){
   const{data,error}=await sb.functions.invoke('users',{body});
   if(error||!data)throw new Error('خدمة المستخدمين مش شغالة. اتأكد إنك عملت خطوات الإعداد.');

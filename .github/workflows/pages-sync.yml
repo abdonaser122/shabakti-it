@@ -1,0 +1,17 @@
+name: Publish site
+# لما PR يتدمج في main، الموقع (فرع gh-pages) بيتحدّث تلقائي.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: pages-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git push --force origin HEAD:gh-pages
