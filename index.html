@@ -183,13 +183,13 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #dlHint:empty,#dlErr:empty{display:none}
 .dlnote{border-inline-start:5px solid #dc2626}
 .wallet{position:relative;display:flex;flex-direction:column;margin-top:4px;filter:drop-shadow(0 16px 22px #4c1d9538)}
-.wcard{position:relative;z-index:1;margin:0 16px -46px;padding:12px 16px 58px;border-radius:22px 22px 0 0;color:#fff;background:linear-gradient(135deg,#d8ccff,#a78bfa 60%,#8b6cf0);box-shadow:inset 0 1px 0 #ffffff88;overflow:hidden}
+.wcard{position:relative;z-index:1;margin:0 22px -40px;padding:10px 14px 50px;border-radius:22px 22px 0 0;color:#fff;background:linear-gradient(135deg,#d8ccff,#a78bfa 60%,#8b6cf0);box-shadow:inset 0 1px 0 #ffffff88;overflow:hidden}
 .wcard::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff59 0%,#ffffff00 45%);pointer-events:none}
 .wcard::after{content:"";position:absolute;left:0;right:0;top:-10px;height:12px;margin:0 22px;border-radius:12px 12px 0 0;background:#ffffff40;display:none}
 .wcard>*{position:relative}
 .wbrand{font-weight:800;letter-spacing:.06em;font-size:1.05rem;font-style:italic}
 .wdots{font-size:.82rem;opacity:.9;letter-spacing:.12em;direction:ltr;text-align:start;margin-top:4px}
-.wpocket{position:relative;z-index:2;border-radius:26px;padding:18px 20px 16px;color:#fff;background:linear-gradient(160deg,#6d4bf0,#4b34d1 55%,#5a3fe0);box-shadow:inset 0 1px 0 #ffffff55;display:flex;flex-direction:column;gap:4px}
+.wpocket{position:relative;z-index:2;border-radius:24px;padding:13px 16px 11px;margin:0 6px;color:#fff;background:linear-gradient(160deg,#6d4bf0,#4b34d1 55%,#5a3fe0);box-shadow:inset 0 1px 0 #ffffff55;display:flex;flex-direction:column;gap:4px}
 .wpocket::before{content:"";position:absolute;inset:9px;border:1.6px dashed #ffffff8c;border-radius:19px;pointer-events:none}
 .wpocket::after{content:"";position:absolute;left:-30px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(#ffffff33,#ffffff00 70%);pointer-events:none}
 .wpocket>*{position:relative;z-index:1}
@@ -197,16 +197,16 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .wnav{min-height:0;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#ffffff26;color:#fff;font-size:1.2rem;line-height:1}
 .wnav:disabled{opacity:.35}
 .wpocket small{opacity:.85;margin-top:2px}
-#expTotal{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+#expTotal{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
 #expTotal span{font-size:1rem;font-weight:600;opacity:.85;margin-inline-start:6px}
-.cust{display:flex;align-items:stretch;gap:6px;margin-top:6px;background:#ffffff1f;border-radius:16px;padding:8px 6px}
+.cust{display:flex;align-items:stretch;gap:4px;margin-top:2px;background:#ffffff1f;border-radius:16px;padding:8px 6px}
 .cust .cc{flex:1;min-width:0;min-height:0;padding:2px 4px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .cust small{margin:0;font-size:.72rem;opacity:.85}
 .cust b{font-size:1.02rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cust .op{align-self:center;opacity:.7;font-size:1.1rem}
 .cust b.ok{color:#86efac}.cust b.neg{color:#fca5a5}
-.wbtns{display:flex;gap:10px;margin-top:8px}
-.wbtns{align-items:center}.wbtns button{min-height:38px;padding:4px 16px;border:1px solid #ffffff40;border-radius:99px;background:#ffffff2e;color:#fff;font-weight:600}
+.wbtns{display:flex;gap:10px;margin-top:4px}
+.wbtns{align-items:center}.wbtns button{min-height:34px;padding:2px 14px;border:1px solid #ffffff40;border-radius:99px;background:#ffffff2e;color:#fff;font-weight:600}
 .wbtns #expCopy{margin-inline-start:auto;width:40px;min-width:40px;padding:0;border-radius:50%;font-size:0;position:relative}
 .wbtns #expCopy::before{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat}
 #expWhere h3,#expListTitle{font-size:1.05rem;margin:6px 0 8px}
@@ -489,7 +489,7 @@ p.late,p.soon{font-weight:600}
     <section class="wallet">
       <div class="wcard">
         <div class="wtop"><button class="wnav" id="expPrev" aria-label="الشهر السابق">›</button><span id="expMonthLbl"></span><button class="wnav" id="expNext" aria-label="الشهر الجاي">‹</button></div>
-        <div class="wdots"><span class="wbrand">EXPENSES</span> &nbsp; •••• •••• ••••</div>
+        <div class="wdots"><span class="wbrand">QNB</span> &nbsp; •••• •••• ••••</div>
       </div>
       <div class="wpocket">
         <small id="expTotLbl">إجمالي المصاريف</small>
@@ -497,7 +497,7 @@ p.late,p.soon{font-weight:600}
         <div id="expCust" class="cust">
           <button type="button" id="custEdit" class="cc" aria-label="تعديل العهدة"><small>العهدة ✎</small><b id="custAmt"></b></button>
           <span class="op">−</span>
-          <div class="cc"><small>المصاريف</small><b id="custSpent"></b></div>
+          <div class="cc"><small>&nbsp;</small><b id="custSpent"></b></div>
           <span class="op">=</span>
           <div class="cc"><small>الباقي</small><b id="custLeft"></b></div>
         </div>
@@ -982,7 +982,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='4.1';
+const APP_V='4.2';
 const NOTES=['المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
