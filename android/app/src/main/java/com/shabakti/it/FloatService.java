@@ -68,13 +68,21 @@ public class FloatService extends Service {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         int sz = dp(54);
         ImageView v = new ImageView(this);
-        v.setImageResource(R.mipmap.ic_launcher);
-        v.setPadding(dp(6), dp(6), dp(6), dp(6));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(0xFF14161f);
-        bg.setStroke(dp(2), 0xFFfacc15);
-        v.setBackground(bg);
+        Bitmap src = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+        Bitmap out = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(out);
+        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float r = sz / 2f, ring = dp(3);
+        pt.setColor(0xFFfacc15);
+        cv.drawCircle(r, r, r, pt);
+        Path clip = new Path();
+        clip.addCircle(r, r, r - ring, Path.Direction.CW);
+        cv.save();
+        cv.clipPath(clip);
+        cv.drawBitmap(src, null, new RectF(ring, ring, sz - ring, sz - ring), pt);
+        cv.restore();
+        v.setImageBitmap(out);
+        v.setScaleType(ImageView.ScaleType.FIT_XY);
         v.setElevation(dp(6));
         bp = new WindowManager.LayoutParams(sz, sz, type(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
