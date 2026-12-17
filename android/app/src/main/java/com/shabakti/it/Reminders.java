@@ -10,6 +10,7 @@ import java.util.*;
 /** Checks the saved renewal dates once a day at 10:00 and shows one notification. */
 public class Reminders extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
+        if (i != null && Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) FloatService.start(c);
         check(c);
         schedule(c);
     }

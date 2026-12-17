@@ -2,7 +2,9 @@ package com.shabakti.it;
 
 import android.app.Activity;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -58,6 +60,20 @@ public class MainActivity extends Activity {
         Reminders.schedule(this);
     }
 
+    /** copies the AnyDesk ID and opens AnyDesk straight on it */
+    static void dial(Context c, String aid) {
+        try { ((android.content.ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("AnyDesk", aid)); } catch (Exception e) { }
+        PackageManager pm = c.getPackageManager();
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("anydesk:" + aid)).setPackage("com.anydesk.anydeskandroid").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            return;
+        } catch (Exception e) { }
+        Intent app = pm.getLaunchIntentForPackage("com.anydesk.anydeskandroid");
+        if (app != null) { app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(app); }
+        else android.widget.Toast.makeText(c, "AnyDesk مش متثبت على الموبايل", android.widget.Toast.LENGTH_LONG).show();
+    }
+
     private void openAnyDesk() {
         Intent app = getPackageManager().getLaunchIntentForPackage("com.anydesk.anydeskandroid");
         if (app != null) startActivity(app);
@@ -69,6 +85,9 @@ public class MainActivity extends Activity {
         picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
         picker = null;
     }
+
+    @Override protected void onResume() { super.onResume(); FloatService.stop(this); }
+    @Override protected void onPause() { super.onPause(); FloatService.start(this); }
 
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
@@ -95,6 +114,29 @@ public class MainActivity extends Activity {
                 startActivity(i);
                 return true;
             } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface public void connect(String aid) { dial(MainActivity.this, aid); }
+
+        @JavascriptInterface public void setDesks(String json) {
+            getSharedPreferences("r", 0).edit().putString("desks", json).apply();
+        }
+
+        /** 0 = off, 1 = on, 2 = on but needs the draw-over-apps permission */
+        @JavascriptInterface public int bubbleState() {
+            if (!FloatService.wanted(MainActivity.this)) return 0;
+            return FloatService.can(MainActivity.this) ? 1 : 2;
+        }
+
+        @JavascriptInterface public void setBubble(boolean on) {
+            getSharedPreferences("r", 0).edit().putBoolean("bubble", on).apply();
+            if (on && !FloatService.can(MainActivity.this)) {
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) { }
+                });
+            }
         }
 
         @JavascriptInterface public void sync(String json) {

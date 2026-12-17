@@ -533,6 +533,10 @@ p.late,p.soon{font-weight:600}
     <input id="restoreFile" type="file" accept=".json,application/json" hidden>
     <p class="muted">النسخة فيها أرقامك وبيانات خطوطك، فاحفظها في مكان آمن.</p>
     <p class="muted" id="verLine" dir="auto"></p>
+    <div id="bubbleBox" hidden>
+      <button id="bubbleBtn"></button>
+      <p class="muted" id="bubbleNote">دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.</p>
+    </div>
     <button id="forceUpd">تحديث التطبيق</button>
     <button id="restoreSnap" hidden>استرجاع النسخة التلقائية</button>
     <button id="logout">تسجيل خروج</button>
@@ -858,12 +862,12 @@ function render(){
   for(const v of ['home','exp','desk','dl','me'])$('v_'+v).hidden=v!==view;
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   moveInd();requestAnimationFrame(moveInd);
-  syncHist();
+  syncHist();try{bubbleUi()}catch(e){}
   $('addLbl').textContent=view==='dl'?'تحميل':view==='desk'?(branch===null?'فرع':'جهاز'):view==='exp'?'مصروف':'خط';
 
 }
 
-let synced='';
+let synced='',deskSynced='';
 function syncNotifications(){
   if(!ready||!window.AndroidApp||!window.AndroidApp.sync)return;
   const arr=sorted().map(i=>({name:i.name,due:i.due,before:i.before||0}));
@@ -872,6 +876,10 @@ function syncNotifications(){
     const ym=ymNow(),by={};
     for(const i of dls())(by[i.branch]??=[]).push(i);
     for(const n of Object.keys(by))arr.push({dl:1,name:n,ym,total:by[n].length,left:by[n].filter(i=>!dlDone(i)).length});
+  }
+  if((+window.AndroidApp.versionCode?.()||0)>=17&&window.AndroidApp.setDesks){
+    const dk=JSON.stringify(desks().slice().sort((a,b)=>a.branch.localeCompare(b.branch,'ar')||devOrder(a,b)).map(d=>{const g=brandInfo(brandOf(d.branch)).g;return{b:d.branch,n:d.name,id:d.aid,c1:g[0],c2:g[1]}}));
+    if(dk!==deskSynced){deskSynced=dk;window.AndroidApp.setDesks(dk)}
   }
   const data=JSON.stringify(arr);
   if(data!==synced){synced=data;window.AndroidApp.sync(data)}
@@ -909,6 +917,7 @@ const cleanAid=v=>{const x=latin(String(v||'')).trim();return /^[\d\s-]+$/.test(
 const okAid=a=>/^\d{9,10}$/.test(a)||/^[\w.-]+@[\w.-]+$/.test(a);
 function connect(d){
   try{navigator.clipboard&&navigator.clipboard.writeText(d.aid).catch(()=>{})}catch(e){}
+  if(window.AndroidApp&&AndroidApp.connect&&(+AndroidApp.versionCode?.()||0)>=17){AndroidApp.connect(d.aid);return}
   toast('الرقم اتنسخ. بنفتح AnyDesk…');
   location.href='anydesk:'+d.aid;
 }
@@ -959,8 +968,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='3.9';
-const NOTES=['المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='4.0';
+const NOTES=['AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -986,6 +995,15 @@ async function checkUpdate(){
 setInterval(()=>{if(!document.hidden)checkUpdate()},90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 setTimeout(checkUpdate,4000);
+function bubbleUi(){
+  const ok=window.AndroidApp&&AndroidApp.bubbleState&&(+AndroidApp.versionCode?.()||0)>=17;
+  $('bubbleBox').hidden=!ok;if(!ok)return;
+  const st=AndroidApp.bubbleState();
+  $('bubbleBtn').textContent=st===1?'إيقاف أيقونة AnyDesk العايمة':st===2?'فعّل إذن «العرض فوق التطبيقات»':'تشغيل أيقونة AnyDesk العايمة';
+  $('bubbleNote').textContent=st===2?'اسمح لشبكتي بالعرض فوق التطبيقات من الإعدادات اللي هتفتح، وارجع دوس هنا تاني.':'دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.';
+}
+$('bubbleBtn').onclick=()=>{const st=AndroidApp.bubbleState();AndroidApp.setBubble(st===0||st===2);setTimeout(bubbleUi,400);if(st===0)toast('الأيقونة هتظهر لما تخرج من التطبيق')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bubbleUi()});
 $('forceUpd').onclick=()=>{toast('بنحدّث…');hardRefresh()};
 $('verLine').textContent='نسخة '+APP_V;
 try{
