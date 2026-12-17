@@ -18,7 +18,7 @@ import java.util.*;
 public class FloatService extends Service {
     static boolean running = false;
     private WindowManager wm;
-    private View bubble, panel;
+    private View bubble, panel, trash;
     private WindowManager.LayoutParams bp, pp;
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
 
@@ -59,6 +59,7 @@ public class FloatService extends Service {
         running = false;
         try { if (bubble != null) wm.removeView(bubble); } catch (Exception e) { }
         try { if (panel != null) wm.removeView(panel); } catch (Exception e) { }
+        showTrash(false, false);
         bubble = panel = null;
     }
 
@@ -97,9 +98,17 @@ public class FloatService extends Service {
                     case MotionEvent.ACTION_DOWN: dx = e.getRawX(); dy = e.getRawY(); sx = bp.x; sy = bp.y; moved = false; return true;
                     case MotionEvent.ACTION_MOVE:
                         if (Math.abs(e.getRawX() - dx) > dp(6) || Math.abs(e.getRawY() - dy) > dp(6)) moved = true;
-                        if (moved) { bp.x = sx + (int) (e.getRawX() - dx); bp.y = sy + (int) (e.getRawY() - dy); try { wm.updateViewLayout(bubble, bp); } catch (Exception x) { } }
+                        if (moved) { showTrash(true, near(e.getRawX(), e.getRawY())); bp.x = sx + (int) (e.getRawX() - dx); bp.y = sy + (int) (e.getRawY() - dy); try { wm.updateViewLayout(bubble, bp); } catch (Exception x) { } }
                         return true;
                     case MotionEvent.ACTION_UP:
+                        boolean kill = moved && near(e.getRawX(), e.getRawY());
+                        showTrash(false, false);
+                        if (kill) {
+                            getSharedPreferences("r", 0).edit().putBoolean("bubble", false).apply();
+                            Toast.makeText(FloatService.this, "اتقفلت الأيقونة. شغّلها تاني من حسابي", Toast.LENGTH_LONG).show();
+                            stopSelf();
+                            return true;
+                        }
                         if (!moved) { togglePanel(); return true; }
                         DisplayMetrics m = getResources().getDisplayMetrics();
                         bp.x = (bp.x + sz / 2 < m.widthPixels / 2) ? 0 : m.widthPixels - sz;
@@ -113,6 +122,31 @@ public class FloatService extends Service {
         });
         bubble = v;
         try { wm.addView(bubble, bp); } catch (Exception e) { stopSelf(); }
+    }
+
+    private boolean near(float x, float y) {
+        DisplayMetrics m = getResources().getDisplayMetrics();
+        return y > m.heightPixels - dp(150) && Math.abs(x - m.widthPixels / 2f) < dp(90);
+    }
+
+    private void showTrash(boolean show, boolean hot) {
+        if (!show) { try { if (trash != null) wm.removeView(trash); } catch (Exception e) { } trash = null; return; }
+        if (trash == null) {
+            TextView t = tv("✕", 24, 0xFFffffff, true);
+            t.setGravity(Gravity.CENTER);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(dp(64), dp(64), type(),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            lp.y = dp(60);
+            trash = t;
+            try { wm.addView(t, lp); } catch (Exception e) { trash = null; return; }
+        }
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(hot ? 0xFFef4444 : 0xAA333333);
+        trash.setBackground(g);
+        trash.setScaleX(hot ? 1.25f : 1f);
+        trash.setScaleY(hot ? 1.25f : 1f);
     }
 
     private void togglePanel() { if (panel != null) closePanel(); else openPanel(); }
