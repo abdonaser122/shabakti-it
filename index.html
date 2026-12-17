@@ -192,6 +192,12 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 .wallet small{opacity:.85;margin-top:6px}
 #expTotal{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
 #expTotal span{font-size:1rem;font-weight:600;opacity:.85;margin-inline-start:6px}
+.cust{display:flex;align-items:stretch;gap:6px;margin-top:6px;background:#ffffff1f;border-radius:16px;padding:8px 6px}
+.cust .cc{flex:1;min-width:0;min-height:0;padding:2px 4px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.cust small{margin:0;font-size:.72rem;opacity:.85}
+.cust b{font-size:1.02rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cust .op{align-self:center;opacity:.7;font-size:1.1rem}
+.cust b.ok{color:#86efac}.cust b.neg{color:#fca5a5}
 .wbtns{display:flex;gap:10px;margin-top:8px}
 .wbtns button{min-height:38px;padding:4px 16px;border:0;border-radius:99px;background:#ffffff2e;color:#fff;font-weight:600}
 #expWhere h3,#expListTitle{font-size:1.05rem;margin:6px 0 8px}
@@ -475,6 +481,13 @@ p.late,p.soon{font-weight:600}
       <div class="wtop"><button class="wnav" id="expPrev" aria-label="الشهر السابق">›</button><span id="expMonthLbl"></span><button class="wnav" id="expNext" aria-label="الشهر الجاي">‹</button></div>
       <small id="expTotLbl">إجمالي المصاريف</small>
       <strong id="expTotal"></strong>
+      <div id="expCust" class="cust">
+        <button type="button" id="custEdit" class="cc" aria-label="تعديل العهدة"><small>العهدة ✎</small><b id="custAmt"></b></button>
+        <span class="op">−</span>
+        <div class="cc"><small>المصاريف</small><b id="custSpent"></b></div>
+        <span class="op">=</span>
+        <div class="cc"><small>الباقي</small><b id="custLeft"></b></div>
+      </div>
       <div class="wbtns"><button type="button" id="expAddW">+ مصروف</button><button type="button" id="expCopy">نسخ تقرير</button></div>
     </section>
     <section id="expWhere"><h3>روحت فين النهاردة؟</h3><div id="expStrip" class="strip"></div></section>
@@ -590,6 +603,17 @@ p.late,p.soon{font-weight:600}
   </form>
 </div>
 
+<div class="sheet" id="custSheet" hidden>
+  <form id="custForm" novalidate>
+    <h2 id="custH">عهدة الشهر</h2>
+    <label>قيمة العهدة (جنيه)<input id="custInp" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+    <p class="muted">اكتب إجمالي العهدة اللي استلمتها الشهر ده. لو اتزادت اكتب المجموع الجديد. سيبها فاضية لمسحها.</p>
+    <p id="custErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">حفظ</button>
+    <button type="button" id="custCancel">إلغاء</button>
+  </form>
+</div>
+
 <div class="sheet" id="expSheet" hidden>
   <form id="expForm" novalidate>
     <h2>إضافة مصروف</h2>
@@ -691,14 +715,14 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
-const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl'&&i.kind!=='exp').sort((a,b)=>a.due.localeCompare(b.due));
+const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl'&&i.kind!=='exp'&&i.kind!=='cust').sort((a,b)=>a.due.localeCompare(b.due));
 const BRX=[['KUFTA',/kufta|كوفت/i],['REEM',/\breem\b|ريم/i],['LIL',/\blil\b|ليل/i],['Farooja',/farooja|farouga|farogah|فروج/i]];
 function lineBrand(it){
   if(!it||it.kind!=='line')return null;
@@ -935,8 +959,8 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='3.8';
-const NOTES=['إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
+const APP_V='3.9';
+const NOTES=['المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -1193,6 +1217,13 @@ function renderExp(){
   const tot=scope.reduce((a,i)=>a+(+i.amount||0),0);
   $('expTotal').replaceChildren(document.createTextNode(fmtMoney(tot)),el('span',null,'ج.م'));
   $('expTotLbl').textContent=expPlace===null?'إجمالي المصاريف':'مصاريف الفرع';
+  $('expCust').hidden=expPlace!==null;
+  if(expPlace===null){
+    const c=custOf(expMonth);
+    $('custAmt').textContent=c===null?'حدّد':fmtMoney(c);
+    $('custSpent').textContent=fmtMoney(tot);
+    const lf=$('custLeft');lf.className=c===null?'':c-tot>=0?'ok':'neg';lf.textContent=c===null?'—':fmtMoney(c-tot);
+  }
   $('expWhere').hidden=expPlace!==null;$('expGrid').hidden=expPlace!==null;$('expListTitle').hidden=false;
   const rows=$('expRows'),grid=$('expGrid');rows.replaceChildren();grid.replaceChildren();
   if(expPlace===null){
@@ -1202,7 +1233,6 @@ function renderExp(){
     const add=btn('',()=>openExp(null),'pl add');add.append(el('span','c','+'),el('span','n','مكان تاني'));add.setAttribute('aria-label','إضافة مصروف لمكان تاني');strip.append(add);
     const recent=[],seen=new Set();
     for(const i of [...all].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){if(!seen.has(i.place)){seen.add(i.place);recent.push(i.place)}}
-    if(!seen.has(STORE))recent.unshift(STORE);
     for(const n of recent.slice(0,7)){
       const l=placeLook(n),b=btn('',()=>openExp(n),'pl');b.setAttribute('style',l.style);
       const c=el('span','c');c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+l.ic+'</svg>';b.append(c,el('span','n',n));strip.append(b);
@@ -1228,6 +1258,8 @@ function renderExp(){
     }
   }
 }
+const custId=m=>'cust'+m.replace('-','');
+const custOf=m=>{const r=items.get(custId(m));return r&&r.kind==='cust'&&isFinite(+r.amount)?+r.amount:null};
 function openExp(pre){
   const sel=$('expPlaceSel');sel.replaceChildren(new Option(STORE,STORE));
   for(const B of [...BRANDS,OTHER]){const ns=brandNames(B.id);if(!ns.length)continue;const g=document.createElement('optgroup');g.label=B.id==='_'?'BAKERY / PREP':B.id;for(const n of ns)g.append(new Option(n,n));sel.append(g)}
@@ -1237,6 +1269,14 @@ function openExp(pre){
   $('expSheet').hidden=false;setTimeout(()=>$('expAmt').focus(),80);
 }
 $('expAddW').onclick=()=>{if(ready)openExp(expPlace)};
+$('custEdit').onclick=()=>{if(!ready)return;const c=custOf(expMonth);$('custH').textContent='عهدة '+expMonthLabel();$('custInp').value=c===null?'':c;$('custErr').textContent='';$('custSheet').hidden=false;setTimeout(()=>$('custInp').focus(),80)};
+$('custCancel').onclick=()=>$('custSheet').hidden=true;
+$('custForm').onsubmit=e=>{
+  e.preventDefault();const raw=String($('custInp').value).trim().replace(',','.'),id=custId(expMonth);
+  if(raw===''){if(items.has(id))put(id,null);$('custSheet').hidden=true;render();return}
+  const a=parseFloat(raw);if(!(a>=0)){$('custErr').textContent='اكتب مبلغ صح.';return}
+  put(id,{id,kind:'cust',month:expMonth,amount:a});$('custSheet').hidden=true;render();toast('اتحفظت العهدة '+fmtMoney(a)+' ج.م');
+};
 $('expCancel').onclick=()=>$('expSheet').hidden=true;
 $('expBack').onclick=()=>{expPlace=null;render();scrollTo(0,0)};
 $('expPrev').onclick=()=>{const[y,m]=expMonth.split('-').map(Number);const d=new Date(Date.UTC(y,m-2,1));expMonth=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1);render()};
@@ -1257,7 +1297,7 @@ $('expCopy').onclick=async()=>{
   const tot=scope.reduce((a,i)=>a+(+i.amount||0),0);let t='';
   if(expPlace===null){
     const by={};for(const i of scope)by[i.place]=(by[i.place]||0)+(+i.amount||0);
-    t='مصاريف '+expMonthLabel()+'\nالإجمالي: '+fmtMoney(tot)+' ج.م\n\n'+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>'- '+n+': '+fmtMoney(v)).join('\n');
+    const cu=custOf(expMonth);t='مصاريف '+expMonthLabel()+'\nالإجمالي: '+fmtMoney(tot)+' ج.م'+(cu===null?'':'\nالعهدة: '+fmtMoney(cu)+' ج.م\nالباقي: '+fmtMoney(cu-tot)+' ج.م')+'\n\n'+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>'- '+n+': '+fmtMoney(v)).join('\n');
   }else{
     t='مصاريف '+expPlace+' · '+expMonthLabel()+'\nالإجمالي: '+fmtMoney(tot)+' ج.م\n\n'+scope.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(i=>'- '+fmtDate(i.date)+' · '+(i.note||'مصروف')+': '+fmtMoney(i.amount)).join('\n');
   }
