@@ -105,6 +105,7 @@ function render(){
   $('noPhoto').hidden=!profile.photo;
 
   $('meName').textContent=name;$('meStore').textContent=col?'البيانات أونلاين ومشتركة بينكم.':'بياناتك محفوظة على الجهاز ده بس.';
+  $('meEmail').textContent=userEmail;$('meEmail').hidden=!userEmail;$('meStore').hidden=!!userEmail;
   $('acctMenuName').textContent=name||'حسابي';
   $('acctMenuEmail').textContent=userEmail;
   $('acctMenuEmail').hidden=!userEmail;
@@ -793,6 +794,7 @@ av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMenu(
 $('acctProfile').onclick=()=>goMe(true);
 $('acctSettings').onclick=()=>goMe(false);
 $('acctLogout').onclick=()=>{setMenu(false);$('logout').click()};
+$('meEditLink').onclick=()=>{$('edit').open=true;$('edit').scrollIntoView({behavior:'smooth',block:'nearest'});$('newName').focus()};
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==av&&!av.contains(e.target))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);av.focus()}});
 }
@@ -1317,6 +1319,7 @@ sb.auth.getSession().then(async({data})=>{
   if(expired()){await sb.auth.signOut({scope:'local'});if(fast)location.reload();else showLogin();return}
   userEmail=data.session.user?.email||userEmail;
   if($('acctMenuEmail')){$('acctMenuEmail').textContent=userEmail;$('acctMenuEmail').hidden=!userEmail}
+  if($('meEmail')){$('meEmail').textContent=userEmail;$('meEmail').hidden=!userEmail;$('meStore').hidden=!!userEmail}
   if(!fast)enter(data.session)
 }).catch(()=>{if(!fast)showLogin()});
 })();
