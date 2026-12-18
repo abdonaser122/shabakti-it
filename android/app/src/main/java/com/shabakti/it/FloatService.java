@@ -24,14 +24,23 @@ public class FloatService extends Service {
 
     static boolean wanted(Context c) { return c.getSharedPreferences("r", 0).getBoolean("bubble", false); }
 
+    /** true while the app screen is in front: a service start that arrives late must not show the bubble */
+    static volatile boolean appVisible = false;
+
     static void start(Context c) {
+        appVisible = false;
         if (!wanted(c) || !can(c)) return;
         try {
             Intent i = new Intent(c, FloatService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
         } catch (Exception e) { }
     }
-    static void stop(Context c) { c.stopService(new Intent(c, FloatService.class)); }
+    static void stop(Context c) {
+        appVisible = true;
+        /* stopService right after startForegroundService (before onStartCommand ran) crashes the app,
+           so only stop a service that is really up; a pending start cancels itself in onStartCommand */
+        if (running) { try { c.stopService(new Intent(c, FloatService.class)); } catch (Exception e) { } }
+    }
     static boolean can(Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -50,8 +59,9 @@ public class FloatService extends Service {
             if (Build.VERSION.SDK_INT >= 29) startForeground(3, n, 1 << 30); // specialUse
             else startForeground(3, n);
         } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
+        if (appVisible) { try { stopForeground(true); } catch (Exception e) { } stopSelf(); return START_NOT_STICKY; }
         running = true;
-        if (bubble == null) showBubble();
+        try { if (bubble == null) showBubble(); } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
         return START_STICKY;
     }
 

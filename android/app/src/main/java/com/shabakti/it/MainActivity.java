@@ -22,6 +22,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> picker;
     private boolean pageReady;
+    private boolean bioBusy;
+    private long bioAt;
     private String pendingAuthCallback;
 
     @Override protected void onCreate(Bundle state) {
@@ -227,16 +229,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void bioAuth() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT < 28) { bioResult(false); return; }
+                /* one prompt at a time: repeated calls (re-entering the app, double taps) must not stack prompts */
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (bioBusy && now - bioAt < 20000) return;
+                bioBusy = true; bioAt = now;
                 try {
                     java.util.concurrent.Executor ex = getMainExecutor();
                     android.hardware.biometrics.BiometricPrompt bp = new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
                         .setTitle("Mader").setSubtitle("افتح بالبصمة")
-                        .setNegativeButton("استخدم PIN", ex, (d, w) -> bioResult(false)).build();
+                        .setNegativeButton("استخدم PIN", ex, (d, w) -> { bioBusy = false; bioResult(false); }).build();
                     bp.authenticate(new android.os.CancellationSignal(), ex, new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
-                        @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { bioResult(true); }
-                        @Override public void onAuthenticationError(int c, CharSequence m) { bioResult(false); }
+                        @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { bioBusy = false; bioResult(true); }
+                        @Override public void onAuthenticationError(int c, CharSequence m) { bioBusy = false; bioResult(false); }
                     });
-                } catch (Exception e) { bioResult(false); }
+                } catch (Exception e) { bioBusy = false; bioResult(false); }
             });
         }
 
