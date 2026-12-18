@@ -3,7 +3,7 @@ name: Build AAB for Google Play
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['android/**', '.github/workflows/aab.yml']
+    paths: ['android/**', 'version.json', '.github/workflows/aab.yml']
 permissions:
   contents: read
 jobs:
@@ -23,9 +23,10 @@ jobs:
         id: key
         env:
           UK: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPASS: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
         run: |
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "PR check build (not signed for Play)"; echo "sign=" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ -z "$UK" ]; then echo "::error::ضيف السر UPLOAD_KEYSTORE_B64 الأول (شوف docs/play-store.md)"; exit 1; fi
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "PR check build (debug-signed; not published)"; echo "sign=-PallowDebugSigning=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$UK" ] || [ -z "$UPASS" ]; then echo "::error::ضيف UPLOAD_KEYSTORE_B64 وUPLOAD_KEYSTORE_PASSWORD الأول (شوف docs/play-store.md)"; exit 1; fi
           echo "$UK" | base64 -d > "$RUNNER_TEMP/upload.p12"
           echo "sign=-PsignWith=upload" >> "$GITHUB_OUTPUT"
       - run: gradle -p android bundleRelease ${{ steps.key.outputs.sign }} --no-daemon

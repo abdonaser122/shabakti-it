@@ -10,7 +10,10 @@
 | `UPLOAD_KEYSTORE_B64` | محتوى ملف `upload.b64` (اتبعتلك) |
 | `UPLOAD_KEYSTORE_PASSWORD` | الباسورد اللي في `secrets-to-add.txt` |
 | `UPLOAD_KEY_ALIAS` | `upload` |
+| `KEYSTORE_B64` | محتوى مفتاح توقيع APK الحالي بصيغة Base64؛ مطلوب عشان إخراج نسخة APK قابلة للتحديث فوق النسخة المنشورة. |
 | `KEYSTORE_PASSWORD` | كلمة سر مفتاح الـAPK الحالي (اللي في `keystore-secret.txt`). **ضروري عشان بناء الـAPK يكمل**، لأن الباسورد اتشال من الكود. |
+
+رقم الإصدار واسم الإصدار مصدرهما `version.json`: زوّد `apk.code` عند كل إصدار جديد، وحدّث `v` عند تغيير النسخة الظاهرة. بناء APK يرفض نشر رقم أقل من أو يساوي رقم أحدث APK. استخدم الرقم نفسه عند تجهيز AAB، ويجب أن يكون أعلى من آخر إصدار رفعته إلى Play Console.
 
 بعدها: Actions ← **Build AAB for Google Play** ← Run workflow. الملف بيظهر في Artifacts باسم `shabakti-aab` (14 يوم).
 
