@@ -79,7 +79,13 @@ public class FloatService extends Service {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         int sz = dp(54);
         ImageView v = new ImageView(this);
-        Bitmap src = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+        /* الأيقونة بقت adaptive (XML) فمينفعش decodeResource، نرسمها في bitmap */
+        Bitmap src = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
+        try {
+            android.graphics.drawable.Drawable ic = getResources().getDrawable(R.mipmap.ic_launcher, getTheme());
+            ic.setBounds(0, 0, 192, 192);
+            ic.draw(new Canvas(src));
+        } catch (Exception e) { src.eraseColor(0xFF121c18); }
         Bitmap out = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
         Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
