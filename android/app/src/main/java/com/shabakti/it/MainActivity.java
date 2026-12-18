@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
                 try {
                     java.util.concurrent.Executor ex = getMainExecutor();
                     android.hardware.biometrics.BiometricPrompt bp = new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
-                        .setTitle("شبكتي").setSubtitle("افتح بالبصمة")
+                        .setTitle("Mader").setSubtitle("افتح بالبصمة")
                         .setNegativeButton("استخدم PIN", ex, (d, w) -> bioResult(false)).build();
                     bp.authenticate(new android.os.CancellationSignal(), ex, new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
                         @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { bioResult(true); }

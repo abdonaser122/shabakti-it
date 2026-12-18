@@ -98,7 +98,7 @@ function render(){
   $('login_screen').hidden=!(loaded&&(!name||profile.out));
   $('app').hidden=$('nav').hidden=!$('login_screen').hidden;
   const h=new Date().getHours();$('greet').textContent=h<12?'صباح الخير':'مساء الخير';
-  $('hello').textContent=name?'أهلاً، '+name+' 👋':'شبكتي';
+  $('hello').textContent=name?'أهلاً، '+name+' 👋':'Mader';
   for(const a of [$('avatar'),$('meAvatar')]){
     if(profile.photo){const img=el('img');img.alt='';img.src=profile.photo;a.replaceChildren(img)}else a.textContent=name?[...name][0]:'م';
   }
@@ -273,7 +273,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.2';
+const APP_V='5.3';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -305,7 +305,7 @@ function bubbleUi(){
   $('bubbleBox').hidden=!ok;if(!ok)return;
   const st=AndroidApp.bubbleState();
   $('bubbleBtn').textContent=st===1?'إيقاف أيقونة AnyDesk العايمة':st===2?'فعّل إذن «العرض فوق التطبيقات»':'تشغيل أيقونة AnyDesk العايمة';
-  $('bubbleNote').textContent=st===2?'اسمح لشبكتي بالعرض فوق التطبيقات من الإعدادات اللي هتفتح، وارجع دوس هنا تاني.':'دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.';
+  $('bubbleNote').textContent=st===2?'اسمح لـMader بالعرض فوق التطبيقات من الإعدادات اللي هتفتح، وارجع دوس هنا تاني.':'دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.';
 }
 $('bubbleBtn').onclick=()=>{const st=AndroidApp.bubbleState();AndroidApp.setBubble(st===0||st===2);setTimeout(bubbleUi,400);if(st===0)toast('الأيقونة هتظهر لما تخرج من التطبيق')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bubbleUi()});
@@ -875,7 +875,7 @@ $('restoreFile').onchange=async()=>{
   let list;
   try{const d=JSON.parse(await file.text());if(d.app!=='mawa3idi'||!Array.isArray(d.items))throw 0;
     list=d.items.filter(v=>valid(v)&&typeof v.id==='string'&&/^[a-z0-9]{1,40}$/.test(v.id))}
-  catch(e){toast('الملف ده مش نسخة من شبكتي');return}
+  catch(e){toast('الملف ده مش نسخة من Mader');return}
   finally{$('restoreFile').value=''}
   for(const v of list){items.set(v.id,{...v});persist(v.id);await queue.get(v.id)}
   render();toast('رجّعنا '+list.length+' من النسخة');
@@ -1088,7 +1088,7 @@ const lkDraw=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('o
 const lkErr=t=>{$('lkErr').textContent=t};
 function lkShow(mode){
   lkMode=mode;lkBuf='';lkFirst='';lkErr('');lkDraw();
-  const T={unlock:['افتح شبكتي','اكتب الـPIN'],verify:['إيقاف القفل','اكتب الـPIN الحالي'],set1:['قفل التطبيق','اختار PIN من 4 أرقام'],set2:['قفل التطبيق','اكتب نفس الـPIN تاني للتأكيد']}[mode];
+  const T={unlock:['افتح Mader','اكتب الـPIN'],verify:['إيقاف القفل','اكتب الـPIN الحالي'],set1:['قفل التطبيق','اختار PIN من 4 أرقام'],set2:['قفل التطبيق','اكتب نفس الـPIN تاني للتأكيد']}[mode];
   $('lkTitle').textContent=T[0];$('lkSub').textContent=T[1];
   $('lkCancel').hidden=mode==='unlock';$('lkForgot').hidden=mode.startsWith('set');
   const bio=mode==='unlock'&&lockCfg&&lockCfg.bio&&nativeBio();
