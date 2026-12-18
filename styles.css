@@ -439,7 +439,7 @@ textarea{width:100%;background:var(--solid);border:1px solid var(--edge);border-
 .cchip{flex:none;background:#6366f11f;color:var(--brand);border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:700}
 .cstep p{margin:0}
 /* AnyDesk أكبر زر في الشريط لأنه الأكتر استخدامًا */
-.nav{grid-template-columns:1fr 1fr 1.7fr 1fr 1fr}
-.nav [data-go=desk]{font-size:.95rem;font-weight:800;color:var(--ink)}
-.nav [data-go=desk] svg{width:30px;height:30px}
+.nav{grid-template-columns:1fr 1fr 1.5fr 1fr 1fr}
+.nav [data-go=desk]{font-size:.82rem;font-weight:700;letter-spacing:.03em;color:var(--muted)}
+.nav [data-go=desk] svg{width:28px;height:28px;stroke-width:1.9}
 .nav [data-go=desk][aria-current="page"]{color:var(--brand)}
