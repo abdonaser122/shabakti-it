@@ -1153,12 +1153,33 @@ $('lkForgot').onclick=()=>{
 };
 function lockCheck(){if(lockCfg&&$('lockScreen').hidden&&Date.now()-lastActive()>LOCK_MS)lkShow('unlock')}
 function lockUi(){
-  $('lockBtn').textContent=lockCfg?'إيقاف قفل التطبيق':'تفعيل قفل التطبيق (PIN)';
-  const nb=!!lockCfg&&nativeBio();$('lockBioBtn').hidden=!nb;
-  if(nb)$('lockBioBtn').textContent=lockCfg.bio?'البصمة: شغالة (دوس للإيقاف)':'البصمة: مقفولة (دوس للتشغيل)';
+  const nb=nativeBio(),on=!!(lockCfg&&lockCfg.bio&&nb);
+  $('lockState').textContent=lockCfg?'مفعّل':'مقفول';
+  $('lockBtn').setAttribute('aria-label',lockCfg?'إيقاف قفل التطبيق (PIN مفعّل)':'تفعيل قفل التطبيق (PIN)');
+  $('lockBioBtn').setAttribute('aria-checked',String(on));
+  $('lockBioBtn').disabled=!nb;
+  $('lockNote').textContent=nb?'القفل بيتطلب مرة واحدة، ويفضل مفتوح ٦٠ دقيقة من آخر استخدام.':'الوجه/البصمة متاح داخل تطبيق الأندرويد فقط. القفل بـ PIN يفضل مفتوح ٦٠ دقيقة من آخر استخدام.';
 }
 $('lockBtn').onclick=()=>lkShow(lockCfg?'verify':'set1');
-$('lockBioBtn').onclick=()=>{if(!lockCfg)return;lockCfg.bio=!lockCfg.bio;try{localStorage.setItem(LK,JSON.stringify(lockCfg))}catch(e){}lockUi()};
+$('lockBioBtn').onclick=()=>{
+  if(!nativeBio()){toast('الوجه/البصمة متاح داخل تطبيق الأندرويد فقط');return}
+  if(!lockCfg){toast('اختار PIN الأول عشان تفعّل الوجه/البصمة');lkShow('set1');return}
+  lockCfg.bio=!lockCfg.bio;try{localStorage.setItem(LK,JSON.stringify(lockCfg))}catch(e){}
+  lockUi();toast(lockCfg.bio?'الوجه/البصمة اتفعّل':'الوجه/البصمة اتقفل');
+};
+$('pwSave').onclick=async()=>{
+  const p1=$('pwNew').value,p2=$('pwConfirm').value,err=$('pwErr');
+  err.textContent='';
+  if(p1.length<8){err.textContent='الباسورد لازم يكون 8 حروف على الأقل.';return}
+  if(p1!==p2){err.textContent='الباسوردين مش زي بعض.';return}
+  $('pwSave').disabled=true;
+  try{
+    const{error}=await sb.auth.updateUser({password:p1});
+    if(error)err.textContent='تعذر تغيير الباسورد. جرّب تاني أو سجّل دخول من جديد.';
+    else{$('pwNew').value='';$('pwConfirm').value='';$('pwBox').open=false;toast('الباسورد اتغير')}
+  }catch(e){err.textContent='تعذر الاتصال. اتأكد من النت.'}
+  $('pwSave').disabled=false;
+};
 {let last=0;const act=()=>{const n=Date.now();if(n-last>5000&&$('lockScreen').hidden){last=n;touchActive()}};
  for(const ev of ['pointerdown','keydown','scroll','touchstart'])addEventListener(ev,act,{passive:true,capture:true});
  setInterval(()=>{if(!document.hidden&&$('lockScreen').hidden&&lockCfg)touchActive()},30000);
