@@ -266,14 +266,28 @@
       <button id="restoreSnap" type="button" hidden>استرجاع النسخة التلقائية</button>
     </div>
     <p class="muted grpn">النسخة فيها أرقامك وبيانات خطوطك، فاحفظها في مكان آمن.</p>
-    <h3 class="grph">عام</h3>
-    <div class="grp" role="group" aria-label="عام">
-      <button id="lockBtn" type="button">تفعيل قفل التطبيق (PIN)</button>
-      <button id="lockBioBtn" type="button" hidden></button>
-      <div id="bubbleBox" hidden><button id="bubbleBtn" type="button"></button></div>
+    <h3 class="grph">الأمان</h3>
+    <div class="grp" role="group" aria-label="الأمان">
+      <button id="lockBioBtn" type="button" role="switch" aria-checked="false" class="me-sw-row">
+        <span class="me-lbl">Face ID / البصمة</span>
+        <span class="me-switch" aria-hidden="true"></span>
+      </button>
+      <button id="lockBtn" type="button">
+        <span class="me-lbl">رمز القفل (PIN)</span>
+        <span class="me-val" id="lockState">مقفول</span>
+      </button>
+      <details id="pwBox"><summary>تغيير الباسورد</summary>
+        <div class="dbody">
+          <label>الباسورد الجديد (8 حروف على الأقل)<input id="pwNew" type="password" dir="ltr" autocomplete="new-password" minlength="8"></label>
+          <label>تأكيد الباسورد الجديد<input id="pwConfirm" type="password" dir="ltr" autocomplete="new-password" minlength="8"></label>
+          <button id="pwSave" type="button" class="primary">حفظ الباسورد</button>
+          <p id="pwErr" class="late" role="alert"></p>
+        </div>
+      </details>
       <button id="logoutAll" type="button">خروج من كل الأجهزة</button>
     </div>
     <p class="muted grpn" id="lockNote">القفل بيتطلب مرة واحدة، ويفضل مفتوح ٦٠ دقيقة من آخر استخدام.</p>
+    <div id="bubbleBox" class="grp" role="group" aria-label="التطبيق" hidden><button id="bubbleBtn" type="button"></button></div>
     <p class="muted grpn" id="bubbleNote">دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.</p>
     <div class="grp" role="group" aria-label="الخروج"><button id="logout" type="button">تسجيل خروج</button></div>
   </div>
