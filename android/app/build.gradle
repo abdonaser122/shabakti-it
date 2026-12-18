@@ -6,8 +6,8 @@ android {
         applicationId 'com.shabakti.it'
         minSdk 24
         targetSdk 34
-        versionCode 21
-        versionName '4.4'
+        versionCode 22
+        versionName '4.6'
     }
     signingConfigs {
         stable {
