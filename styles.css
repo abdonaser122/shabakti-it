@@ -21,7 +21,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 h1{font-size:1.6rem}h2{font-size:1.15rem}h3{font-size:1rem;font-weight:500}
 p{margin:0}
 .muted{color:var(--muted);font-size:.86rem}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--edge);background:var(--solid);border-radius:14px;padding:8px 14px;min-height:42px}
 button.primary{background:linear-gradient(135deg,var(--brand),#7c6cf5);color:var(--on-brand);border:0;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
@@ -120,11 +120,11 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 @keyframes hop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(.8)}100%{transform:translateY(0) scale(1)}}
 .nav button[aria-current="page"] svg{opacity:0}
 @media(prefers-reduced-motion:reduce){.nav.ready,.nav.ready+.ind,.ind.hop i{transition:none;animation:none}}
-.nav .add{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;justify-self:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#7c6cf5);color:#fff;box-shadow:0 8px 18px #6366f166}
+#add{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;justify-self:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#7c6cf5);color:#fff;box-shadow:0 8px 18px #6366f166}
 .sheet{position:fixed;inset:0;background:#14163a80;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 form,.panel{background:#f5f6ff;width:min(520px,100%);max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:500;min-width:0}
-input,select{width:100%;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:8px 12px;min-height:46px;font-size:16px}
+input,select,textarea{width:100%;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:8px 12px;min-height:46px;font-size:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .odue{padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:#fff1f2;border:1px solid #fecdd3}
 .odue h3{color:#b91c1c;font-size:.95rem;font-weight:700}
@@ -246,8 +246,8 @@ input,select{width:100%;background:var(--solid);border:1px solid var(--edge);bor
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 
 .addlbl{font:700 .62rem var(--body);color:#fff;line-height:1;margin-top:-2px;white-space:nowrap}
-.nav .add{flex-direction:column;gap:0}
-.nav .add svg{width:24px!important;height:24px!important}
+#add{flex-direction:column;gap:0}
+#add svg{width:24px!important;height:24px!important}
 .calg .day{border:0;font:inherit;color:inherit;cursor:pointer;justify-content:flex-start;padding-top:6px}
 .calg .day.sel{outline:2px solid var(--brand);background:#6366f114}
 .calg .day{min-height:92px}
@@ -369,3 +369,39 @@ p.late,p.soon{font-weight:600}
 .wbtns #expExport::before{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 20h16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 20h16'/%3E%3C/svg%3E") center/contain no-repeat}
 .wbtns #expCopy{margin-inline-start:0}.wbtns #expExport{margin-inline-start:auto}
 body{margin:0}[hidden]{display:none!important}
+
+/* زرار الإضافة العايم */
+#add{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));width:56px;height:56px;z-index:6;padding:0}
+#nav[hidden]~#add{display:none}
+/* صفحة أوامر CMD */
+textarea{width:100%;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;font-size:16px;resize:vertical}
+.cmdcode{direction:ltr;text-align:left;font:600 .85rem ui-monospace,Consolas,monospace;background:#6366f114;border-radius:10px;padding:8px 10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmdrow{display:flex;gap:8px}.cmdrow>*{flex:1;min-width:0}
+
+/* صفحة الإعدادات: صفوف بأيقونات */
+#v_me .grph{font-size:.8rem;font-weight:700;color:var(--muted);margin:6px 6px -8px;letter-spacing:.02em}
+#v_me .grpn{margin:-10px 6px 0}
+#v_me .grp{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #5b5fc71a;overflow:hidden;display:flex;flex-direction:column}
+#v_me .grp>*:not([hidden])+*:not([hidden]){border-top:1px solid var(--edge)}
+#v_me .grp button:not(.primary),#v_me .grp summary{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:8px 14px;background:none;border:0;border-radius:0;box-shadow:none;text-align:start;font-size:.98rem;font-weight:600;list-style:none}
+#v_me .grp summary::-webkit-details-marker{display:none}
+#v_me .grp button:not(.primary)::before,#v_me .grp summary::before{content:"";flex:none;width:38px;height:38px;border-radius:12px;background:#6366f11a var(--ic) center/21px no-repeat}
+#v_me .grp button:not(.primary)::after,#v_me .grp summary::after{content:"";flex:none;margin-inline-start:auto;width:18px;height:18px;opacity:.45;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center/18px no-repeat}
+#v_me .grp details[open]>summary::after{transform:rotate(-90deg)}
+#v_me .grp .dbody{display:flex;flex-direction:column;gap:10px;padding:4px 14px 14px}
+#v_me .grp .dbody button{width:100%}
+#v_me #bubbleBox{display:block}
+#v_me #bubbleBox[hidden]{display:none}
+#v_me #logout,#v_me #logoutAll{color:#dc2626}
+#v_me #logout::before,#v_me #logoutAll::before{background-color:#dc26261a}
+#v_me #edit>summary::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+#v_me #adminBox>summary::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2 3 5'/%3E%3C/svg%3E")}
+#v_me #backup::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0-4-4m4 4 4-4M5 20h14'/%3E%3C/svg%3E")}
+#v_me #restore::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V5m0 0-4 4m4-4 4 4M5 20h14'/%3E%3C/svg%3E")}
+#v_me #restoreSnap::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v5l3 2'/%3E%3C/svg%3E")}
+#v_me #lockBtn::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+#v_me #lockBioBtn::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 11v3c0 2-1 4-2 5M8.5 8.5A5 5 0 0 1 17 11v1c0 2 .5 3.5 1 4.5M6 12v-1a6 6 0 0 1 .8-3M15 14c0 3-1 5-2 6'/%3E%3C/svg%3E")}
+#v_me #bubbleBtn::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'/%3E%3C/svg%3E")}
+#v_me #forceUpd::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2 6M20 5v6h-6'/%3E%3C/svg%3E")}
+#v_me #logoutAll::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h12v9H4zM2 18h14M19 9h3v9h-3z'/%3E%3C/svg%3E")}
+#v_me #logout::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H5v16h5M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E")}

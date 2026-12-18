@@ -178,51 +178,73 @@
     <div id="dlList" class="list"></div>
     <button class="primary" id="dlAdd">إضافة تحميل</button>
   </div>
+  <div id="v_cmd" class="list" hidden>
+    <div class="sec"><h2>أوامر CMD</h2></div>
+    <p class="muted">اضغط «نسخ» وألصق الأمر في موجه الأوامر. أوامرك بتتحفظ مع باقي بياناتك.</p>
+    <input id="cmdQ" type="search" placeholder="بحث في الأوامر" autocomplete="off">
+    <div id="cmdMine" class="list"></div>
+    <div class="sec"><h3>أوامر جاهزة</h3></div>
+    <div id="cmdStd" class="list"></div>
+  </div>
   <div id="v_me" class="list" hidden>
     <div class="sec"><h2>حسابي</h2><button class="link" data-go="home">رجوع ‹</button></div>
     <div class="item glass"><div class="row"><span class="avatar" id="meAvatar" aria-hidden="true"></span><div class="grow"><h3 id="meName"></h3><p class="muted" id="meStore"></p></div></div></div>
-    <details id="edit"><summary>تعديل الحساب</summary>
-    <label>الاسم<input id="newName" maxlength="30" autocomplete="off" dir="auto"></label>
-    <button id="saveName" class="primary">حفظ الاسم</button>
-    <button id="pickPhoto">تغيير صورة الحساب</button>
-    <input id="photo" type="file" accept="image/*" hidden>
-    <button id="noPhoto" hidden>مسح الصورة</button>
-    </details>
-    <div id="admin" class="item glass list" hidden>
-      <details id="adminBox"><summary>المستخدمين</summary>
-      <div id="userList" class="list"></div>
-      <label>إيميل المستخدم الجديد<input id="uEmail" type="email" dir="ltr" autocomplete="off"></label>
-      <label>الباسورد (8 حروف على الأقل)<input id="uPass" type="text" dir="ltr" autocomplete="off" autocapitalize="off"></label>
-      <button class="primary" id="uAdd">إضافة مستخدم</button>
-      <p id="uErr" class="late" role="alert"></p>
+    <div class="grp" role="group" aria-label="الحساب">
+      <details id="edit"><summary>تعديل الحساب</summary>
+      <div class="dbody">
+      <label>الاسم<input id="newName" maxlength="30" autocomplete="off" dir="auto"></label>
+      <button id="saveName" class="primary">حفظ الاسم</button>
+      <button id="pickPhoto">تغيير صورة الحساب</button>
+      <input id="photo" type="file" accept="image/*" hidden>
+      <button id="noPhoto" hidden>مسح الصورة</button>
+      </div>
       </details>
+      <div id="admin" hidden>
+        <details id="adminBox"><summary>المستخدمين</summary>
+        <div class="dbody">
+        <div id="userList" class="list"></div>
+        <label>إيميل المستخدم الجديد<input id="uEmail" type="email" dir="ltr" autocomplete="off"></label>
+        <label>الباسورد (8 حروف على الأقل)<input id="uPass" type="text" dir="ltr" autocomplete="off" autocapitalize="off"></label>
+        <button class="primary" id="uAdd">إضافة مستخدم</button>
+        <p id="uErr" class="late" role="alert"></p>
+        </div>
+        </details>
+      </div>
     </div>
-    <button id="backup" class="primary">تنزيل نسخة احتياطية</button>
-    <button id="restore">استرجاع من نسخة</button>
-    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
-    <p class="muted">النسخة فيها أرقامك وبيانات خطوطك، فاحفظها في مكان آمن.</p>
-    <p class="muted" id="verLine" dir="auto"></p>
-    <button id="lockBtn" type="button">تفعيل قفل التطبيق (PIN)</button>
-    <button id="lockBioBtn" type="button" hidden></button>
-    <p class="muted" id="lockNote">القفل بيتطلب مرة واحدة، ويفضل مفتوح ٦٠ دقيقة من آخر استخدام.</p>
-    <div id="bubbleBox" hidden>
-      <button id="bubbleBtn"></button>
-      <p class="muted" id="bubbleNote">دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.</p>
+    <h3 class="grph">النسخ الاحتياطي</h3>
+    <div class="grp" role="group" aria-label="النسخ الاحتياطي">
+      <button id="backup">تنزيل نسخة احتياطية</button>
+      <button id="restore">استرجاع من نسخة</button>
+      <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+      <button id="restoreSnap" hidden>استرجاع النسخة التلقائية</button>
     </div>
-    <button id="forceUpd">تحديث التطبيق</button>
-    <button id="restoreSnap" hidden>استرجاع النسخة التلقائية</button>
-    <button id="logoutAll" type="button">خروج من كل الأجهزة</button>
-    <button id="logout">تسجيل خروج</button>
+    <p class="muted grpn">النسخة فيها أرقامك وبيانات خطوطك، فاحفظها في مكان آمن.</p>
+    <h3 class="grph">الأمان</h3>
+    <div class="grp" role="group" aria-label="الأمان">
+      <button id="lockBtn" type="button">تفعيل قفل التطبيق (PIN)</button>
+      <button id="lockBioBtn" type="button" hidden></button>
+      <button id="logoutAll" type="button">خروج من كل الأجهزة</button>
+    </div>
+    <p class="muted grpn" id="lockNote">القفل بيتطلب مرة واحدة، ويفضل مفتوح ٦٠ دقيقة من آخر استخدام.</p>
+    <h3 class="grph">التطبيق</h3>
+    <div class="grp" role="group" aria-label="التطبيق">
+      <div id="bubbleBox" hidden><button id="bubbleBtn"></button></div>
+      <button id="forceUpd">تحديث التطبيق</button>
+    </div>
+    <p class="muted grpn" id="bubbleNote">دايرة عايمة بتظهر فوق أي تطبيق. دوس عليها واختار الفرع والجهاز وAnyDesk يفتح على طول.</p>
+    <p class="muted grpn" id="verLine" dir="auto"></p>
+    <div class="grp" role="group" aria-label="الخروج"><button id="logout">تسجيل خروج</button></div>
   </div>
 </main>
 
 <nav class="nav glass" id="nav" hidden>
-  <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
+  <button data-go="cmd"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 10l3 2-3 2M12 15h5"/></svg>أوامر</button>
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
-  <button class="add" id="add" aria-label="إضافة"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 5v14M5 12h14"/></svg><span class="addlbl" id="addLbl">خط</span></button>
-  <button data-go="exp"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v3M4 7v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2zM16 14h.01"/></svg>المصاريف</button>
+  <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
+  <button data-go="exp"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v3M4 7v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2zM16 14h.01"/></svg>العهدة</button>
   <button data-go="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>تحميلات<span class="nbadge" id="dlBadge" hidden></span></button>
 </nav>
+<button class="add" id="add" aria-label="إضافة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="addlbl" id="addLbl">خط</span></button>
 <span class="ind" id="ind" hidden></span>
 
 <div class="sheet" id="detail" hidden><div class="panel" role="dialog" aria-label="التفاصيل"><h2>التفاصيل</h2><div id="detailBody" class="list"></div><button id="detailClose">رجوع</button></div></div>
@@ -315,6 +337,18 @@
     <p id="expErr" class="late" role="alert"></p>
     <button class="primary" type="submit">إضافة</button>
     <button type="button" id="expCancel">إلغاء</button>
+  </form>
+</div>
+
+<div class="sheet" id="cmdSheet" hidden>
+  <form id="cmdForm" novalidate>
+    <h2 id="cmdTitle">إضافة أمر</h2>
+    <label>الاسم<input id="cmdName" maxlength="60" autocomplete="off" placeholder="مثلاً: فحص راوتر الفرع"></label>
+    <label>الأمر<textarea id="cmdText" dir="ltr" rows="3" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="ping 192.168.1.1 -t"></textarea></label>
+    <p id="cmdErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">حفظ</button>
+    <button type="button" id="cmdDel" hidden>حذف</button>
+    <button type="button" id="cmdCancel">إلغاء</button>
   </form>
 </div>
 
