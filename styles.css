@@ -271,7 +271,22 @@ input,select,textarea{width:100%;background:var(--solid);border:1px solid var(--
 #updBar button{min-height:38px;padding:4px 14px;border-radius:14px;font-size:.9rem}
 #updBar #updX{background:#ffffff22;color:#fff;border:0;min-width:38px;padding:0}
 /* compact top bar */
-.topbar{order:-1;justify-content:flex-start;padding:8px 10px;border-radius:22px;background:#ffffffb0;gap:12px}
+.topbar{order:-1;position:relative;justify-content:flex-start;padding:8px 10px;border-radius:22px;background:#ffffffb0;gap:12px}
+.topbar.menu-open{z-index:25}
+.acct-menu{position:absolute;top:calc(100% + 10px);inset-inline-start:0;width:min(290px,calc(100vw - 32px));background:var(--solid);border:1px solid #e5e7eb;border-radius:24px;box-shadow:0 18px 40px #14163a24,0 2px 6px #14163a10;padding:12px 0 8px;display:flex;flex-direction:column;gap:8px;transform-origin:top right;animation:rise .22s cubic-bezier(.2,.8,.2,1);z-index:26}
+.acct-card{margin:0 12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff}
+.acct-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acct-info strong{font-size:1.02rem;line-height:1.3;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-info small{font-size:.82rem;line-height:1.3;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-card .avatar{width:46px;height:46px;font-size:1.15rem;box-shadow:0 4px 10px #6366f12e}
+.acct-list{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.acct-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 14px;border:0;border-radius:14px;background:transparent;color:var(--ink);font-size:.96rem;font-weight:600;text-align:start;transition:background .15s,transform .15s}
+.acct-item svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8}
+.acct-item.is-active,.acct-item:hover,.acct-item:focus-visible{background:#f2f3f7}
+.acct-sep{border-top:1px solid #eceef4;margin-top:2px}
+.acct-out{width:calc(100% - 24px);margin:0 12px;color:var(--ink)}
+.acct-out:hover,.acct-out:focus-visible{background:#fef2f2;color:#dc2626}
+@media(prefers-reduced-motion:reduce){.acct-menu{animation:none!important}}
 .topbar .who{flex:1;min-width:0}
 .topbar #avatar{width:44px;height:44px;font-size:1.15rem;box-shadow:0 4px 10px #6366f133}
 .topbar #greet{font-size:.8rem;margin:0;line-height:1.3}

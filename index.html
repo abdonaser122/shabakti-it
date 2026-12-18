@@ -115,6 +115,30 @@
       </g>
     </svg>
     <button class="round glass" id="bell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span id="dot" hidden></span></button>
+    <div id="acctMenu" class="acct-menu" role="menu" aria-label="قائمة الحساب" hidden>
+      <div class="acct-card">
+        <div class="acct-info">
+          <strong id="acctMenuName"></strong>
+          <small id="acctMenuEmail" dir="ltr" hidden></small>
+        </div>
+        <span class="avatar" id="acctMenuAvatar" aria-hidden="true">م</span>
+      </div>
+      <div class="acct-list">
+        <button type="button" class="acct-item is-active" id="acctProfile" role="menuitem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span>الملف الشخصي</span>
+        </button>
+        <button type="button" class="acct-item" id="acctSettings" role="menuitem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>الإعدادات</span>
+        </button>
+      </div>
+      <div class="acct-sep" role="separator"></div>
+      <button type="button" class="acct-item acct-out" id="acctLogout" role="menuitem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+        <span>تسجيل خروج</span>
+      </button>
+    </div>
   </div>
   <p class="muted" id="status" role="status">بنحمّل بياناتك…</p>
 
