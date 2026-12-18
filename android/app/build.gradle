@@ -1,13 +1,13 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.shabakti.it'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'com.shabakti.it'
         minSdk 24
-        targetSdk 34
-        versionCode 22
-        versionName '4.6'
+        targetSdk 36
+        versionCode 23
+        versionName '4.7'
     }
     signingConfigs {
         stable {
