@@ -34,6 +34,6 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - run: cp android/app/build/outputs/apk/release/app-release.apk shabakti.apk
       - if: github.event_name != 'pull_request'
-        run: gh release create "app-${{ github.run_number }}" shabakti.apk --title "شبكتي" --notes "ملف تطبيق الأندرويد"
+        run: gh release create "app-${{ github.run_number }}" shabakti.apk --title "Mader" --notes "ملف تطبيق الأندرويد"
         env:
           GH_TOKEN: ${{ github.token }}

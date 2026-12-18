@@ -881,7 +881,7 @@ $('backup').onclick=()=>{
   if(!ready){toast('استنى لما البيانات تحمّل');return}
   if(!downloads){toast('التنزيل مش متاح هنا. جرّب تفتح التطبيق من المتصفح.');return}
   const data=JSON.stringify({app:'mawa3idi',saved:new Date().toISOString(),items:[...items.values()]},null,1);
-  downloads.save({filename:'shabakti-backup-'+ymd(today())+'.json',data}).then(()=>toast('النسخة اتحفظت'),e=>{if(e.code!=='declined')toast('تعذر تنزيل النسخة. جرّب من المتصفح.')});
+  downloads.save({filename:'mader-backup-'+ymd(today())+'.json',data}).then(()=>toast('النسخة اتحفظت'),e=>{if(e.code!=='declined')toast('تعذر تنزيل النسخة. جرّب من المتصفح.')});
 };
 $('restore').onclick=()=>{if(ready)$('restoreFile').click()};
 $('restoreFile').onchange=async()=>{
@@ -1256,11 +1256,11 @@ function exportExp(month,fmt){
   if(fmt==='csv'){
     const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const lines=[head,...rows,['','الإجمالي',total,''],[],...sum].map(r=>r.map(q).join(','));
-    deliverFile('shabakti-expenses-'+tag+'.csv',new TextEncoder().encode('\ufeff'+lines.join('\r\n')),'text/csv');return;
+    deliverFile('mader-expenses-'+tag+'.csv',new TextEncoder().encode('\ufeff'+lines.join('\r\n')),'text/csv');return;
   }
   const s1=[head,...rows,['','الإجمالي',{f:'SUM(C2:C'+(rows.length+1)+')',v:total},'']];
   const s2=sum.map((r,i)=>i&&r[1]!==''?[r[0],r[1],r[2],{f:'B'+(i+1)+'-C'+(i+1),v:r[3]}]:r);
-  deliverFile('shabakti-expenses-'+tag+'.xlsx',xlsxBytes([{name:'المصاريف',rows:s1},{name:'العهدة',rows:s2}]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  deliverFile('mader-expenses-'+tag+'.xlsx',xlsxBytes([{name:'المصاريف',rows:s1},{name:'العهدة',rows:s2}]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 $('expExport').onclick=()=>{$('exSheet').hidden=false};
 $('exClose').onclick=()=>$('exSheet').hidden=true;
