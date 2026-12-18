@@ -969,7 +969,7 @@ async function start(){
     render();
   },()=>{clearTimeout(slow);$('status').textContent='تعذر تحميل بياناتك. اقفل التطبيق وافتحه تاني.'});
 }
-const sb=window.supabase.createClient('https://tijqzopxymlyiroyuhjz.supabase.co','sb_publishable_ML79elQQqrc9bWxH0if4mg_Pw4wvRnc');
+const sb=window.supabase.createClient('https://tijqzopxymlyiroyuhjz.supabase.co','sb_publishable_ML79elQQqrc9bWxH0if4mg_Pw4wvRnc',{auth:{flowType:'pkce'}});
 let uid=null,writes=0,pending=0,timer=null;
 const LOGIN_KEY='shabakti_login';
 const expired=()=>{try{const t=+localStorage.getItem(LOGIN_KEY);return !t||Date.now()-t>864e5}catch(e){return false}};
@@ -1073,6 +1073,39 @@ const bot=(()=>{
   });
   return{start,mood:setMood};
 })();
+window.handleOAuthCallback=async callbackUrl=>{
+  const btn=$('googleBtn'),err=$('authErr');
+  try{
+    const url=new URL(callbackUrl),query=new URLSearchParams(url.search),fragment=new URLSearchParams(url.hash.slice(1));
+    const providerError=query.get('error_description')||query.get('error')||fragment.get('error_description')||fragment.get('error');
+    if(providerError)throw new Error(providerError);
+    let data,error;
+    if(fragment.get('access_token')&&fragment.get('refresh_token')){
+      ({data,error}=await sb.auth.setSession({access_token:fragment.get('access_token'),refresh_token:fragment.get('refresh_token')}));
+    }else if(query.get('code')){
+      ({data,error}=await sb.auth.exchangeCodeForSession(query.get('code')));
+    }else throw new Error('لم تصل نتيجة تسجيل الدخول من Google. حاول مرة أخرى.');
+    if(error)throw error;
+    if(!data.session)throw new Error('تعذر إنشاء جلسة الدخول. حاول مرة أخرى.');
+    try{localStorage.setItem(LOGIN_KEY,Date.now())}catch(e){}
+    await enter(data.session);
+  }catch(e){
+    err.textContent=e.message||'تعذر تسجيل الدخول بحساب Google. حاول مرة أخرى.';
+    bot.mood('sad');
+  }finally{if(btn)btn.disabled=false}
+};
+$('googleBtn').onclick=async()=>{
+  const btn=$('googleBtn');
+  $('authErr').textContent='';btn.disabled=true;btn.querySelector('span').textContent='جاري فتح Google…';
+  try{
+    const redirectTo=window.AndroidApp?'mader://auth-callback':window.location.origin+window.location.pathname;
+    const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+    if(error)throw error;
+  }catch(e){
+    $('authErr').textContent='تعذر بدء تسجيل Google. تأكد من تفعيل Google في إعدادات Supabase.';
+    btn.disabled=false;
+  }finally{btn.querySelector('span').textContent='المتابعة باستخدام Google'}
+};
 $('authForm').onsubmit=async e=>{
   e.preventDefault();$('authErr').textContent='';$('authBtn').disabled=true;bot.mood('doubt');
   const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});

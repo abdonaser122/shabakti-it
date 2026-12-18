@@ -13,6 +13,7 @@ import android.provider.MediaStore;
 import android.view.WindowInsets;
 import android.webkit.*;
 import android.widget.FrameLayout;
+import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
@@ -20,6 +21,8 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://abdonaser122.github.io/shabakti-it/";
     private WebView web;
     private ValueCallback<Uri[]> picker;
+    private boolean pageReady;
+    private String pendingAuthCallback;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -55,12 +58,21 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                if (r.getUrl().toString().startsWith(HOME)) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); }
+                Uri url = r.getUrl();
+                if (url.toString().startsWith(HOME)) return false;
+                if ("mader".equalsIgnoreCase(url.getScheme()) && "auth-callback".equalsIgnoreCase(url.getHost())) {
+                    handleAuthCallback(url);
+                    return true;
+                }
+                try { startActivity(new Intent(Intent.ACTION_VIEW, url)); }
                 catch (Exception e) {
-                    if ("anydesk".equals(r.getUrl().getScheme())) openAnyDesk();
+                    if ("anydesk".equals(url.getScheme())) openAnyDesk();
                 }
                 return true;
+            }
+            @Override public void onPageFinished(WebView v, String url) {
+                super.onPageFinished(v, url);
+                if (url != null && url.startsWith(HOME)) { pageReady = true; deliverAuthCallback(); }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (!r.isForMainFrame()) return;
@@ -80,9 +92,29 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(HOME);
+        if (getIntent() != null) handleAuthCallback(getIntent().getData());
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
         Reminders.schedule(this);
+    }
+
+    private void handleAuthCallback(Uri uri) {
+        if (uri == null || !"mader".equalsIgnoreCase(uri.getScheme()) || !"auth-callback".equalsIgnoreCase(uri.getHost())) return;
+        pendingAuthCallback = uri.toString();
+        deliverAuthCallback();
+    }
+
+    private void deliverAuthCallback() {
+        if (!pageReady || pendingAuthCallback == null || web == null) return;
+        String callback = pendingAuthCallback;
+        pendingAuthCallback = null;
+        web.evaluateJavascript("window.handleOAuthCallback&&window.handleOAuthCallback(" + JSONObject.quote(callback) + ")", null);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null) handleAuthCallback(intent.getData());
     }
 
     /** copies the AnyDesk ID and opens AnyDesk straight on it */
