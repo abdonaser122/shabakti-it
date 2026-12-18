@@ -1,0 +1,41 @@
+name: Build AAB for Google Play
+# بيبني ملف AAB موقّع بمفتاح الرفع (upload key). شغّله يدوي من Actions > Build AAB > Run workflow.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['android/**', '.github/workflows/aab.yml']
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Android SDK 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Upload key (secrets UPLOAD_KEYSTORE_B64 / UPLOAD_KEYSTORE_PASSWORD / UPLOAD_KEY_ALIAS)
+        id: key
+        env:
+          UK: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "PR check build (not signed for Play)"; echo "sign=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$UK" ]; then echo "::error::ضيف السر UPLOAD_KEYSTORE_B64 الأول (شوف docs/play-store.md)"; exit 1; fi
+          echo "$UK" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          echo "sign=-PsignWith=upload" >> "$GITHUB_OUTPUT"
+      - run: gradle -p android bundleRelease ${{ steps.key.outputs.sign }} --no-daemon
+        env:
+          UPLOAD_KEYSTORE_FILE: ${{ runner.temp }}/upload.p12
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shabakti-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
