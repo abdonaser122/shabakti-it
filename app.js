@@ -273,7 +273,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.1';
+const APP_V='5.2';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -667,10 +667,13 @@ function renderCmds(){
   const mine=[...items.values()].filter(i=>i.kind==='cmd'&&(i.cat||'cmd')===cat.id&&ok(i.name,i.cmd)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   $('cmdMineBox').hidden=!mine.length;
   $('cmdMine').replaceChildren(...mine.map(i=>{const c=el('div','item glass');c.append(el('strong','',i.name),el('div','cmdcode',i.cmd));const r=el('div','cmdrow');r.append(btn('نسخ',()=>copyCmd(i.cmd),'primary'),btn('تعديل',()=>openCmd(i.id)));c.append(r);return c}));
-  const std=CMDS.filter(x=>x.cat===cat.id&&ok(x.t,x.c));
-  $('cmdGrid').replaceChildren(...(std.length?std.map(x=>{
+  const std=CMDS.filter(x=>x.cat===cat.id&&ok(x.t,x.c+' '+(x.d||''))),nodes=[];let lastG=null;
+  for(const x of std){
+    if(x.g!==lastG){nodes.push(el('h3','cgh',x.g));lastG=x.g}
     const c=el('button','cc');c.type='button';c.onclick=()=>cmdGo(cat.id,x.id);
-    const ic=el('span','cci');ic.append(cmdIcon(x.ic));c.append(ic,el('strong','',x.t),el('code','',x.c.replace(/ ?\{\}/,'').split(' ')[0]),el('span','ccb','فتح'));return c}):[empty('مفيش أوامر بالاسم ده.')]));
+    const ic=el('span','cci');ic.append(cmdIcon(x.ic));c.append(ic,el('strong','',x.t),el('code','',x.c.replace(/ ?\{\}/,'').split(' ')[0]),el('span','ccb','فتح'));nodes.push(c);
+  }
+  $('cmdGrid').replaceChildren(...(nodes.length?nodes:[empty('مفيش أوامر بالاسم ده.')]));
 }
 function renderCmdDet(cat,it){
   const box=$('cmdDet'),head=el('div','chead'),bk=el('button','cback');bk.type='button';bk.setAttribute('aria-label','رجوع');bk.append(cmdIcon('back'));bk.onclick=()=>cmdGo(cat.id,null);
