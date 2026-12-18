@@ -24,9 +24,14 @@ jobs:
       - name: Stable signing key (optional secret KEYSTORE_B64)
         env:
           KS: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KS" ] && [ "${{ github.event_name }}" != "pull_request" ]; then echo "$KS" | base64 -d > android/app/release.p12; echo "using stable key"; else echo "no secret, using debug key"; fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then echo "PR build: debug key"; exit 0; fi
+          if [ -n "$KS" ] && [ -z "$KEYSTORE_PASSWORD" ]; then echo "::error::ضيف السر KEYSTORE_PASSWORD (كلمة سر مفتاح التوقيع) في GitHub Secrets. وقفت البناء عشان ما يتوقّعش بمفتاح غلط."; exit 1; fi
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/app/release.p12; echo "using stable key"; else echo "no secret, using debug key"; fi
       - run: gradle -p android assembleRelease --no-daemon
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - run: cp android/app/build/outputs/apk/release/app-release.apk shabakti.apk
       - if: github.event_name != 'pull_request'
         run: gh release create "app-${{ github.run_number }}" shabakti.apk --title "شبكتي" --notes "ملف تطبيق الأندرويد"
