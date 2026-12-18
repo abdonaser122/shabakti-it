@@ -2,7 +2,7 @@
 document.documentElement.lang='ar';
 const $=id=>document.getElementById(id);
 const items=new Map();
-let profile={name:'',out:false},view='home',detailId=null,loaded=false,filter='all',editing=null,col=null,downloads=null,ready=false,undoFn=null,toastT;
+let profile={name:'',out:false},view='home',cmdCat=null,cmdItem=null,detailId=null,loaded=false,filter='all',editing=null,col=null,downloads=null,ready=false,undoFn=null,toastT;
 const KEY='mawa3idi';
 
 const latin=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace('٫','.');
@@ -23,7 +23,7 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&v.kind==='cmd'&&typeof v.name==='string'&&typeof v.cmd==='string'&&v.cmd.length<=1000||v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&v.kind==='cmd'&&typeof v.name==='string'&&typeof v.cmd==='string'&&v.cmd.length<=1000&&(v.cat===undefined||['cmd','ps','gpo'].includes(v.cat))||v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
@@ -273,7 +273,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='4.8';
+const APP_V='5.0';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -628,7 +628,7 @@ $('expCopy').onclick=async()=>{
 };
 /* زرار الرجوع بتاع الموبايل: يرجع خطوة جوه التطبيق بدل ما يقفله */
 let lastK=null,popping=false;
-const navSnap=()=>({view,brand,branch,dlBranch,dlBrand,expPlace});
+const navSnap=()=>({view,brand,branch,dlBranch,dlBrand,expPlace,cmdCat,cmdItem});
 function syncHist(){
   const sn=navSnap(),k=JSON.stringify(sn);
   if(lastK===null){window.history.replaceState(sn,'');lastK=k;return}
@@ -639,34 +639,68 @@ addEventListener('popstate',e=>{
   const open=[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden);
   if(open.length){for(const x of open)x.hidden=true;detailId=null;window.history.pushState(navSnap(),'');return}
   const st=e.state;if(!st)return;
-  popping=true;view=st.view||'home';brand=st.brand??null;branch=st.branch??null;dlBranch=st.dlBranch??null;dlBrand=st.dlBrand??null;expPlace=st.expPlace??null;lastK=JSON.stringify(navSnap());
+  popping=true;view=st.view||'home';brand=st.brand??null;branch=st.branch??null;dlBranch=st.dlBranch??null;dlBrand=st.dlBrand??null;expPlace=st.expPlace??null;cmdCat=st.cmdCat??null;cmdItem=st.cmdItem??null;lastK=JSON.stringify(navSnap());
   render();scrollTo(0,0);popping=false;
 });
-/* أوامر CMD */
-const CMD_STD=[['فحص الاتصال بالراوتر','ping 192.168.1.1 -t'],['فحص الإنترنت','ping 8.8.8.8 -t'],['تفاصيل الشبكة','ipconfig /all'],['تجديد الـIP','ipconfig /release && ipconfig /renew'],['مسح كاش الـDNS','ipconfig /flushdns'],['مسار الاتصال','tracert 8.8.8.8'],['استعلام DNS','nslookup google.com'],['الاتصالات والمنافذ المفتوحة','netstat -ano'],['جدول ARP','arp -a'],['إعادة ضبط Winsock','netsh winsock reset'],['قائمة الطابعات','wmic printer get name,portname'],['إعادة تشغيل الطباعة','net stop spooler && net start spooler'],['فحص ملفات النظام','sfc /scannow'],['إصلاح صورة الويندوز','DISM /Online /Cleanup-Image /RestoreHealth'],['معلومات الجهاز','systeminfo']];
+/* الأوامر: 3 أقسام (CMD / PowerShell / Group Policy) */
 let cmdEdit=null;
-async function copyCmd(t){try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓')}catch(e){toast('مقدرتش أنسخ. جرّب تاني.')}}
-function cmdCard(name,text,edit){
-  const c=el('div','item glass');c.append(el('strong','',name),el('div','cmdcode',text));
-  const r=el('div','cmdrow');r.append(btn('نسخ',()=>copyCmd(text),'primary'));if(edit)r.append(btn('تعديل',()=>openCmd(edit)));c.append(r);return c;
-}
+const SVGNS='http://www.w3.org/2000/svg';
+function cmdIcon(k,cls){const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',CMD_IC[k]||CMD_IC.term);s.append(p);return s}
+const cmdClean=v=>String(v||'').replace(/[&|;<>^"`%\r\n]/g,'').trim();
+const cmdBuild=(it,v)=>it.p?it.c.replace('{}',cmdClean(v)||it.p.def):it.c;
+async function copyCmd(t){try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓ ألصقه في الجهاز')}catch(e){toast('مقدرتش أنسخ. جرّب تاني.')}}
+const cmdGo=(c,i)=>{cmdCat=c;cmdItem=i;render();scrollTo(0,0)};
 function renderCmds(){
+  const cat=CMD_CATS.find(x=>x.id===cmdCat),it=cmdItem&&CMDS.find(x=>x.id===cmdItem);
+  $('cmdHome').hidden=!!cat;$('cmdCat').hidden=!cat||!!it;$('cmdDet').hidden=!it;
+  if(!cat){
+    $('cmdCats').replaceChildren(...CMD_CATS.map(c=>{
+      const n=CMDS.filter(x=>x.cat===c.id).length+[...items.values()].filter(x=>x.kind==='cmd'&&(x.cat||'cmd')===c.id).length;
+      const b=el('button','ccard');b.type='button';b.style.background=c.g;b.onclick=()=>{$('cmdQ').value='';cmdGo(c.id,null)};
+      const ic=el('span','cic');ic.append(cmdIcon(c.ic));const tx=el('span','ctx');tx.append(el('strong','',c.t),el('small','',c.s));
+      b.append(ic,tx,el('span','cnum',n+' أمر'));return b}));
+    return;
+  }
+  if(it){renderCmdDet(cat,it);return}
+  $('cmdCatT').textContent=cat.t;$('cmdCatS').textContent=cat.s;
   const q=$('cmdQ').value.trim().toLowerCase(),ok=(n,t)=>!q||n.toLowerCase().includes(q)||t.toLowerCase().includes(q);
-  const mine=[...items.values()].filter(i=>i.kind==='cmd'&&ok(i.name,i.cmd)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
-  $('cmdMine').replaceChildren(...(mine.length?mine.map(i=>cmdCard(i.name,i.cmd,i.id)):[empty(q?'مفيش أوامر بالاسم ده.':'لسه مضفتش أوامر. دوس + عشان تضيف أمر بتستخدمه كتير.')]));
-  const std=CMD_STD.filter(x=>ok(x[0],x[1]));
-  $('cmdStd').replaceChildren(...std.map(x=>cmdCard(x[0],x[1])));
+  const mine=[...items.values()].filter(i=>i.kind==='cmd'&&(i.cat||'cmd')===cat.id&&ok(i.name,i.cmd)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  $('cmdMineBox').hidden=!mine.length;
+  $('cmdMine').replaceChildren(...mine.map(i=>{const c=el('div','item glass');c.append(el('strong','',i.name),el('div','cmdcode',i.cmd));const r=el('div','cmdrow');r.append(btn('نسخ',()=>copyCmd(i.cmd),'primary'),btn('تعديل',()=>openCmd(i.id)));c.append(r);return c}));
+  const std=CMDS.filter(x=>x.cat===cat.id&&ok(x.t,x.c));
+  $('cmdGrid').replaceChildren(...(std.length?std.map(x=>{
+    const c=el('button','cc');c.type='button';c.onclick=()=>cmdGo(cat.id,x.id);
+    const ic=el('span','cci');ic.append(cmdIcon(x.ic));c.append(ic,el('strong','',x.t),el('code','',x.c.replace(/ ?\{\}/,'').split(' ')[0]),el('span','ccb','فتح'));return c}):[empty('مفيش أوامر بالاسم ده.')]));
+}
+function renderCmdDet(cat,it){
+  const box=$('cmdDet'),head=el('div','chead'),bk=el('button','cback');bk.type='button';bk.setAttribute('aria-label','رجوع');bk.append(cmdIcon('back'));bk.onclick=()=>cmdGo(cat.id,null);
+  const tt=el('div','grow');tt.append(el('h2','',it.t),el('p','muted cen',it.c.replace(/ ?\{\}/,'').split(' ')[0]));head.append(tt,bk);
+  const card=el('div','item glass cpar');card.append(el('p','muted',it.d));
+  let inp=null;
+  if(it.p){card.append(el('label','',it.p.l));inp=el('input');inp.dir='ltr';inp.value=it.p.def;inp.autocomplete='off';inp.setAttribute('aria-label',it.p.l);card.lastChild.append(inp)}
+  const cp=btn('نسخ الأمر',()=>copyCmd(cur()),'primary cbig');card.append(cp);
+  const cur=()=>cmdBuild(it,inp&&inp.value);
+  const term=el('div','term'),bar=el('div','tbar');bar.append(el('span','',cat.bar));
+  const body=el('div','tbody'),line=el('div','tline'),pr=el('span','tpr',cat.pr+' '),cm=el('span','tcm',cur());line.append(pr,cm);
+  const tc=btn('نسخ',()=>copyCmd(cur()),'tcopy');body.append(line,tc);term.append(bar,body);
+  if(inp)inp.oninput=()=>{cm.textContent=cur()};
+  const parts=[head,card];
+  if(it.steps){const ol=el('div','list');it.steps.forEach((s,n)=>{const c=el('div','item glass cstep');const h=el('div','chd');h.append(el('span','cchip','الخطوة '+(n+1)),el('strong','',s.h));c.append(h);if(s.d)c.append(el('p','muted',s.d));if(s.path)c.append(el('div','cmdcode',s.path));ol.append(c)});parts.push(ol)}
+  parts.push(term);
+  if(it.ex){parts.push(el('p','muted cen','مثال توضيحي للناتج (مش نتيجة حقيقية)'));const pre=el('pre','term tout',it.ex);parts.push(pre)}
+  box.replaceChildren(...parts);
 }
 function openCmd(id){
   cmdEdit=id;const it=id&&items.get(id);
-  $('cmdTitle').textContent=it?'تعديل أمر':'إضافة أمر';$('cmdName').value=it?it.name:'';$('cmdText').value=it?it.cmd:'';$('cmdErr').textContent='';$('cmdDel').hidden=!it;$('cmdSheet').hidden=false;
+  $('cmdTitle').textContent=it?'تعديل أمر':'إضافة أمر';$('cmdCatSel').value=it?(it.cat||'cmd'):(cmdCat||'cmd');$('cmdName').value=it?it.name:'';$('cmdText').value=it?it.cmd:'';$('cmdErr').textContent='';$('cmdDel').hidden=!it;$('cmdSheet').hidden=false;
 }
 $('cmdQ').oninput=renderCmds;
+$('cmdBack').onclick=()=>cmdGo(null,null);
 $('cmdCancel').onclick=()=>$('cmdSheet').hidden=true;
 $('cmdForm').onsubmit=e=>{
   e.preventDefault();const name=$('cmdName').value.trim(),cmd=$('cmdText').value.trim();
   if(!name||!cmd){$('cmdErr').textContent='اكتب الاسم والأمر.';return}
-  const id=cmdEdit||newId();put(id,{id,kind:'cmd',name,cmd});$('cmdSheet').hidden=true;toast('اتحفظ الأمر');
+  const id=cmdEdit||newId(),cat=$('cmdCatSel').value;put(id,{id,kind:'cmd',cat,name,cmd});$('cmdSheet').hidden=true;toast('اتحفظ الأمر');
 };
 $('cmdDel').onclick=()=>{const id=cmdEdit,old=items.get(id);$('cmdSheet').hidden=true;put(id,null);toast('الأمر اتمسح',()=>put(id,old))};
 /* تحميلات شهرية: كل تحميل بيتعلّم لشهر معين وبيتصفّر لوحده أول الشهر */
@@ -771,7 +805,7 @@ function playEnter(){
   for(const c of document.querySelectorAll('#app :is(.item,.dtile,.mini,.day,.stat,.empty)'))c.style.setProperty('--i',Math.min([...c.parentNode.children].indexOf(c),14));
   b.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>b.classList.remove('enter'),1200);
 }
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;if(view==='desk'){branch=null;brand=null;$('deskQ').value=''}if(view==='dl'){dlBranch=null;dlBrand=null}if(view==='exp')expPlace=null;render();scrollTo(0,0);playEnter()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){view=g.dataset.go;if(view==='desk'){branch=null;brand=null;$('deskQ').value=''}if(view==='dl'){dlBranch=null;dlBrand=null}if(view==='exp')expPlace=null;if(view==='cmd'){cmdCat=null;cmdItem=null}render();scrollTo(0,0);playEnter()}});
 setTimeout(playEnter,300);
 $('bell').onclick=()=>$('notif').hidden=false;
 $('detailClose').onclick=()=>{detailId=null;render()};

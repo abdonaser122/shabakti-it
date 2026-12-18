@@ -179,12 +179,18 @@
     <button class="primary" id="dlAdd">إضافة تحميل</button>
   </div>
   <div id="v_cmd" class="list" hidden>
-    <div class="sec"><h2>أوامر CMD</h2></div>
-    <p class="muted">اضغط «نسخ» وألصق الأمر في موجه الأوامر. أوامرك بتتحفظ مع باقي بياناتك.</p>
-    <input id="cmdQ" type="search" placeholder="بحث في الأوامر" autocomplete="off">
-    <div id="cmdMine" class="list"></div>
-    <div class="sec"><h3>أوامر جاهزة</h3></div>
-    <div id="cmdStd" class="list"></div>
+    <div id="cmdHome" class="list">
+      <div class="sec"><h2>الأوامر</h2></div>
+      <p class="muted">اختار القسم، وافتح الأمر وانسخه وألصقه في الجهاز. أوامرك الخاصة بتتحفظ مع بياناتك.</p>
+      <div id="cmdCats" class="list"></div>
+    </div>
+    <div id="cmdCat" class="list" hidden>
+      <div class="chead"><div class="grow"><h2 id="cmdCatT"></h2><p class="muted" id="cmdCatS"></p></div><button class="cback" id="cmdBack" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+      <input id="cmdQ" type="search" placeholder="ابحث عن أمر أو وظيفة..." autocomplete="off">
+      <div id="cmdMineBox" class="list"><h3 class="grph">أوامري</h3><div id="cmdMine" class="list"></div></div>
+      <div id="cmdGrid" class="cgrid"></div>
+    </div>
+    <div id="cmdDet" class="list" hidden></div>
   </div>
   <div id="v_me" class="list" hidden>
     <div class="sec"><h2>حسابي</h2><button class="link" data-go="home">رجوع ‹</button></div>
@@ -343,6 +349,7 @@
 <div class="sheet" id="cmdSheet" hidden>
   <form id="cmdForm" novalidate>
     <h2 id="cmdTitle">إضافة أمر</h2>
+    <label>القسم<select id="cmdCatSel"><option value="cmd">CMD</option><option value="ps">PowerShell</option><option value="gpo">Group Policy</option></select></label>
     <label>الاسم<input id="cmdName" maxlength="60" autocomplete="off" placeholder="مثلاً: فحص راوتر الفرع"></label>
     <label>الأمر<textarea id="cmdText" dir="ltr" rows="3" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="ping 192.168.1.1 -t"></textarea></label>
     <p id="cmdErr" class="late" role="alert"></p>
@@ -413,6 +420,7 @@
 <div id="toast" hidden><span id="toastMsg"></span><button id="undo">تراجع</button></div>
 
 <script src="supabase.js"></script>
+<script src="cmds.js"></script>
 <script src="app.js"></script>
 
 </body>
