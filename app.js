@@ -2,7 +2,7 @@
 document.documentElement.lang='ar';
 const $=id=>document.getElementById(id);
 const items=new Map();
-let profile={name:'',out:false},view='home',cmdCat=null,cmdItem=null,detailId=null,loaded=false,filter='all',editing=null,col=null,downloads=null,ready=false,undoFn=null,toastT;
+let profile={name:'',out:false},userEmail='',view='home',cmdCat=null,cmdItem=null,detailId=null,loaded=false,filter='all',editing=null,col=null,downloads=null,ready=false,undoFn=null,toastT;
 const KEY='mawa3idi';
 
 const latin=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace('٫','.');
@@ -99,12 +99,15 @@ function render(){
   $('app').hidden=$('nav').hidden=!$('login_screen').hidden;
   const h=new Date().getHours();$('greet').textContent=h<12?'صباح الخير':'مساء الخير';
   $('hello').textContent=name?'أهلاً، '+name+' 👋':'شبكتي';
-  for(const a of [$('avatar'),$('meAvatar')]){
+  for(const a of [$('avatar'),$('meAvatar'),$('acctMenuAvatar')]){
     if(profile.photo){const img=el('img');img.alt='';img.src=profile.photo;a.replaceChildren(img)}else a.textContent=name?[...name][0]:'م';
   }
   $('noPhoto').hidden=!profile.photo;
 
   $('meName').textContent=name;$('meStore').textContent=col?'البيانات أونلاين ومشتركة بينكم.':'بياناتك محفوظة على الجهاز ده بس.';
+  $('acctMenuName').textContent=name||'حسابي';
+  $('acctMenuEmail').textContent=userEmail;
+  $('acctMenuEmail').hidden=!userEmail;
   if(document.activeElement!==$('newName'))$('newName').value=name;
   const od=$('overdue'),late=all.filter(i=>i.kind==='line'&&daysTo(i.due)<0);
   od.hidden=!late.length;od.replaceChildren();
@@ -780,8 +783,19 @@ $('dlForm').onsubmit=e=>{
   for(const r of add)persist(r.id);
   render();toast('اتضاف لـ '+add.length+' فرع',()=>{for(const r of add)put(r.id,null)});
 };
-{const av=$('avatar');av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','حسابي');av.style.cursor='pointer';
-const goMe=()=>{view='me';render();scrollTo(0,0);playEnter()};av.onclick=goMe;av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goMe()}};}
+{const av=$('avatar'),menu=$('acctMenu'),bar=av.closest('.topbar');
+av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','حسابي');av.setAttribute('aria-haspopup','menu');av.setAttribute('aria-expanded','false');av.style.cursor='pointer';
+const setMenu=open=>{menu.hidden=!open;bar.classList.toggle('menu-open',open);av.setAttribute('aria-expanded',String(open))};
+const toggleMenu=e=>{e.stopPropagation();setMenu(menu.hidden)};
+const goMe=openEdit=>{setMenu(false);view='me';$('edit').open=!!openEdit;render();scrollTo(0,0);playEnter()};
+av.onclick=toggleMenu;
+av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMenu(e)}};
+$('acctProfile').onclick=()=>goMe(true);
+$('acctSettings').onclick=()=>goMe(false);
+$('acctLogout').onclick=()=>{setMenu(false);$('logout').click()};
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==av&&!av.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);av.focus()}});
+}
 $('noPhoto').onclick=()=>setProfile({...profile,photo:''});
 $('photo').onchange=()=>{
   const file=$('photo').files[0];if(!file)return;
@@ -990,7 +1004,7 @@ async function enter(session){
   const r=await sb.rpc('is_member');
   if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';bot.mood('sad');return}
   if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';bot.mood('sad');return}
-  uid=session.user.id;hideSplash();$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
+  uid=session.user.id;userEmail=session.user.email||'';hideSplash();$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
   sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}});
 }
 /* روبوت شاشة الدخول */
@@ -1295,12 +1309,14 @@ const showLogin=()=>{hideSplash();$('auth_screen').hidden=false;bot.start()};
 let fast=false;
 try{
   const t=JSON.parse(localStorage.getItem('sb-tijqzopxymlyiroyuhjz-auth-token')||'null');
-  if(t&&t.user&&t.user.id&&!expired()){fast=true;uid=t.user.id;hideSplash();$('app').hidden=$('nav').hidden=false;start();
+  if(t&&t.user&&t.user.id&&!expired()){fast=true;uid=t.user.id;userEmail=t.user.email||'';hideSplash();$('app').hidden=$('nav').hidden=false;start();
     sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}})}
 }catch(e){}
 sb.auth.getSession().then(async({data})=>{
   if(!data.session){if(fast){uid=null;await endSession()}else showLogin();return}
   if(expired()){await sb.auth.signOut({scope:'local'});if(fast)location.reload();else showLogin();return}
+  userEmail=data.session.user?.email||userEmail;
+  if($('acctMenuEmail')){$('acctMenuEmail').textContent=userEmail;$('acctMenuEmail').hidden=!userEmail}
   if(!fast)enter(data.session)
 }).catch(()=>{if(!fast)showLogin()});
 })();
