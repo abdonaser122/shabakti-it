@@ -1,4 +1,4 @@
-(()=>{
+try{if(location.search.indexOf('code=')>-1||location.hash.indexOf('access_token')>-1||location.hash.indexOf('error')>-1)localStorage.setItem('shabakti_login',Date.now())}catch(e){}(()=>{
 document.documentElement.lang='ar';
 const $=id=>document.getElementById(id);
 const items=new Map();
