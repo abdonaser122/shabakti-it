@@ -217,7 +217,7 @@ public class FloatService extends Service {
 
         JSONArray all = desks();
         if (all.length() == 0) {
-            TextView e = tv("افتح شبكتي مرة عشان تتحمّل الأجهزة هنا.", 14, 0xFFcccccc, false);
+            TextView e = tv("افتح Mader مرة عشان تتحمّل الأجهزة هنا.", 14, 0xFFcccccc, false);
             e.setPadding(dp(4), dp(14), dp(4), dp(8));
             list.addView(e);
             return;

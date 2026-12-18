@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">شبكتي</string>
+    <string name="app_name">Mader</string>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#ffffff</item>
         <item name="android:windowLightStatusBar">true</item>
