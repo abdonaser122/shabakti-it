@@ -650,8 +650,18 @@ addEventListener('popstate',e=>{
 let cmdEdit=null;
 const SVGNS='http://www.w3.org/2000/svg';
 function cmdIcon(k,cls){const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',CMD_IC[k]||CMD_IC.term);s.append(p);return s}
-const cmdClean=v=>String(v||'').replace(/[&|;<>^"`%\r\n]/g,'').trim();
-const cmdBuild=(it,v)=>it.p?it.c.replace('{}',cmdClean(v)||it.p.def):it.c;
+const cmdBuild=(it,v)=>{
+  if(!it.p)return it.c;
+  const raw=String(v??'').trim()||it.p.def;
+  if(/[\0\r\n]/.test(raw))return null;
+  // PowerShell single-quoted literals treat $, backticks, and metacharacters as text;
+  // embedded quotes are escaped by doubling them.
+  if(it.cat==='ps'||it.c.startsWith('Add-Computer '))return it.c.replace('{}',"'"+raw.replace(/'/g,"''")+"'");
+  // CMD/GPO placeholders are hostnames, paths, identifiers, or numbers. Reject shell
+  // operators and quoting rather than trying to sanitize an executable command line.
+  if(!/^[\p{L}\p{N}._:\\\/ -]+$/u.test(raw))return null;
+  return it.c.replace('{}',raw);
+};
 async function copyCmd(t){try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓ ألصقه في الجهاز')}catch(e){toast('مقدرتش أنسخ. جرّب تاني.')}}
 const cmdGo=(c,i)=>{cmdCat=c;cmdItem=i;render();scrollTo(0,0)};
 function renderCmds(){
@@ -685,12 +695,14 @@ function renderCmdDet(cat,it){
   const card=el('div','item glass cpar');card.append(el('p','muted',it.d));
   let inp=null;
   if(it.p){card.append(el('label','',it.p.l));inp=el('input');inp.dir='ltr';inp.value=it.p.def;inp.autocomplete='off';inp.setAttribute('aria-label',it.p.l);card.lastChild.append(inp)}
-  const cp=btn('نسخ الأمر',()=>copyCmd(cur()),'primary cbig');card.append(cp);
   const cur=()=>cmdBuild(it,inp&&inp.value);
+  const invalidText='قيمة غير صالحة: استخدم قيمة آمنة بدون رموز أوامر.';
+  const copyCurrent=()=>{const command=cur();if(command===null){toast('القيمة غير آمنة للأمر. احذف الرموز الخاصة وحاول تاني.');return}copyCmd(command)};
+  const cp=btn('نسخ الأمر',copyCurrent,'primary cbig');card.append(cp);
   const term=el('div','term'),bar=el('div','tbar');bar.append(el('span','',cat.bar));
-  const body=el('div','tbody'),line=el('div','tline'),pr=el('span','tpr',cat.pr+' '),cm=el('span','tcm',cur());line.append(pr,cm);
-  const tc=btn('نسخ',()=>copyCmd(cur()),'tcopy');body.append(line,tc);term.append(bar,body);
-  if(inp)inp.oninput=()=>{cm.textContent=cur()};
+  const body=el('div','tbody'),line=el('div','tline'),pr=el('span','tpr',cat.pr+' '),cm=el('span','tcm',cur()??invalidText);line.append(pr,cm);
+  const tc=btn('نسخ',copyCurrent,'tcopy');body.append(line,tc);term.append(bar,body);
+  if(inp)inp.oninput=()=>{const command=cur();cm.textContent=command??invalidText;cp.disabled=tc.disabled=command===null};
   const parts=[head,card];
   if(it.steps){const ol=el('div','list');it.steps.forEach((s,n)=>{const c=el('div','item glass cstep');const h=el('div','chd');h.append(el('span','cchip','الخطوة '+(n+1)),el('strong','',s.h));c.append(h);if(s.d)c.append(el('p','muted',s.d));if(s.path)c.append(el('div','cmdcode',s.path));ol.append(c)});parts.push(ol)}
   parts.push(term);
@@ -1003,9 +1015,10 @@ const collection={
 };
 const cloud={db:{collection:()=>collection},user:{id:async()=>uid}};
 async function enter(session){
-  const r=await sb.rpc('is_member');
-  if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';bot.mood('sad');return}
-  if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';bot.mood('sad');return}
+  let r;
+  try{r=await sb.rpc('is_member')}catch(e){r={error:e}}
+  if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';showLogin();bot.mood('sad');return}
+  if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';showLogin();bot.mood('sad');return}
   uid=session.user.id;userEmail=session.user.email||'';hideSplash();$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
   sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}});
 }
@@ -1362,18 +1375,12 @@ $('uAdd').onclick=async()=>{
   $('uAdd').disabled=false;
 };
 const showLogin=()=>{hideSplash();$('auth_screen').hidden=false;bot.start()};
-let fast=false;
-try{
-  const t=JSON.parse(localStorage.getItem('sb-tijqzopxymlyiroyuhjz-auth-token')||'null');
-  if(t&&t.user&&t.user.id&&!expired()){fast=true;uid=t.user.id;userEmail=t.user.email||'';hideSplash();$('app').hidden=$('nav').hidden=false;start();
-    sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}})}
-}catch(e){}
 sb.auth.getSession().then(async({data})=>{
-  if(!data.session){if(fast){uid=null;await endSession()}else showLogin();return}
-  if(expired()){await sb.auth.signOut({scope:'local'});if(fast)location.reload();else showLogin();return}
-  userEmail=data.session.user?.email||userEmail;
+  if(!data.session){showLogin();return}
+  if(expired()){await sb.auth.signOut({scope:'local'});showLogin();return}
+  userEmail=data.session.user?.email||'';
   if($('acctMenuEmail')){$('acctMenuEmail').textContent=userEmail;$('acctMenuEmail').hidden=!userEmail}
   if($('meEmail')){$('meEmail').textContent=userEmail;$('meEmail').hidden=!userEmail;$('meStore').hidden=!!userEmail}
-  if(!fast)enter(data.session)
-}).catch(()=>{if(!fast)showLogin()});
+  await enter(data.session)
+}).catch(()=>showLogin());
 })();

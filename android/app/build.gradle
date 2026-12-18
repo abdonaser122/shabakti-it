@@ -1,4 +1,5 @@
 plugins { id 'com.android.application' }
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json'))
 android {
     namespace 'com.shabakti.it'
     compileSdk 36
@@ -6,8 +7,8 @@ android {
         applicationId 'com.shabakti.it'
         minSdk 24
         targetSdk 36
-        versionCode 24
-        versionName '4.8'
+        versionCode appVersion.apk.code as int
+        versionName appVersion.v as String
     }
     // كل كلمات السر والمفاتيح بتيجي من متغيرات البيئة (GitHub Secrets) ومفيش أي حاجة منها في الكود.
     signingConfigs {
@@ -39,8 +40,10 @@ android {
                 signingConfig signingConfigs.upload
             } else if (signingConfigs.stable.storeFile) {
                 signingConfig signingConfigs.stable
-            } else {
+            } else if (project.hasProperty('allowDebugSigning') && project.property('allowDebugSigning') == 'true') {
                 signingConfig signingConfigs.debug
+            } else {
+                throw new GradleException('مفتاح الإصدار الرسمي غير موجود. لا تنشر APK/AAB بتوقيع debug؛ أضف مفتاح التوقيع كـ GitHub Secret.')
             }
         }
     }

@@ -2,9 +2,9 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/apk.yml']
+    paths: ['android/**', 'version.json', '.github/workflows/apk.yml']
   pull_request:
-    paths: ['android/**', '.github/workflows/apk.yml']
+    paths: ['android/**', 'version.json', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,18 +21,45 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
-      - name: Stable signing key (optional secret KEYSTORE_B64)
+      - name: Check published version code
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current=$(node -p "JSON.parse(require('fs').readFileSync('version.json','utf8')).apk.code")
+          latest=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [ -z "$latest" ]; then echo "No prior release found; version code $current is accepted."; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/previous"
+          if gh release download "$latest" --pattern shabakti.apk --dir "$RUNNER_TEMP/previous"; then
+            previous=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$RUNNER_TEMP/previous/shabakti.apk" | sed -n "s/.*versionCode='\([0-9][0-9]*\)'.*/\1/p")
+            if [ -n "$previous" ] && [ "$current" -le "$previous" ]; then
+              echo "::error::version.json apk.code ($current) must be greater than the latest APK versionCode ($previous). Bump version.json before publishing."; exit 1
+            fi
+          else
+            echo "::warning::Could not download the previous APK; monotonic version check was skipped."
+          fi
+      - name: Stable signing key (required for releases)
+        id: signing
         env:
           KS: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then echo "PR build: debug key"; exit 0; fi
-          if [ -n "$KS" ] && [ -z "$KEYSTORE_PASSWORD" ]; then echo "::error::ضيف السر KEYSTORE_PASSWORD (كلمة سر مفتاح التوقيع) في GitHub Secrets. وقفت البناء عشان ما يتوقّعش بمفتاح غلط."; exit 1; fi
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/app/release.p12; echo "using stable key"; else echo "no secret, using debug key"; fi
-      - run: gradle -p android assembleRelease --no-daemon
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "props=-PallowDebugSigning=true" >> "$GITHUB_OUTPUT"
+            echo "PR validation only: using debug key; no release will be published."
+            exit 0
+          fi
+          if [ -z "$KS" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::لا يمكن إصدار نسخة رسمية بدون KEYSTORE_B64 وKEYSTORE_PASSWORD. لم يُستخدم مفتاح debug."; exit 1
+          fi
+          echo "$KS" | base64 -d > android/app/release.p12
+          echo "props=" >> "$GITHUB_OUTPUT"
+      - run: gradle -p android assembleRelease ${{ steps.signing.outputs.props }} --no-daemon
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - run: cp android/app/build/outputs/apk/release/app-release.apk shabakti.apk
+      - run: "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose shabakti.apk
       - if: github.event_name != 'pull_request'
         run: gh release create "app-${{ github.run_number }}" shabakti.apk --title "Mader" --notes "ملف تطبيق الأندرويد"
         env:
