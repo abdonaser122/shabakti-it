@@ -1843,13 +1843,56 @@ function botAnswer(q){
   if(!hits.length)return{text:'ملقتش حاجة قريبة من «'+q+'». جرّب كلمة تانية، أو اكتب المشكلة بالتفصيل وأنا أسجّلها عندنا.'};
   return{items:hits.map(it=>({t:it.t,c:it.c,d:it.d,steps:(it.steps||[]).slice(0,6)}))};
 }
+function botInline(s){
+  const parts=[];const re=/\*\*([^*]+)\*\*|`([^`]+)`/g;let last=0,m;
+  while((m=re.exec(s))){
+    if(m.index>last)parts.push(document.createTextNode(s.slice(last,m.index)));
+    parts.push(m[1]!==undefined?el('b','',m[1]):el('code','',m[2]));
+    last=re.lastIndex;
+  }
+  if(last<s.length)parts.push(document.createTextNode(s.slice(last)));
+  return parts;
+}
+function botFmt(t){
+  const out=[],lines=String(t||'').split('\n');const LI=/^\s*([-*]|\d+[.)])\s+/;
+  let i=0,para=[];
+  const flush=()=>{if(para.length){const p=el('p');p.append(...botInline(para.join('\n')));out.push(p);para=[]}};
+  while(i<lines.length){
+    const ln=lines[i];
+    if(/^\s*```/.test(ln)){
+      flush();const code=[];i++;
+      while(i<lines.length&&!/^\s*```/.test(lines[i])){code.push(lines[i]);i++}
+      i++;const pre=el('pre','botpre');pre.textContent=code.join('\n');out.push(pre);continue;
+    }
+    const h=ln.match(/^#{1,3}\s+(.*)/);
+    if(h){flush();const b=el('p');b.append(el('b','',h[1]));out.push(b);i++;continue}
+    if(LI.test(ln)){
+      flush();const ordered=/^\s*\d/.test(ln);
+      const list=document.createElement(ordered?'ol':'ul');list.className='botlist';
+      while(i<lines.length&&LI.test(lines[i])){
+        const li=document.createElement('li');li.append(...botInline(lines[i].replace(LI,'')));
+        list.append(li);i++;
+      }
+      out.push(list);continue;
+    }
+    if(!ln.trim()){flush();i++;continue}
+    para.push(ln);i++;
+  }
+  flush();
+  return out;
+}
 function botRender(){
   const box=$('botMsgs');if(!box)return;box.replaceChildren();
   if(!botLog.length)box.append(el('p','muted','اكتب سؤالك تحت، مثلاً: قفل USB، أو ping، أو فحص الملفات.'));
   for(const m of botLog){
-    if(m.role==='user'){box.append(el('div','botu',m.text));continue}
+    if(m.role==='user'){
+      const u=el('div','botu');
+      if(m.img){const im=document.createElement('img');im.className='botimg';im.alt='صورة مرفقة';im.src=m.img;u.append(im)}
+      if(m.text)u.append(el('div','',m.text));
+      box.append(u);continue;
+    }
     const wrap=el('div','bota');
-    if(m.text){wrap.append(el('p','',m.text))}
+    if(m.text){for(const n of botFmt(m.text))wrap.append(n)}
     for(const it of m.items||[]){
       const card=el('div','botcard');
       card.append(el('b','',it.t));
@@ -1862,19 +1905,46 @@ function botRender(){
   }
   box.scrollTop=box.scrollHeight;
 }
+/* ---- صور: اختيار من الجهاز أو كاميرا، وتصغير قبل الحفظ ---- */
+let botImg=null;
+function botPickFile(f){
+  if(!f)return;
+  const url=URL.createObjectURL(f);const img=new Image();
+  img.onload=()=>{
+    const sc=Math.min(1,640/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    botImg=c.toDataURL('image/jpeg',0.7);
+    $('botPrevImg').src=botImg;$('botPrev').hidden=false;
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('الصورة دي مش مدعومة')};
+  img.src=url;
+}
+$('botCam').onclick=()=>$('botFileCam').click();
+$('botPick').onclick=()=>$('botFile').click();
+$('botFileCam').onchange=e=>{botPickFile(e.target.files[0]);e.target.value=''};
+$('botFile').onchange=e=>{botPickFile(e.target.files[0]);e.target.value=''};
+$('botPrevX').onclick=()=>{botImg=null;$('botPrev').hidden=true};
+
 $('botForm').onsubmit=async e=>{
   e.preventDefault();
-  const q=$('botInp').value.trim().slice(0,120);if(!q)return;
+  const q=$('botInp').value.trim().slice(0,120);
+  if(!q&&!botImg)return;
+  const img=botImg;botImg=null;$('botPrev').hidden=true;
   $('botInp').value='';
-  botLog.push({role:'user',text:q});
-  const local=botAnswer(q);
+  botLog.push({role:'user',text:q,img:img||undefined});
+  if(img)botLog.push({role:'bot',text:'استلمت الصورة. المساعد حالياً بيقرأ الكلام بس، فلو فيها رسالة خطأ اكتبها هنا.',items:[]});
+  const qq=q||'صورة مرفقة';
+  const local=botAnswer(qq);
   botSave();botRender();
   /* لو فيه نت والمستخدم مسجل: الـAI بيرد، ولو وقع نرجع لمكتبة الأوامر */
   if(navigator.onLine&&uid){
-    const ctx=botFind(q).slice(0,3).map(it=>[it.t,it.c,it.d,(it.steps||[]).map(x=>x.h+': '+(x.d||'')).join(' | ')].filter(Boolean).join('\n'));
+    const ctx=botFind(qq).slice(0,1).map(it=>[it.t,it.c,it.d,(it.steps||[]).map(x=>x.h+': '+(x.d||'')).join(' | ')].filter(Boolean).join('\n'));
     botLog.push({role:'bot',text:'بفكر في الرد...',items:[],pending:true});botRender();
     try{
-      const{data,error}=await sb.functions.invoke('chat',{body:{q,ctx}});
+      const{data,error}=await sb.functions.invoke('chat',{body:{q:qq,ctx}});
       botLog=botLog.filter(m=>!m.pending);
       if(!error&&data&&data.text){botLog.push({role:'bot',text:data.text,items:[]});botSave();botRender();return}
       botLog.push({role:'bot',text:(data&&data.error)||'المساعد مش متاح دلوقتي. ده ردّي من مكتبة الأوامر:',items:local.items||[]});
