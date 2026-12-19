@@ -562,3 +562,8 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .botcard ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
 .botform{display:flex;gap:8px}
 .botform input{flex:1;min-width:0}
+
+.bota b{font-weight:700}
+.bota code{direction:ltr;unicode-bidi:isolate;background:rgba(99,102,241,.14);padding:1px 6px;border-radius:6px;font-size:.92em}
+.bota pre.botpre{direction:ltr;text-align:left;background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:10px;overflow-x:auto;white-space:pre;margin:0;font-size:13px;line-height:1.6}
+.bota ul.botlist,.bota ol.botlist{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}

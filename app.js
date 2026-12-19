@@ -1843,13 +1843,51 @@ function botAnswer(q){
   if(!hits.length)return{text:'ملقتش حاجة قريبة من «'+q+'». جرّب كلمة تانية، أو اكتب المشكلة بالتفصيل وأنا أسجّلها عندنا.'};
   return{items:hits.map(it=>({t:it.t,c:it.c,d:it.d,steps:(it.steps||[]).slice(0,6)}))};
 }
+function botInline(s){
+  const parts=[];const re=/\*\*([^*]+)\*\*|`([^`]+)`/g;let last=0,m;
+  while((m=re.exec(s))){
+    if(m.index>last)parts.push(document.createTextNode(s.slice(last,m.index)));
+    parts.push(m[1]!==undefined?el('b','',m[1]):el('code','',m[2]));
+    last=re.lastIndex;
+  }
+  if(last<s.length)parts.push(document.createTextNode(s.slice(last)));
+  return parts;
+}
+function botFmt(t){
+  const out=[],lines=String(t||'').split('\n');const LI=/^\s*([-*]|\d+[.)])\s+/;
+  let i=0,para=[];
+  const flush=()=>{if(para.length){const p=el('p');p.append(...botInline(para.join('\n')));out.push(p);para=[]}};
+  while(i<lines.length){
+    const ln=lines[i];
+    if(/^\s*```/.test(ln)){
+      flush();const code=[];i++;
+      while(i<lines.length&&!/^\s*```/.test(lines[i])){code.push(lines[i]);i++}
+      i++;const pre=el('pre','botpre');pre.textContent=code.join('\n');out.push(pre);continue;
+    }
+    const h=ln.match(/^#{1,3}\s+(.*)/);
+    if(h){flush();const b=el('p');b.append(el('b','',h[1]));out.push(b);i++;continue}
+    if(LI.test(ln)){
+      flush();const ordered=/^\s*\d/.test(ln);
+      const list=document.createElement(ordered?'ol':'ul');list.className='botlist';
+      while(i<lines.length&&LI.test(lines[i])){
+        const li=document.createElement('li');li.append(...botInline(lines[i].replace(LI,'')));
+        list.append(li);i++;
+      }
+      out.push(list);continue;
+    }
+    if(!ln.trim()){flush();i++;continue}
+    para.push(ln);i++;
+  }
+  flush();
+  return out;
+}
 function botRender(){
   const box=$('botMsgs');if(!box)return;box.replaceChildren();
   if(!botLog.length)box.append(el('p','muted','اكتب سؤالك تحت، مثلاً: قفل USB، أو ping، أو فحص الملفات.'));
   for(const m of botLog){
     if(m.role==='user'){box.append(el('div','botu',m.text));continue}
     const wrap=el('div','bota');
-    if(m.text){wrap.append(el('p','',m.text))}
+    if(m.text){for(const n of botFmt(m.text))wrap.append(n)}
     for(const it of m.items||[]){
       const card=el('div','botcard');
       card.append(el('b','',it.t));
