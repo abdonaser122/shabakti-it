@@ -38,7 +38,7 @@ export function buildMessage(rows, now=cairoNow()){
   const monthTotal=items.filter(i=>i.kind==='exp'&&String(i.date||'').startsWith(thisMonth)).reduce((s,i)=>s+Number(i.amount||0),0);
   lines.push(`*عهدة ${money(custody)} - مصاريف الشهر ${money(monthTotal)} = الباقي ${money(custody-monthTotal)} ج.م*`);
   // من غير أسطر فاضية، عشان واتساب ما يقسمش الرسالة
-  return lines.filter((l,i,a)=>!(l==='' && (i===0||a[i-1]===''))).join('\n');
+  return lines.filter(l=>l!=='').join('\n');
 }
 
 async function fetchRows(key){
