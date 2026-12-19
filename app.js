@@ -54,7 +54,7 @@ function card(it,full){
   const n=daysTo(it.due),c=el('article','item glass'+(it.id===popId?' pop':'')),r=el('div','row'),txt=el('div','grow');
   const chk=btn('✓',()=>pay(it.id),locked(it)?'check done':'check');chk.setAttribute('aria-label',(locked(it)?'إلغاء الدفع: ':'تم الدفع: ')+it.name);
   const bd=lineBrand(it),h3=el('h3',null,it.name);
-  if(bd){c.classList.add('branded');c.style.setProperty('--bc',bd.c);const ch=el('span','bchip',bd.id==='Farooja'?'Farooja':bd.id);ch.style.setProperty('--bt',bd.t);h3.append(ch)}
+  if(bd){c.classList.add('branded');c.style.setProperty('--bc',bd.c);const ch=el('span','bchip',bd.id);ch.style.setProperty('--bt',bd.t);h3.append(ch)}
   txt.append(h3,el('p','muted',meta(it)),el('p','muted '+(n<0?'late':isDue(it)?'soon':''),when(n)+' · '+fmtDate(it.due)));
   r.append(chk,txt);c.append(r);
   if(!full){
@@ -194,11 +194,6 @@ function syncNotifications(){
   if(data!==synced){synced=data;window.AndroidApp.sync(data)}
 }
 let branch=null,deskId=null,brand=null;
-const LEGACY_BRANDS=[
-  {id:'KUFTA',c:'#dc2626',g:['#f26b6b','#c62828'],t:'#fff',ic:'flame',alias:['كوفتا']},
-  {id:'REEM',c:'#f5b800',g:['#fde047','#f59e0b'],t:'#3b2a00',ic:'crown',alias:['الريم','ريم']},
-  {id:'LIL',c:'#f97316',g:['#fb923c','#ea580c'],t:'#fff',ic:'hat',alias:['ليل','ليل كيتشن','lil kitchen']},
-  {id:'Farooja',c:'#f97316',g:['#f97316','#f97316'],t:'#c2410c',ring:true,ic:'leg',alias:['فروجة','فروجه','farouga','farogah']}];
 let BRANDS=[];
 const ICONS={
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -279,7 +274,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.9';
+const APP_V='5.10';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -560,12 +555,17 @@ function tileIcon(k,t){
   const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
   const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',ic.d);s.append(p);i.append(s);return i;
 }
+/* حسابات قديمة: العلامات بتتقرا من الفروع اللي المستخدم سجّلها أصلًا، من غير أسماء ثابتة في الكود */
+function brandsFromBranches(){
+  const ids=[...new Set([...items.values()].filter(i=>i.kind==='branch'&&typeof i.brand==='string'&&i.brand&&i.brand!=='_').map(i=>i.brand))].slice(0,30);
+  return ids.map((id,k)=>{const c=UI_COLORS[k%UI_COLORS.length][1];return{id,c,g:[c,c],t:isLight(c)?'#1f2937':'#fff',ic:'shop',alias:[],ring:false}});
+}
 function applyUi(){
   /* المستخدم القديم (عنده فروع) بياخد علاماته الأصلية. المستخدم الجديد بيبدأ بقايمة فاضية */
   if(uiCfg.brands===null&&ready){
     const legacy=items.size>0;
-    uiCfg.brands=legacy?uiCopy(LEGACY_BRANDS):[];
-    uiCfg.otherLabel=uiCfg.otherLabel||(legacy?'BAKERY / PREP':'أخرى');
+    uiCfg.brands=legacy?brandsFromBranches():[];
+    uiCfg.otherLabel=uiCfg.otherLabel||'أخرى';
   }
   BRANDS=uiCfg.brands||[];
   OTHER.label=uiCfg.otherLabel||'أخرى';
@@ -696,7 +696,7 @@ const expMonthLabel=()=>{const[y,m]=expMonth.split('-').map(Number);return new I
 const placeLook=n=>{
   if(n===STORE)return{style:'--c1:#64748b;--c2:#334155;--bt:#fff;--tc:#fff',ic:BOXIC};
   const bid=brandOf(n),B=brandInfo(bid);
-  return{style:brandStyle(bid)+';--tc:'+(bid==='Farooja'?'#fff':B.t),ic:ICONS[B.ic]};
+  return{style:brandStyle(bid)+';--tc:'+B.t,ic:ICONS[B.ic]};
 };
 const expIn=(list,m)=>list.filter(i=>String(i.date||'').startsWith(m));
 function renderExp(){
