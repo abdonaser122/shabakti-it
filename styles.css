@@ -531,3 +531,5 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .uifab input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--brand)}
 .uishow{display:flex;align-items:center;gap:6px;font-size:.85rem;margin-inline-start:auto}
 .uishow input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
+.uigo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:14px 16px;background:transparent;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.uigo svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
