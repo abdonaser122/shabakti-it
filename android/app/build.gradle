@@ -6,8 +6,8 @@ android {
         applicationId 'com.shabakti.it'
         minSdk 24
         targetSdk 36
-        versionCode 27
-        versionName '4.11'
+        versionCode 28
+        versionName '4.12'
     }
     // كل كلمات السر والمفاتيح بتيجي من متغيرات البيئة (GitHub Secrets) ومفيش أي حاجة منها في الكود.
     signingConfigs {
