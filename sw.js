@@ -1,4 +1,4 @@
-const C='shabakti-online-4';
+const C='shabakti-online-5';
 const FAST_MS=2500,SLOW_MS=8000;
 let slowUntil=0;
 self.addEventListener('install',()=>self.skipWaiting());
