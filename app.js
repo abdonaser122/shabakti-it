@@ -419,18 +419,33 @@ $('deskBack').onclick=()=>{if(branch!==null){const one=brandNames(brand).length=
 document.querySelector('#nav [data-go=desk]').addEventListener('click',()=>{branch=null;brand=null;$('deskQ').value='';renderDesks()});
 let renaming=null;
 function openBox(name){
-  renaming=name;$('boxForm').reset();$('boxBrand').replaceChildren(...BRANDS.map(b=>new Option(b.id,b.id)),new Option(OTHER.label,'_'));$('boxBrand').value=name!==null?brandOf(name):(brand&&brand!=='_'?brand:BRANDS[0].id);$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
+  renaming=name;$('boxForm').reset();$('boxBrand').replaceChildren(...BRANDS.map(b=>new Option(b.id,b.id)),new Option(OTHER.label,'_'));$('boxBrand').append(new Option('+ علامة جديدة','__new'));$('boxNewBrand').hidden=true;$('boxNewName').value='';$('boxBrand').value=name!==null?brandOf(name):(brand&&brand!=='_'?brand:(BRANDS[0]?BRANDS[0].id:'_'));$('boxErr').textContent='';$('boxTitle').textContent=name===null?'فرع جديد':'تغيير اسم الفرع';
   $('boxName').value=name||'';$('boxDel').hidden=name===null;$('boxDel').textContent='مسح الفرع كامل';$('boxErr').textContent='';$('boxSheet').hidden=false;
 }
 $('boxAdd').onclick=()=>{if(ready)openBox(null)};
 $('boxEdit').onclick=()=>openBox(branch);
 $('boxCancel').onclick=()=>$('boxSheet').hidden=true;
+$('boxBrand').onchange=()=>{$('boxNewBrand').hidden=$('boxBrand').value!=='__new'};
 $('boxForm').onsubmit=e=>{
   e.preventDefault();const name=$('boxName').value.trim(),old=renaming;
   if(!name){$('boxErr').textContent='اكتب اسم المربع.';return}
   if(name!==old&&branchNames().includes(name)){$('boxErr').textContent='في مربع بنفس الاسم.';return}
   $('boxSheet').hidden=true;
-  const br=$('boxBrand').value==='_'?'':$('boxBrand').value;
+  let br=$('boxBrand').value==='_'?'':$('boxBrand').value;
+  if(br==='__new'){
+    const bn=$('boxNewName').value.trim().slice(0,20);
+    if(!bn){$('boxErr').textContent='اكتب اسم العلامة الجديدة.';return}
+    const low=bn.toLowerCase();
+    const have=[...BRANDS,OTHER].find(b=>b.id.toLowerCase()===low);
+    if(have){br=have.id}
+    else{
+      const c=$('boxNewColor').value;
+      uiCfg={...uiCfg,brands:[...(uiCfg.brands||[]),{id:bn,c,g:[c,c],t:isLight(c)?'#1f2937':'#fff',ic:'shop',alias:[],ring:false}]};
+      if(col)col.doc('_ui').set({...uiCfg}).catch(()=>toast('الحفظ ما تمّش. اتأكد من النت.'));
+      else try{localStorage.setItem(KEY+'_ui',JSON.stringify(uiCfg))}catch(e){}
+      applyUi();br=bn;
+    }
+  }
   if(old===null){const id=newId();put(id,{id,kind:'branch',name,brand:br});brand=br||'_';toast('الفرع اتضاف');return}
   branch=name;brand=br||'_';
   const rec=boxes().find(i=>i.name===old),id=rec?rec.id:newId();
@@ -671,6 +686,7 @@ function buildUiEditor(){
 }
 $('fabLeft').onchange=()=>{uiDraft.fabLeft=$('fabLeft').checked;uiTouch()};
 for(const[n,hex]of UI_COLORS)$('uiBrandColor').append(new Option(n,hex));
+for(const[n,hex]of UI_COLORS)$('boxNewColor').append(new Option(n,hex));
 $('uiOther').oninput=()=>{uiDraft.otherLabel=$('uiOther').value;uiTouch()};
 $('uiBrandAdd').onclick=()=>{
   const name=$('uiBrandName').value.trim().slice(0,20);
@@ -716,8 +732,11 @@ const userPlaces=()=>[...items.values()].filter(i=>i.kind==='place').sort((a,b)=
 const allPlaceNames=()=>[...new Set([STORE,...branchNames(),...userPlaces().map(p=>p.name)])];
 const fmtMoney=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const expMonthLabel=()=>{const[y,m]=expMonth.split('-').map(Number);return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1)))};
+const PLACE_ICON_LABELS={flame:'نار',crown:'تاج',hat:'قبعة',leg:'فرخة',shop:'محل',pot:'قدر'};
 const placeLook=n=>{
   if(n===STORE)return{style:'--c1:#64748b;--c2:#334155;--bt:#fff;--tc:#fff',ic:BOXIC};
+  const up=userPlaces().find(p=>p.name===n);
+  if(up&&HEX.test(up.c||'')&&ICONS[up.ic])return{style:`--c1:${up.c};--c2:${up.c};--bt:#fff;--tc:${isLight(up.c)?'#1f2937':'#fff'}`,ic:ICONS[up.ic]};
   const bid=brandOf(n),B=brandInfo(bid);
   return{style:brandStyle(bid)+';--tc:'+B.t,ic:ICONS[B.ic]};
 };
@@ -744,7 +763,7 @@ function renderExp(){
   $('expWhere').hidden=expPlace!==null;$('expGrid').hidden=expPlace!==null;$('expListTitle').hidden=false;
   const rows=$('expRows'),grid=$('expGrid');rows.replaceChildren();grid.replaceChildren();
   if(expPlace===null){
-    $('expListTitle').textContent='كل الفروع';
+    $('expListTitle').textContent='كل المصاريف';
     /* روحت فين: آخر أماكن استخدمتها */
     const strip=$('expStrip');strip.replaceChildren();
     const add=btn('',()=>openPlace(),'pl add');add.append(el('span','c','+'),el('span','n','مكان جديد'));add.setAttribute('aria-label','إضافة مكان جديد');strip.append(add);
@@ -795,7 +814,11 @@ function openExp(pre,editId){
 $('expAddW').onclick=()=>{if(ready)openExp(expPlace)};
 function openPlace(editId){
   placeEditId=editId||null;const cur=editId?items.get(editId):null;
-  $('placeSheet').querySelector('h2').textContent=cur?'تعديل اسم المكان':'مكان جديد';
+  $('placeSheet').querySelector('h2').textContent=cur?'تعديل المكان':'مكان جديد';
+  $('placeIcon').replaceChildren(...Object.keys(ICONS).map(k=>new Option(PLACE_ICON_LABELS[k]||k,k)));
+  $('placeColor').replaceChildren(...UI_COLORS.map(([n,hex])=>new Option(n,hex)));
+  $('placeIcon').value=cur&&ICONS[cur.ic]?cur.ic:'shop';
+  $('placeColor').value=cur&&HEX.test(cur.c||'')?cur.c:UI_COLORS[0][1];
   $('placeInp').value=cur?cur.name:'';$('placeErr').textContent='';$('placeSheet').hidden=false;setTimeout(()=>$('placeInp').focus(),80);
 }
 $('placeCancel').onclick=()=>$('placeSheet').hidden=true;
@@ -807,19 +830,21 @@ $('placeForm').onsubmit=e=>{
   const low=name.toLowerCase();
   const others=allPlaceNames().filter(n=>!(placeEditId&&items.get(placeEditId)&&n===items.get(placeEditId).name));
   if(others.some(n=>n.toLowerCase()===low)){$('placeErr').textContent='المكان ده موجود بالفعل.';return}
+  const ic=$('placeIcon').value,c=$('placeColor').value;
   if(placeEditId){
     const old=items.get(placeEditId);placeEditId=null;
+    if(old&&old.name===name){put(old.id,{...old,ic,c});$('placeSheet').hidden=true;toast('اتحفظ المكان');return}
     if(old&&old.name!==name){
       /* نحدّث المكان وكل مصاريفه في خطوة واحدة عشان الشاشة ما تفقدش المكان وإحنا بنحفظ */
       const affected=exps().filter(x=>x.place===old.name);
       if(expPlace===old.name)expPlace=name;
-      items.set(old.id,{...old,name});persist(old.id);
+      items.set(old.id,{...old,name,ic,c});persist(old.id);
       for(const x of affected){items.set(x.id,{...x,place:name});persist(x.id)}
       render();
     }
     $('placeSheet').hidden=true;toast('اتعدّل اسم المكان');return;
   }
-  const id=newId();put(id,{id,kind:'place',name});$('placeSheet').hidden=true;
+  const id=newId();put(id,{id,kind:'place',name,ic,c});$('placeSheet').hidden=true;
   toast('اتضاف المكان: '+name+'. تقدر تسجل فيه مصروف دلوقتي');
 };
 $('custEdit').onclick=()=>{if(!ready)return;const c=custOf(expMonth);$('custH').textContent='عهدة '+expMonthLabel();$('custInp').value=c===null?'':c;$('custErr').textContent='';$('custSheet').hidden=false;setTimeout(()=>$('custInp').focus(),80)};
