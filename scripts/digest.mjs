@@ -17,20 +17,19 @@ export function buildMessage(rows, now=cairoNow()){
   const items=rows.map(r=>r.data).filter(Boolean);
   const lines=[];
 
-  const renew=items.filter(i=>i.kind==='line'&&i.due&&daysTo(i.due,now)===1);
-  lines.push('*باقات هتتجدد بكرة*');
-  lines.push(renew.length?renew.map(i=>`- ${i.name||'باقة'} (${i.operator||''}) ${i.due}`).join('\n'):'- مفيش');
-
-  const dls=items.filter(i=>i.kind==='dl'&&i.done!==ym);
-  lines.push('','*تحميلات لسه متعملتش*');
-  lines.push(dls.length?dls.map(i=>`- ${i.branch||''}: ${i.name||''}`).join('\n'):'- كله اتعمل ✓');
-
-  // المصاريف دايماً في التقرير: إجمالي الشهر الحالي
+  // المصاريف في الأول عشان ما تتقصش لو الرسالة طويلة
   const monthPrefix=today.slice(0,7);
   const exps=items.filter(i=>i.kind==='exp'&&String(i.date||'').startsWith(monthPrefix));
   const total=exps.reduce((s,i)=>s+Number(i.amount||0),0);
-  lines.push('',`*مصاريف الشهر ده (${monthPrefix})*`);
-  lines.push(`- الإجمالي: ${money(total)} ج.م (${exps.length} عملية)`);
+  lines.push(`*مصاريف ${monthPrefix}:* ${money(total)} ج.م (${exps.length})`,'');
+  const renew=items.filter(i=>i.kind==='line'&&i.due&&daysTo(i.due,now)===1);
+  lines.push('*باقات هتتجدد بكرة*');
+  lines.push(renew.length?renew.slice(0,5).map(i=>`- ${i.name||'باقة'} (${i.operator||''}) ${i.due}`).join('\n')+(renew.length>5?`\n- و${renew.length-5} تانيين`:''):'- مفيش');
+
+  const dls=items.filter(i=>i.kind==='dl'&&i.done!==ym);
+  lines.push('','*تحميلات لسه متعملتش*');
+  lines.push(dls.length?dls.slice(0,8).map(i=>`- ${i.branch||''}: ${i.name||''}`).join('\n')+(dls.length>8?`\n- و${dls.length-8} تانيين`:''):'- كله اتعمل ✓');
+
   return lines.join('\n');
 }
 
@@ -44,6 +43,7 @@ async function fetchRows(key){
 
 async function sendWhatsApp(phone,key,text){
   const url=`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(key)}`;
+  if(url.length>1900)console.log('تحذير: الرابط طويل ('+url.length+' حرف) والرسالة ممكن تتقص');
   const res=await fetch(url);
   const body=await res.text();
   // CallMeBot بيرجع 200 حتى لو الرسالة اترفضت، فبنبص على نص الرد
