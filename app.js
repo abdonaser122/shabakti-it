@@ -23,14 +23,14 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&v.kind==='cmd'&&typeof v.name==='string'&&typeof v.cmd==='string'&&v.cmd.length<=1000&&(v.cat===undefined||['cmd','ps','gpo'].includes(v.cat))||v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&v.kind==='place'&&typeof v.name==='string'&&v.name.length<=30||v&&v.kind==='cmd'&&typeof v.name==='string'&&typeof v.cmd==='string'&&v.cmd.length<=1000&&(v.cat===undefined||['cmd','ps','gpo'].includes(v.cat))||v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
-const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl'&&i.kind!=='exp'&&i.kind!=='cust'&&i.kind!=='cmd').sort((a,b)=>a.due.localeCompare(b.due));
+const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl'&&i.kind!=='exp'&&i.kind!=='cust'&&i.kind!=='cmd'&&i.kind!=='place').sort((a,b)=>a.due.localeCompare(b.due));
 function lineBrand(it){
   if(!it||it.kind!=='line')return null;
   const nm=String(it.name||'');let id=null;
@@ -281,7 +281,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.12';
+const APP_V='5.13';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -711,6 +711,9 @@ $('pickPhoto').onclick=()=>$('photo').click();
 const STORE='المخزن',BOXIC='<path d="M21 8 12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/>';
 let expPlace=null,expMonth=ymd(today()).slice(0,7);
 const exps=()=>[...items.values()].filter(i=>i.kind==='exp');
+/* أماكن المصاريف اللي المستخدم سجّلها بنفسه */
+const userPlaces=()=>[...items.values()].filter(i=>i.kind==='place').sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+const allPlaceNames=()=>[...new Set([STORE,...branchNames(),...userPlaces().map(p=>p.name)])];
 const fmtMoney=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const expMonthLabel=()=>{const[y,m]=expMonth.split('-').map(Number);return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1)))};
 const placeLook=n=>{
@@ -722,7 +725,7 @@ const expIn=(list,m)=>list.filter(i=>String(i.date||'').startsWith(m));
 function renderExp(){
   if(view!=='exp')return;
   const all=exps(),cur=ymd(today()).slice(0,7),inM=expIn(all,expMonth);
-  if(expPlace!==null&&expPlace!==STORE&&!branchNames().includes(expPlace)&&!all.some(i=>i.place===expPlace))expPlace=null;
+  if(expPlace!==null&&!allPlaceNames().includes(expPlace)&&!all.some(i=>i.place===expPlace))expPlace=null;
   $('expMonthLbl').textContent=expMonthLabel();$('expNext').disabled=expMonth>=cur;
   $('expBack').hidden=expPlace===null;
   $('expTitle').textContent=expPlace===null?'المصاريف':expPlace;
@@ -743,7 +746,7 @@ function renderExp(){
     $('expListTitle').textContent='كل الفروع';
     /* روحت فين: آخر أماكن استخدمتها */
     const strip=$('expStrip');strip.replaceChildren();
-    const add=btn('',()=>openExp(null),'pl add');add.append(el('span','c','+'),el('span','n','مكان تاني'));add.setAttribute('aria-label','إضافة مصروف لمكان تاني');strip.append(add);
+    const add=btn('',openPlace,'pl add');add.append(el('span','c','+'),el('span','n','مكان جديد'));add.setAttribute('aria-label','إضافة مكان جديد');strip.append(add);
     const recent=[],seen=new Set();
     for(const i of [...all].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){if(!seen.has(i.place)){seen.add(i.place);recent.push(i.place)}}
     for(const n of recent.slice(0,7)){
@@ -751,7 +754,7 @@ function renderExp(){
       const c=el('span','c');c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+l.ic+'</svg>';b.append(c,el('span','n',n));strip.append(b);
     }
     /* مربعات الفروع */
-    const places=[STORE,...branchNames()].map(n=>{const t=inM.filter(i=>i.place===n);return{n,t,sum:t.reduce((a,i)=>a+(+i.amount||0),0),last:t.reduce((m,i)=>String(i.date)>m?String(i.date):m,'')}});
+    const places=allPlaceNames().map(n=>{const t=inM.filter(i=>i.place===n);return{n,t,sum:t.reduce((a,i)=>a+(+i.amount||0),0),last:t.reduce((m,i)=>String(i.date)>m?String(i.date):m,'')}});
     places.sort((a,b)=>(b.t.length>0)-(a.t.length>0)||b.last.localeCompare(a.last)||(a.n===STORE?-1:b.n===STORE?1:0)||brandRank(a.n)-brandRank(b.n)||a.n.localeCompare(b.n,'ar'));
     for(const r of places){
       const l=placeLook(r.n),b=btn('',()=>{expPlace=r.n;render();scrollTo(0,0)},'sq'+(r.t.length?'':' zero'));b.setAttribute('style',l.style);
@@ -776,12 +779,25 @@ const custOf=m=>{const r=items.get(custId(m));return r&&r.kind==='cust'&&isFinit
 function openExp(pre){
   const sel=$('expPlaceSel');sel.replaceChildren(new Option(STORE,STORE));
   for(const B of [...BRANDS,OTHER]){const ns=brandNames(B.id);if(!ns.length)continue;const g=document.createElement('optgroup');g.label=B.id==='_'?OTHER.label:B.id;for(const n of ns)g.append(new Option(n,n));sel.append(g)}
+  const mine=userPlaces().map(p=>p.name).filter(n=>!sel.querySelector('option[value="'+CSS.escape(n)+'"]'));
+  if(mine.length){const g=document.createElement('optgroup');g.label='أماكني';for(const n of mine)g.append(new Option(n,n));sel.append(g)}
   sel.value=pre||STORE;
   $('expAmt').value='';$('expNote').value='';$('expErr').textContent='';
   $('expDate').value=expMonth===ymd(today()).slice(0,7)?ymd(today()):expMonth+'-01';
   $('expSheet').hidden=false;setTimeout(()=>$('expAmt').focus(),80);
 }
 $('expAddW').onclick=()=>{if(ready)openExp(expPlace)};
+function openPlace(){$('placeInp').value='';$('placeErr').textContent='';$('placeSheet').hidden=false;setTimeout(()=>$('placeInp').focus(),80)}
+$('placeCancel').onclick=()=>$('placeSheet').hidden=true;
+$('placeForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('placeInp').value.trim().slice(0,30);
+  if(!name){$('placeErr').textContent='اكتب اسم المكان.';return}
+  const low=name.toLowerCase();
+  if(allPlaceNames().some(n=>n.toLowerCase()===low)){$('placeErr').textContent='المكان ده موجود بالفعل.';return}
+  const id=newId();put(id,{id,kind:'place',name});$('placeSheet').hidden=true;
+  toast('اتضاف المكان: '+name+'. تقدر تسجل فيه مصروف دلوقتي');
+};
 $('custEdit').onclick=()=>{if(!ready)return;const c=custOf(expMonth);$('custH').textContent='عهدة '+expMonthLabel();$('custInp').value=c===null?'':c;$('custErr').textContent='';$('custSheet').hidden=false;setTimeout(()=>$('custInp').focus(),80)};
 $('custCancel').onclick=()=>$('custSheet').hidden=true;
 $('custForm').onsubmit=e=>{
