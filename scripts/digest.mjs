@@ -60,7 +60,8 @@ async function main(){
   if(!sbKey) throw new Error('SUPABASE_SERVICE_KEY مش موجود');
   const rows=await fetchRows(sbKey);
   const text=buildMessage(rows);
-  if(dry){console.log(text);return}
+  // ما نطبعش محتوى الرسالة في اللوج: الريبو عام والسجلات بتبان للكل
+  if(dry){console.log('dry run: الرسالة اتبنت بطول '+text.length+' حرف، ومتبعتتش');return}
   if(!phone||!cmKey) throw new Error('CALLMEBOT_PHONE أو CALLMEBOT_KEY مش موجود');
   await sendWhatsApp(phone,cmKey,'📋 تقرير Mader\n'+text);
   console.log('اتبعت التقرير');
