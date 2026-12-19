@@ -277,7 +277,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.4';
+const APP_V='5.5';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -1004,14 +1004,10 @@ const collection={
 };
 const cloud={db:{collection:()=>collection},user:{id:async()=>uid}};
 async function enter(session){
-  /* لو السيرفر بطيء منستناش أكتر من 6 ثواني: الصلاحيات محمية في قاعدة البيانات نفسها، والفحص بيتكرر في الخلفية */
-  let slowCheck=false;
-  const r=await Promise.race([sb.rpc('is_member'),new Promise(res=>setTimeout(()=>{slowCheck=true;res({data:true})},6000))]);
-  if(slowCheck)sb.rpc('is_member').then(x=>{if(x&&x.data===false)endSession()}).catch(()=>{});
-  if(r.error){$('authErr').textContent='تعذر الاتصال. اتأكد من النت ومن إنك شغّلت كود الإعداد.';bot.mood('sad');return}
-  if(!r.data){await sb.auth.signOut();$('authErr').textContent='الإيميل ده مش مسموح له يدخل.';bot.mood('sad');return}
   uid=session.user.id;userEmail=session.user.email||'';hideSplash();$('auth_screen').hidden=true;$('app').hidden=$('nav').hidden=false;start();
-  sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers()}});
+  sb.rpc('is_admin').then(a=>{if(a.data===true){$('admin').hidden=false;loadUsers();loadSignups(true)}});
+  askPhone(session);
+  if(recoveryPending){recoveryPending=false;view='me';render();setTimeout(()=>{const b=$('pwBox');if(b)b.open=true;toast('اكتب الباسورد الجديد')},400)}
 }
 /* روبوت شاشة الدخول */
 const bot=(()=>{
@@ -1108,10 +1104,60 @@ $('googleBtn').onclick=async()=>{
   }catch(e){
     $('authErr').textContent='تعذر بدء تسجيل Google. تأكد من تفعيل Google في إعدادات Supabase.';
     btn.disabled=false;
-  }finally{btn.querySelector('span').textContent='المتابعة باستخدام Google'}
+  }finally{btn.querySelector('span').textContent=signupMode?'التسجيل باستخدام Google':'المتابعة باستخدام Google'}
 };
+let signupMode=false;
+function setAuthMode(on){
+  signupMode=on;for(const n of document.querySelectorAll('.signup-only'))n.hidden=!on;
+  for(const n of document.querySelectorAll('.login-only'))n.hidden=on;
+  $('authTitle').textContent=on?'إنشاء حساب':'تسجيل الدخول';
+  $('authSub').textContent=on?'املا بياناتك أو سجّل بحساب Google.':'أهلاً بيك تاني، وحشتنا!';
+  $('authBtn').textContent=on?'إنشاء حساب':'دخول';
+  $('authSwitchTxt').textContent=on?'عندك حساب بالفعل؟':'ليس لديك حساب؟';
+  $('authMode').textContent=on?'سجّل دخول':'أنشئ حساب';
+  $('pass').autocomplete=on?'new-password':'current-password';
+  $('authSep').textContent=on?'أو سجّل بـ':'أو سجّل الدخول بـ';
+  $('googleLbl').textContent=on?'التسجيل باستخدام Google':'المتابعة باستخدام Google';
+  $('authErr').textContent='';$('authNote').hidden=true;
+}
+$('authMode').onclick=()=>setAuthMode(!signupMode);
+let recoveryPending=false;
+$('forgotBtn').onclick=async()=>{
+  const email=$('email').value.trim(),err=$('authErr');$('authNote').hidden=true;err.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='اكتب الإيميل بتاعك فوق الأول.';return}
+  $('forgotBtn').disabled=true;
+  try{
+    const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error&&error.status===429)err.textContent='محاولات كتير. جرّب بعد شوية.';
+    else{$('authNote').textContent='لو الإيميل مسجل عندنا هيوصلك لينك لتغيير الباسورد. افتحه وبعدين اكتب الباسورد الجديد.';$('authNote').hidden=false}
+  }catch(x){err.textContent='تعذر الاتصال. اتأكد من النت.'}
+  $('forgotBtn').disabled=false;
+};
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recoveryPending=true});
+const cleanPhone=v=>String(v||'').replace(/[\s\-()]/g,'');
+const phoneOk=v=>/^\+?[0-9]{8,15}$/.test(v);
+async function doSignup(){
+  const email=$('email').value.trim(),phone=cleanPhone($('phone').value),p1=$('pass').value,p2=$('pass2').value,err=$('authErr');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='اكتب إيميل صحيح.';return}
+  if(!phoneOk(phone)){err.textContent='اكتب رقم تليفون صحيح (أرقام بس).';return}
+  if(p1.length<8){err.textContent='الباسورد لازم يكون 8 حروف على الأقل.';return}
+  if(p1!==p2){err.textContent='الباسوردين مش زي بعض.';return}
+  if(!$('agree').checked){err.textContent='لازم توافق على سياسة الخصوصية الأول.';return}
+  bot.mood('doubt');
+  const{data,error}=await sb.auth.signUp({email,password:p1,options:{data:{phone},emailRedirectTo:location.origin+location.pathname}});
+  if(error){
+    err.textContent=error.status===429?'محاولات كتير. جرّب بعد شوية.':/not allowed|disabled/i.test(error.message||'')?'التسجيل مقفول حاليًا. كلّم المدير.':/registered|exists/i.test(error.message||'')?'الإيميل ده مسجل قبل كده. سجّل دخول.':(error.message&&/password/i.test(error.message)?'الباسورد ضعيف. اختار باسورد أقوى.':'تعذر إنشاء الحساب. اتأكد من النت وجرّب تاني.');
+    bot.mood('sad');return;
+  }
+  if(data.user&&data.user.identities&&data.user.identities.length===0){err.textContent='الإيميل ده مسجل قبل كده. سجّل دخول.';bot.mood('sad');return}
+  if(data.session){$('pass').value=$('pass2').value='';try{localStorage.setItem(LOGIN_KEY,Date.now())}catch(e){}bot.mood('happy');await new Promise(r=>setTimeout(r,700));await enter(data.session);return}
+  bot.mood('happy');$('pass').value=$('pass2').value='';setAuthMode(false);
+  $('authNote').textContent='تم إنشاء الحساب. افتح إيميلك وادوس على لينك التأكيد، وبعدها سجّل دخول.';$('authNote').hidden=false;
+}
 $('authForm').onsubmit=async e=>{
-  e.preventDefault();$('authErr').textContent='';$('authBtn').disabled=true;bot.mood('doubt');
+  e.preventDefault();$('authErr').textContent='';$('authBtn').disabled=true;
+  if(signupMode){try{await doSignup()}catch(x){$('authErr').textContent='تعذر الاتصال. اتأكد من النت.'}$('authBtn').disabled=false;return}
+  bot.mood('doubt');
   const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
   if(error){$('authErr').textContent=error.status===400?'الإيميل أو الباسورد غلط.':'تعذر الدخول. اتأكد من النت.';bot.mood('sad')}
   else{$('pass').value='';try{localStorage.setItem(LOGIN_KEY,Date.now())}catch(e){}bot.mood('happy');await new Promise(r=>setTimeout(r,700));await enter(data.session)}
@@ -1365,6 +1411,38 @@ $('uAdd').onclick=async()=>{
   catch(e){$('uErr').textContent=e.message}
   $('uAdd').disabled=false;
 };
+/* رقم التليفون: بنسأل مرة واحدة للي سجل بجوجل أو قبل كده */
+function askPhone(session){
+  const u=session&&session.user;if(!u)return;
+  const key='mader_phone_'+u.id;
+  try{if(localStorage.getItem(key)||(u.user_metadata&&u.user_metadata.phone))return}catch(e){return}
+  setTimeout(()=>{$('phoneIn').value='';$('phoneErr').textContent='';$('phoneSheet').hidden=false},1500);
+  const done=()=>{try{localStorage.setItem(key,'1')}catch(e){}$('phoneSheet').hidden=true};
+  $('phoneSkip').onclick=done;
+  $('phoneForm').onsubmit=async ev=>{
+    ev.preventDefault();const p=cleanPhone($('phoneIn').value);
+    if(!phoneOk(p)){$('phoneErr').textContent='اكتب رقم تليفون صحيح (أرقام بس).';return}
+    try{await sb.auth.updateUser({data:{phone:p}});await sb.rpc('my_set_phone',{p})}catch(x){}
+    done();toast('اتحفظ الرقم');
+  };
+}
+async function loadSignups(announce){
+  try{
+    const[{data:rows,error},{data:unseen}]=await Promise.all([sb.rpc('list_signups'),sb.rpc('signups_unseen')]);
+    if(error||!rows)return;
+    $('signupBadge').hidden=!unseen;$('signupBadge').textContent=unseen||'';
+    if(announce&&unseen)toast(unseen+' مستخدم جديد سجّل');
+    $('signupList').replaceChildren(...(rows.length?rows.map(r=>{
+      const c=el('div','item glass');
+      const d=new Date(r.created_at);
+      c.append(el('strong','',r.email||'بدون إيميل'));
+      const ph=r.phone?el('a','',r.phone):el('span','muted','مفيش رقم');if(r.phone){ph.href='tel:'+r.phone;ph.dir='ltr'}
+      c.append(ph,el('span','muted',(r.provider==='google'?'Google':'بالإيميل')+' · '+d.toLocaleDateString('ar-EG')+(r.seen?'':' · جديد')));
+      return c;
+    }):[empty('لسه حد ما سجّلش.')]));
+  }catch(e){}
+}
+$('signupBox').addEventListener('toggle',()=>{if($('signupBox').open){loadSignups(false);sb.rpc('mark_signups_seen').then(()=>{$('signupBadge').hidden=true})}});
 const showLogin=()=>{hideSplash();$('auth_screen').hidden=false;bot.start()};
 let fast=false;
 try{

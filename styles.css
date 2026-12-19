@@ -487,3 +487,29 @@ textarea{width:100%;background:var(--solid);border:1px solid var(--edge);border-
 .nav [data-go=desk][aria-current="page"]{color:var(--brand)}
 .cgh{grid-column:1/-1;margin:12px 4px 0;font-size:.85rem;font-weight:700;color:var(--muted)}
 #splash{align-content:center}#splash p{margin:18px 0 0;font-size:.9rem;color:#fff;text-align:center}
+
+.signup-only[hidden]{display:none!important}
+#authMode{align-self:center;margin-top:2px}
+#signupBox>summary{font-weight:700;display:flex;align-items:center;gap:8px}
+#v_me #signupBox>summary::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-4 4-6 8-6s8 2 8 6M19 8v6M16 11h6'/%3E%3C/svg%3E")}
+#signupBadge{position:static;display:inline-grid;place-items:center}
+
+/* شاشة الدخول والتسجيل بشكل أنظف */
+.authbody{padding:24px 20px 22px;gap:14px}
+.authtitle{margin:0;text-align:center;font-size:1.45rem}
+.authsub{margin:-8px 0 4px;text-align:center}
+.alabel{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600;color:var(--ink)}
+.alabel[hidden],.authrow[hidden],.agree[hidden]{display:none}
+.alabel input{width:100%;height:50px;border:1px solid transparent;border-radius:12px;background:#f1f2f7;padding:0 14px;font:inherit;font-size:1rem;font-weight:400;color:var(--ink)}
+.alabel input:focus{outline:0;border-color:#818cf8;background:#fff;box-shadow:0 0 0 4px #818cf833}
+.alabel .fld input{padding:0 50px 0 14px}
+.authrow{display:flex;justify-content:flex-start;margin-top:-6px}
+.authrow .link{font-weight:600}
+.agree{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;line-height:1.5}
+.agree input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--brand)}
+.agree a{color:var(--brand);font-weight:600}
+.authsubmit{width:100%;min-height:52px;border-radius:14px;font-size:1.05rem}
+.authswitch{margin:2px 0 0;text-align:center;font-size:.9rem;color:var(--muted)}
+.authswitch .link{font-weight:700}
+label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
+.agree input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:22px;height:22px;min-height:0;padding:0;margin:2px 0 0;flex:none;border-radius:6px}

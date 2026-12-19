@@ -13,7 +13,7 @@
 |---|---|---|---|
 | Personal info ← Email address | نعم | لا | Account management, App functionality |
 | Personal info ← Name | نعم | لا | App functionality (اسم العرض) |
-| Personal info ← Phone number | نعم (أرقام الخطوط اللي بيدخلها المستخدم) | لا | App functionality |
+| Personal info ← Phone number | نعم (أرقام الخطوط اللي بيدخلها المستخدم + رقم تليفون المستخدم عند التسجيل) | لا | App functionality, Account management |
 | Photos and videos ← Photos | نعم، لو اختار صورة ملف شخصي | لا | App functionality (اختياري) |
 | Financial info ← Other financial info | نعم (مصاريف وعهدة بيدخلها المستخدم) | لا | App functionality |
 | App info and performance, Device IDs, Location, Contacts, Messages, Health, Web browsing | **لا** | — | — |
