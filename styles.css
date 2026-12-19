@@ -529,3 +529,5 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .uifab{display:flex;gap:8px;align-items:center}
 .uibtns{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .uifab input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--brand)}
+.uishow{display:flex;align-items:center;gap:6px;font-size:.85rem;margin-inline-start:auto}
+.uishow input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
