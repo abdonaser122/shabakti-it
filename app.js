@@ -42,7 +42,8 @@ function lineBrand(it){
 const groupOf=sel=>sel==='bakery'||sel==='dsl'?sel:'';
 const selOf=i=>i.kind==='line'?(groupOf(i.group)||'line'):i.kind;
 const inTab=(i,f)=>f==='all'||selOf(i)===f;
-const meta=i=>(i.kind==='line'?i.operator+(i.group==='bakery'?' · مخبز':i.group==='dsl'?' · فرع DSL':' · فرع 4G'):'اشتراك · '+money(i.amount));
+const groupName=g=>((uiCfg.tiles[g||'line']||{}).name)||'فرع 4G';
+const meta=i=>(i.kind==='line'?i.operator+' · '+groupName(i.group):'اشتراك · '+money(i.amount));
 function progress(it){
   if(it.cycle==='once')return null;
   const n=+it.cycle.slice(1),len=it.cycle[0]==='d'?n:n*30.4;
@@ -280,7 +281,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.11';
+const APP_V='5.12';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -569,6 +570,15 @@ function brandsFromBranches(){
     const c=UI_COLORS[k%UI_COLORS.length][1];return{id,c,g:[c,c],t:isLight(c)?'#1f2937':'#fff',ic:'shop',alias:[],ring:false};
   });
 }
+/* قوايم الأماكن في فورم الخط والنقل: بتعرض بس المربعات اللي المستخدم فعّلها بأسمائه */
+function fillPlaceSelect(id){
+  const s=$(id);if(!s)return;
+  const cur=s.value,busy=id==='moveTo'?moving!=null:editing!=null;
+  s.replaceChildren();
+  for(const k of uiCfg.order){const t=uiCfg.tiles[k];if(t.hidden&&!(busy&&k===cur))continue;s.append(new Option(t.name,k))}
+  if(busy&&cur&&![...s.options].some(o=>o.value===cur))s.append(new Option(cur,cur));
+  if(cur&&[...s.options].some(o=>o.value===cur))s.value=cur;
+}
 function applyUi(){
   /* المستخدم القديم (عنده فروع) بياخد علاماته الأصلية. المستخدم الجديد بيبدأ بقايمة فاضية */
   if(uiCfg.brands===null&&ready){
@@ -592,6 +602,7 @@ function applyUi(){
   if(tabs)for(const k of uiCfg.order){const b=tabs.querySelector('[data-f="'+k+'"]');if(b){tabs.append(b);b.textContent=uiCfg.tiles[k].name;b.hidden=!!uiCfg.tiles[k].hidden}}
   if(uiCfg.tiles[filter]&&uiCfg.tiles[filter].hidden)filter='all';
   $('add').classList.toggle('fabL',uiCfg.fabLeft);
+  fillPlaceSelect('kind');fillPlaceSelect('moveTo');
   const sig=JSON.stringify(uiCfg);
   if(!uiDirty&&sig!==uiSig){uiSig=sig;uiDraft=uiCopy(uiCfg);buildUiEditor()}
 }
@@ -1072,7 +1083,7 @@ $('restoreFile').onchange=async()=>{
   render();toast('رجّعنا '+list.length+' من النسخة');
 };
 
-const placeLabel=i=>(i.kind==='stock'?'مخزن IT':i.group==='bakery'?'مخبز':i.group==='dsl'?'فرع DSL':'فرع 4G')+': '+i.name;
+const placeLabel=i=>groupName(i.kind==='stock'?'stock':i.group)+': '+i.name;
 function history(c,it){
   if(!Array.isArray(it.moves)||!it.moves.length)return;
   c.append(el('p','muted','سجل النقل'));
