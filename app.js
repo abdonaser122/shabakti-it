@@ -23,14 +23,14 @@ function nextDue(it){
   return ymd(new Date(Date.UTC(y,m,Math.min(it.day,last))));
 }
 const monthly=it=>it.cycle==='once'?0:it.cycle[0]==='d'?it.amount*30/+it.cycle.slice(1):it.amount/+it.cycle.slice(1);
-const valid=v=>v&&v.kind==='place'&&typeof v.name==='string'&&v.name.length<=30||v&&v.kind==='cmd'&&typeof v.name==='string'&&typeof v.cmd==='string'&&v.cmd.length<=1000&&(v.cat===undefined||['cmd','ps','gpo'].includes(v.cat))||v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
+const valid=v=>v&&v.kind==='link'&&typeof v.name==='string'&&typeof v.url==='string'&&v.url.length<=2000||v&&v.kind==='place'&&typeof v.name==='string'&&v.name.length<=30||v&&v.kind==='cmd'&&typeof v.name==='string'&&typeof v.cmd==='string'&&v.cmd.length<=1000&&(v.cat===undefined||['cmd','ps','gpo'].includes(v.cat))||v&&v.kind==='cust'&&/^\d{4}-\d\d$/.test(v.month)&&isFinite(+v.amount)||v&&v.kind==='exp'&&typeof v.place==='string'&&isFinite(+v.amount)||v&&typeof v.name==='string'&&(v.kind==='stock'||v.kind==='desk'||v.kind==='branch'||v.kind==='dl'||v.kind==='exp')||v&&typeof v.name==='string'&&v.kind!=='desk'&&v.kind!=='branch'&&v.kind!=='dl'&&v.kind!=='exp'&&v.kind!=='cust'&&v&&typeof v.name==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&/^(once|[dm]\d+)$/.test(v.cycle);
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 
 const isDue=i=>daysTo(i.due)<=Math.max(i.before,0);
 const stock=()=>[...items.values()].filter(i=>i.kind==='stock');
-const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl'&&i.kind!=='exp'&&i.kind!=='cust'&&i.kind!=='cmd'&&i.kind!=='place').sort((a,b)=>a.due.localeCompare(b.due));
+const sorted=()=>[...items.values()].filter(i=>i.kind!=='stock'&&i.kind!=='desk'&&i.kind!=='branch'&&i.kind!=='dl'&&i.kind!=='exp'&&i.kind!=='cust'&&i.kind!=='cmd'&&i.kind!=='place'&&i.kind!=='link').sort((a,b)=>a.due.localeCompare(b.due));
 function lineBrand(it){
   if(!it||it.kind!=='line')return null;
   const nm=String(it.name||'');let id=null;
@@ -173,7 +173,7 @@ const list=$('list');list.replaceChildren();
   moveInd();requestAnimationFrame(moveInd);
   syncHist();try{bubbleUi()}catch(e){}try{lockUi();maybeAttn()}catch(e){}
   if(view==='cmd')renderCmds();
-  $('addLbl').textContent=view==='cmd'?'أمر':view==='dl'?'تحميل':view==='desk'?(branch===null?'فرع':'جهاز'):view==='exp'?'مصروف':'خط';
+  $('addLbl').textContent=view==='cmd'?(cmdCat==='links'?'لينك':'أمر'):view==='dl'?'تحميل':view==='desk'?(branch===null?'فرع':'جهاز'):view==='exp'?'مصروف':'خط';
 
 }
 
@@ -281,7 +281,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.14';
+const APP_V='5.15';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -889,13 +889,15 @@ function renderCmds(){
   $('cmdHome').hidden=!!cat;$('cmdCat').hidden=!cat||!!it;$('cmdDet').hidden=!it;
   if(!cat){
     $('cmdCats').replaceChildren(...CMD_CATS.map(c=>{
-      const n=CMDS.filter(x=>x.cat===c.id).length+[...items.values()].filter(x=>x.kind==='cmd'&&(x.cat||'cmd')===c.id).length;
+      const n=c.id==='links'?linkItems().length:CMDS.filter(x=>x.cat===c.id).length+[...items.values()].filter(x=>x.kind==='cmd'&&(x.cat||'cmd')===c.id).length;
       const b=el('button','ccard');b.type='button';b.style.background=c.g;b.onclick=()=>{$('cmdQ').value='';cmdGo(c.id,null)};
       const ic=el('span','cic');ic.append(cmdIcon(c.ic));const tx=el('span','ctx');tx.append(el('strong','',c.t),el('small','',c.s));
-      b.append(ic,tx,el('span','cnum',n+' أمر'));return b}));
+      b.append(ic,tx,el('span','cnum',n+(c.id==='links'?' لينك':' أمر')));return b}));
     return;
   }
   if(it){renderCmdDet(cat,it);return}
+  if(cat.id==='links'){renderLinks(cat);return}
+  const CG=$('cmdGrid');if(CG.dataset.cls===undefined)CG.dataset.cls=CG.className;CG.className=CG.dataset.cls;
   $('cmdCatT').textContent=cat.t;$('cmdCatS').textContent=cat.s;
   const q=$('cmdQ').value.trim().toLowerCase(),ok=(n,t)=>!q||n.toLowerCase().includes(q)||t.toLowerCase().includes(q);
   const mine=[...items.values()].filter(i=>i.kind==='cmd'&&(i.cat||'cmd')===cat.id&&ok(i.name,i.cmd)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
@@ -909,6 +911,38 @@ function renderCmds(){
   }
   $('cmdGrid').replaceChildren(...(nodes.length?nodes:[empty('مفيش أوامر بالاسم ده.')]));
 }
+const linkItems=()=>[...items.values()].filter(i=>i.kind==='link').sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+function renderLinks(cat){
+  $('cmdCatT').textContent=cat.t;$('cmdCatS').textContent=cat.s;
+  $('cmdMineBox').hidden=true;
+  const q=$('cmdQ').value.trim().toLowerCase();
+  const list=linkItems().filter(i=>!q||i.name.toLowerCase().includes(q)||i.url.toLowerCase().includes(q));
+  const CG=$('cmdGrid');CG.className='list';
+  if(!list.length){CG.replaceChildren(empty(q?'مفيش لينكات بالاسم ده.':'مفيش لينكات لسه. دوس «+ لينك» وضيف اللينكات بتاعتك.'));return}
+  CG.replaceChildren(...list.map(i=>{
+    const c=el('div','item glass');c.append(el('strong','',i.name),el('div','cmdcode',i.url));
+    const r=el('div','cmdrow');const go=el('a','btn primary');go.href=i.url;go.target='_blank';go.rel='noopener noreferrer';go.textContent='فتح';
+    r.append(go,btn('نسخ',()=>copyCmd(i.url)),btn('تعديل',()=>openLink(i.id)));c.append(r);return c;
+  }));
+}
+let linkEdit=null;
+function openLink(id){
+  linkEdit=id||null;const it=id&&items.get(id);
+  $('linkTitle').textContent=it?'تعديل لينك':'لينك جديد';$('linkName').value=it?it.name:'';$('linkUrl').value=it?it.url:'';
+  $('linkErr').textContent='';$('linkDel').hidden=!it;$('linkSheet').hidden=false;
+}
+$('linkCancel').onclick=()=>$('linkSheet').hidden=true;
+$('linkDel').onclick=()=>{const it=items.get(linkEdit);if(it){put(it.id,null);$('linkSheet').hidden=true;linkEdit=null;toast('اتمسح اللينك',()=>put(it.id,it))}};
+$('linkForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('linkName').value.trim().slice(0,40);let url=$('linkUrl').value.trim();
+  if(!name){$('linkErr').textContent='اكتب اسم اللينك.';return}
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  let u=null;try{u=new URL(url)}catch(_){u=null}
+  if(!u||!/^https?:$/.test(u.protocol)){$('linkErr').textContent='اكتب لينك صحيح.';return}
+  const id=linkEdit||newId();linkEdit=null;
+  put(id,{id,kind:'link',name,url:u.href});$('linkSheet').hidden=true;toast('اتحفظ اللينك');
+};
 function renderCmdDet(cat,it){
   const box=$('cmdDet'),head=el('div','chead'),bk=el('button','cback');bk.type='button';bk.setAttribute('aria-label','رجوع');bk.append(cmdIcon('back'));bk.onclick=()=>cmdGo(cat.id,null);
   const tt=el('div','grow');tt.append(el('h2','',it.t),el('p','muted cen',it.c.replace(/ ?\{\}/,'').split(' ')[0]));head.append(tt,bk);
@@ -1084,7 +1118,7 @@ function openForm(id){
   $('del').hidden=!it;$('del').textContent='مسح';$('err').textContent='';syncKind();$('sheet').hidden=false;
 }
 const close=()=>$('sheet').hidden=true;
-$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='cmd'?openCmd(null):view==='exp'?openExp(expPlace):view==='dl'?openDl(dlBranch,dlBrand):view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
+$('kind').onchange=syncKind;$('cancel').onclick=close;$('add').onclick=()=>{if(!ready)return;view==='cmd'?(cmdCat==='links'?openLink(null):openCmd(null)):view==='exp'?openExp(expPlace):view==='dl'?openDl(dlBranch,dlBrand):view==='desk'?(branch===null?openBox(null):openDesk(null)):openForm(null)};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('del').onclick=()=>{
   if($('del').textContent==='مسح'){$('del').textContent='دوس تاني لتأكيد المسح';return}
