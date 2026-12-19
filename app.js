@@ -1958,6 +1958,6 @@ $('botForm').onsubmit=async e=>{
   botLog.push({role:'bot',text:local.text||'',items:local.items||[]});
   botSave();botRender();
 };
-$('botClear').onclick=()=>{botLog=[];botSave();botRender()};
+
 
 })();
