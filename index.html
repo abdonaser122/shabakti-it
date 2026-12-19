@@ -462,6 +462,17 @@
   </form>
 </div>
 
+<div class="sheet" id="linkSheet" hidden>
+  <form id="linkForm" novalidate>
+    <h2 id="linkTitle">لينك جديد</h2>
+    <label>اسم اللينك<input id="linkName" maxlength="40" placeholder="مثلاً: لوحة الراوتر"></label>
+    <label>الرابط<input id="linkUrl" dir="ltr" inputmode="url" placeholder="https://..."></label>
+    <p id="linkErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">حفظ</button>
+    <button type="button" id="linkDel" class="link" hidden>احذف اللينك</button>
+    <button type="button" id="linkCancel">إلغاء</button>
+  </form>
+</div>
 <div class="sheet" id="cmdSheet" hidden>
   <form id="cmdForm" novalidate>
     <h2 id="cmdTitle">إضافة أمر</h2>

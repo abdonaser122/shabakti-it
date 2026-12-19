@@ -2,9 +2,11 @@
 const CMD_CATS=[
   {id:'cmd',t:'CMD',s:'موجه الأوامر',ic:'term',g:'linear-gradient(135deg,#334155,#0f172a)',bar:'C:\\Windows\\System32\\cmd.exe',pr:'C:\\Users\\admin>'},
   {id:'ps',t:'PowerShell',s:'أوامر بوّر شيل',ic:'bolt',g:'linear-gradient(135deg,#2563eb,#1e3a8a)',bar:'Windows PowerShell',pr:'PS C:\\Users\\admin>'},
-  {id:'gpo',t:'Group Policy',s:'سياسات المجموعة والدومين',ic:'shield',g:'linear-gradient(135deg,#7c3aed,#4c1d95)',bar:'C:\\Windows\\System32\\cmd.exe',pr:'C:\\Users\\admin>'}
+  {id:'gpo',t:'Group Policy',s:'سياسات المجموعة والدومين',ic:'shield',g:'linear-gradient(135deg,#7c3aed,#4c1d95)',bar:'C:\\Windows\\System32\\cmd.exe',pr:'C:\\Users\\admin>'},
+  {id:'links',t:'لينكات البرامج',s:'لينكاتك الخاصة تفتحها بضغطة',ic:'link',g:'linear-gradient(135deg,#0ea5e9,#0f766e)',bar:'',pr:''}
 ];
 const CMD_IC={
+  link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   term:'M4 5h16v14H4zM7 10l3 2-3 2M12 15h5',
   bolt:'M13 3L5 14h6l-1 7 8-11h-6z',
   shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
