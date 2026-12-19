@@ -618,3 +618,7 @@ form.botform{flex-direction:row;width:auto;max-width:none;max-height:none;overfl
 .bota{align-self:flex-end;max-width:92%}
 .botu{align-self:flex-start}
 #v_bot{min-height:calc(100dvh - 180px)}
+/* شريط الكتابة ثابت فوق شريط التنقل، والرسائل تملا الفراغ اللي فوقه */
+#v_bot{min-height:0}
+#v_bot .botmsgs{min-height:calc(100dvh - 300px);padding-bottom:84px;max-height:none}
+#v_bot form.botform{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(368px,calc(100% - 32px));z-index:20;box-shadow:0 6px 18px rgba(20,22,58,.12)}
