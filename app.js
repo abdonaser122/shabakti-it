@@ -281,7 +281,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.13';
+const APP_V='5.14';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -728,6 +728,7 @@ function renderExp(){
   if(expPlace!==null&&!allPlaceNames().includes(expPlace)&&!all.some(i=>i.place===expPlace))expPlace=null;
   $('expMonthLbl').textContent=expMonthLabel();$('expNext').disabled=expMonth>=cur;
   $('expBack').hidden=expPlace===null;
+  $('placeEdit').hidden=!(expPlace!==null&&userPlaces().some(p=>p.name===expPlace));
   $('expTitle').textContent=expPlace===null?'المصاريف':expPlace;
   const scope=expPlace===null?inM:inM.filter(i=>i.place===expPlace);
   const tot=scope.reduce((a,i)=>a+(+i.amount||0),0);
@@ -746,7 +747,7 @@ function renderExp(){
     $('expListTitle').textContent='كل الفروع';
     /* روحت فين: آخر أماكن استخدمتها */
     const strip=$('expStrip');strip.replaceChildren();
-    const add=btn('',openPlace,'pl add');add.append(el('span','c','+'),el('span','n','مكان جديد'));add.setAttribute('aria-label','إضافة مكان جديد');strip.append(add);
+    const add=btn('',()=>openPlace(),'pl add');add.append(el('span','c','+'),el('span','n','مكان جديد'));add.setAttribute('aria-label','إضافة مكان جديد');strip.append(add);
     const recent=[],seen=new Set();
     for(const i of [...all].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){if(!seen.has(i.place)){seen.add(i.place);recent.push(i.place)}}
     for(const n of recent.slice(0,7)){
@@ -770,31 +771,54 @@ function renderExp(){
       const a=el('article','item glass exr'),row=el('div','row'),tx=el('div','grow');
       tx.append(el('h3',null,i.note||'مصروف'),el('p','muted',fmtDate(i.date)));
       const x=btn('×',()=>{put(i.id,null);toast('اتمسح',()=>put(i.id,i))},'dlx');x.setAttribute('aria-label','مسح المصروف');
-      row.append(tx,el('span','amt',fmtMoney(i.amount)+' ج.م'),x);a.append(row);rows.append(a);
+      const ed=btn('✎',()=>openExp(i.place,i.id),'pen');ed.setAttribute('aria-label','تعديل المصروف');
+      row.append(tx,el('span','amt',fmtMoney(i.amount)+' ج.م'),ed,x);a.append(row);rows.append(a);
     }
   }
 }
 const custId=m=>'cust'+m.replace('-','');
 const custOf=m=>{const r=items.get(custId(m));return r&&r.kind==='cust'&&isFinite(+r.amount)?+r.amount:null};
-function openExp(pre){
+let expEditId=null,placeEditId=null,dlEditId=null;
+function openExp(pre,editId){
+  expEditId=editId||null;const cur=editId?items.get(editId):null;
+  $('expSheet').querySelector('h2').textContent=cur?'تعديل مصروف':'إضافة مصروف';
   const sel=$('expPlaceSel');sel.replaceChildren(new Option(STORE,STORE));
   for(const B of [...BRANDS,OTHER]){const ns=brandNames(B.id);if(!ns.length)continue;const g=document.createElement('optgroup');g.label=B.id==='_'?OTHER.label:B.id;for(const n of ns)g.append(new Option(n,n));sel.append(g)}
   const mine=userPlaces().map(p=>p.name).filter(n=>!sel.querySelector('option[value="'+CSS.escape(n)+'"]'));
   if(mine.length){const g=document.createElement('optgroup');g.label='أماكني';for(const n of mine)g.append(new Option(n,n));sel.append(g)}
-  sel.value=pre||STORE;
-  $('expAmt').value='';$('expNote').value='';$('expErr').textContent='';
-  $('expDate').value=expMonth===ymd(today()).slice(0,7)?ymd(today()):expMonth+'-01';
+  if(cur&&cur.place&&![...sel.options].some(o=>o.value===cur.place))sel.append(new Option(cur.place,cur.place));
+  sel.value=cur?cur.place:(pre||STORE);
+  $('expAmt').value=cur?cur.amount:'';$('expNote').value=cur?(cur.note||''):'';$('expErr').textContent='';
+  $('expDate').value=cur?cur.date:(expMonth===ymd(today()).slice(0,7)?ymd(today()):expMonth+'-01');
   $('expSheet').hidden=false;setTimeout(()=>$('expAmt').focus(),80);
 }
 $('expAddW').onclick=()=>{if(ready)openExp(expPlace)};
-function openPlace(){$('placeInp').value='';$('placeErr').textContent='';$('placeSheet').hidden=false;setTimeout(()=>$('placeInp').focus(),80)}
+function openPlace(editId){
+  placeEditId=editId||null;const cur=editId?items.get(editId):null;
+  $('placeSheet').querySelector('h2').textContent=cur?'تعديل اسم المكان':'مكان جديد';
+  $('placeInp').value=cur?cur.name:'';$('placeErr').textContent='';$('placeSheet').hidden=false;setTimeout(()=>$('placeInp').focus(),80);
+}
 $('placeCancel').onclick=()=>$('placeSheet').hidden=true;
+$('placeEdit').onclick=()=>{const p=userPlaces().find(x=>x.name===expPlace);if(p)openPlace(p.id)};
 $('placeForm').onsubmit=e=>{
   e.preventDefault();
   const name=$('placeInp').value.trim().slice(0,30);
   if(!name){$('placeErr').textContent='اكتب اسم المكان.';return}
   const low=name.toLowerCase();
-  if(allPlaceNames().some(n=>n.toLowerCase()===low)){$('placeErr').textContent='المكان ده موجود بالفعل.';return}
+  const others=allPlaceNames().filter(n=>!(placeEditId&&items.get(placeEditId)&&n===items.get(placeEditId).name));
+  if(others.some(n=>n.toLowerCase()===low)){$('placeErr').textContent='المكان ده موجود بالفعل.';return}
+  if(placeEditId){
+    const old=items.get(placeEditId);placeEditId=null;
+    if(old&&old.name!==name){
+      /* نحدّث المكان وكل مصاريفه في خطوة واحدة عشان الشاشة ما تفقدش المكان وإحنا بنحفظ */
+      const affected=exps().filter(x=>x.place===old.name);
+      if(expPlace===old.name)expPlace=name;
+      items.set(old.id,{...old,name});persist(old.id);
+      for(const x of affected){items.set(x.id,{...x,place:name});persist(x.id)}
+      render();
+    }
+    $('placeSheet').hidden=true;toast('اتعدّل اسم المكان');return;
+  }
   const id=newId();put(id,{id,kind:'place',name});$('placeSheet').hidden=true;
   toast('اتضاف المكان: '+name+'. تقدر تسجل فيه مصروف دلوقتي');
 };
@@ -816,6 +840,10 @@ $('expForm').onsubmit=e=>{
   const amount=parseFloat(String($('expAmt').value).replace(',','.')),place=$('expPlaceSel').value,date=$('expDate').value;
   if(!(amount>0)){$('expErr').textContent='اكتب المبلغ.';return}
   if(!date){$('expErr').textContent='اختار التاريخ.';return}
+  if(expEditId){
+    const old=items.get(expEditId);expEditId=null;
+    if(old){put(old.id,{...old,place,amount,note:$('expNote').value.trim(),date});$('expSheet').hidden=true;expMonth=date.slice(0,7);render();toast('اتعدّل المصروف',()=>put(old.id,old));return}
+  }
   const id=newId(),rec={id,kind:'exp',place,amount,note:$('expNote').value.trim(),date};
   items.set(id,rec);persist(id);$('expSheet').hidden=true;
   expMonth=date.slice(0,7);render();toast('اتسجّل '+fmtMoney(amount)+' ج.م · '+place,()=>put(id,null));
@@ -954,18 +982,23 @@ function renderDl(){
       chk.setAttribute('aria-label',(dlDone(i)?'إلغاء: ':'تم تحميل: ')+i.name);
       tx.append(el('h3',null,i.name),el('p','muted'+(dlDone(i)?'':' soon'),dlDone(i)?'اتحمّل الشهر ده':'لسه محتاج تحميل'));
       const x=btn('×',()=>{put(i.id,null);toast('اتمسح',()=>put(i.id,i))},'dlx');x.setAttribute('aria-label','مسح '+i.name);
-      row.append(chk,tx,x);a.append(row);list.append(a);
+      const ed=btn('✎',()=>openDl(null,null,i.id),'pen');ed.setAttribute('aria-label','تعديل '+i.name);
+      row.append(chk,tx,ed,x);a.append(row);list.append(a);
     }
   }
 }
-function openDl(pre,brandPre){
+function openDl(pre,brandPre,editId){
+  dlEditId=editId||null;const cur=editId?items.get(editId):null;
+  $('dlSheet').querySelector('h2').textContent=cur?'تعديل التحميل':'إضافة تحميل';
   const sel=$('dlTarget');sel.replaceChildren(new Option('كل الفروع','all'));
   const bg=document.createElement('optgroup');bg.label='كل فروع براند';
   for(const b of [...BRANDS,OTHER])if(brandNames(b.id).length)bg.append(new Option('كل '+(b.id==='_'?OTHER.label:b.id),'b:'+b.id));
   const ng=document.createElement('optgroup');ng.label='فرع واحد';
   for(const n of branchNames())ng.append(new Option(n,'n:'+n));
-  sel.append(bg,ng);sel.value=pre?'n:'+pre:brandPre?'b:'+brandPre:'all';
-  $('dlName').value='';$('dlErr').textContent='';$('dlHint').textContent=pre||brandPre?'':'اختار «كل الفروع» لو التحميل ده بيتعمل لكل فرع.';
+  sel.append(bg,ng);
+  if(cur){if(![...sel.options].some(o=>o.value==='n:'+cur.branch))sel.append(new Option(cur.branch,'n:'+cur.branch));sel.value='n:'+cur.branch;sel.disabled=true}
+  else{sel.disabled=false;sel.value=pre?'n:'+pre:brandPre?'b:'+brandPre:'all'}
+  $('dlName').value=cur?cur.name:'';$('dlErr').textContent='';$('dlHint').textContent=cur?'بتعدّل الاسم بس. عشان تنقله لفرع تاني امسحه واعمله من جديد.':pre||brandPre?'':'اختار «كل الفروع» لو التحميل ده بيتعمل لكل فرع.';
   $('dlSheet').hidden=false;
 }
 $('dlAdd').onclick=()=>{if(ready)openDl(dlBranch,dlBrand)};
@@ -974,6 +1007,10 @@ $('dlBack').onclick=()=>{if(dlBranch!==null){const one=brandNames(dlBrand).lengt
 $('dlForm').onsubmit=e=>{
   e.preventDefault();const name=$('dlName').value.trim(),v=$('dlTarget').value;
   if(!name){$('dlErr').textContent='اكتب اسم التحميل.';return}
+  if(dlEditId){
+    const old=items.get(dlEditId);dlEditId=null;
+    if(old){put(old.id,{...old,name});$('dlSheet').hidden=true;toast('اتعدّل التحميل',()=>put(old.id,old));return}
+  }
   const targets=v==='all'?branchNames():v.startsWith('b:')?brandNames(v.slice(2)):[v.slice(2)];
   const add=[];
   for(const n of targets){
