@@ -254,6 +254,16 @@
       </div>
     </section>
   </div>
+  <div id="v_bot" class="list botview" hidden>
+    <h2>المساعد</h2>
+    <p class="muted">اكتب المشكلة بكلمة أو اتنين، وأنا أجيب الأمر والخطوات من مكتبة الأوامر. المحادثة بتفضل محفوظة على الجهاز ده.</p>
+    <div id="botMsgs" class="botmsgs" aria-live="polite"></div>
+    <form id="botForm" class="botform" novalidate>
+      <input id="botInp" maxlength="120" autocomplete="off" placeholder="مثلاً: قفل USB" aria-label="اكتب سؤالك">
+      <button class="primary" type="submit">اسأل</button>
+    </form>
+    <button class="link" id="botClear" type="button">امسح المحادثة</button>
+  </div>
   <div id="v_me" class="list" hidden>
     <div class="me-head">
       <button type="button" class="me-back" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -340,6 +350,7 @@
 
 <nav class="nav glass" id="nav" hidden>
   <button data-go="cmd"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 10l3 2-3 2M12 15h5"/></svg>أوامر</button>
+  <button data-go="bot"><img src="bot.jpg" alt="" class="botico">مساعد</button>
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>خطوط</button>
   <button data-go="desk"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>AnyDesk</button>
   <button data-go="exp"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v3M4 7v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2zM16 14h.01"/></svg>العهدة</button>
