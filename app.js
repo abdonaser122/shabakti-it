@@ -285,7 +285,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.19';
+const APP_V='5.21';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -1258,6 +1258,8 @@ $('moveForm').onsubmit=e=>{
 
 function startLocal(){
   try{for(const v of JSON.parse(localStorage.getItem(KEY)||'[]'))if(valid(v))items.set(v.id,v)}catch(e){}
+  for(const[rid,e]of Object.entries(offQ)){if(rid.startsWith('_')||!e||e.op!=='set'||!e.data)continue;if(valid(e.data))items.set(e.data.id||rid,e.data);else if(e.data.id)items.delete(e.data.id)}
+  for(const[rid,e]of Object.entries(offQ))if(!rid.startsWith('_')&&e&&e.op==='del')items.forEach((v,k)=>{if(v.id===rid||k===rid)items.delete(k)});
   try{const p=JSON.parse(localStorage.getItem(KEY+'_p'));if(p&&typeof p.name==='string')profile=readProfile(p)}catch(e){}
   try{const u=JSON.parse(localStorage.getItem(KEY+'_ui'));if(u)uiCfg=readUi(u)}catch(e){}
   ready=loaded=true;$('status').textContent='';render();
@@ -1278,9 +1280,10 @@ async function start(){
     if(s.metadata.fromCache&&s.empty&&!ready)return;
     items.clear();for(const d of s.docs){if(d.id==='_profile'){const p=d.data();if(typeof p.name==='string')profile=readProfile(p);continue}if(d.id==='_ui'){uiCfg=readUi(d.data());continue}const v=d.data();if(valid(v))items.set(d.id,{...v,id:d.id})}
     ready=true;if(!s.metadata.fromCache||profile.name)loaded=true;
+    if(!s.metadata.fromCache){try{localStorage.setItem(KEY,JSON.stringify([...items.values()]));if(profile.name)localStorage.setItem(KEY+'_p',JSON.stringify(profile));localStorage.setItem(KEY+'_ui',JSON.stringify(uiCfg))}catch(e){}}
     if(!s.metadata.fromCache){clearTimeout(slow);$('status').textContent='';setTimeout(maybeSnap,3000)}
     render();
-  },()=>{clearTimeout(slow);$('status').textContent='تعذر تحميل بياناتك. اقفل التطبيق وافتحه تاني.'});
+  },()=>{clearTimeout(slow);if(!ready){startLocal();$('status').textContent='مفيش نت. بتشتغل على آخر نسخة محفوظة على الجهاز.';return}$('status').textContent='تعذر تحميل بياناتك. اقفل التطبيق وافتحه تاني.'});
 }
 const sb=window.supabase.createClient('https://tijqzopxymlyiroyuhjz.supabase.co','sb_publishable_ML79elQQqrc9bWxH0if4mg_Pw4wvRnc',{auth:{flowType:'pkce'}});
 let uid=null,writes=0,pending=0,timer=null;
@@ -1292,17 +1295,47 @@ setInterval(checkDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
 const rowId=id=>id==='_profile'||id==='_ui'?id+'_'+uid:id;
 const check=r=>{if(r.error)throw r.error;return r.data};
-async function write(fn){writes++;pending++;try{check(await fn())}finally{pending--}}
+/* وضع أوفلاين: أي حفظ يفشل بسبب النت بيتسجل هنا ويترفع أول ما النت يرجع */
+const OFFQ_KEY=KEY+'_q';
+let offQ={};try{offQ=JSON.parse(localStorage.getItem(OFFQ_KEY))||{}}catch(e){offQ={}}
+const offSave=()=>{try{localStorage.setItem(OFFQ_KEY,JSON.stringify(offQ))}catch(e){}};
+let flushing=null;
+function flushQ(){
+  if(flushing)return flushing;
+  flushing=(async()=>{
+    for(const rid of Object.keys(offQ)){
+      const e=offQ[rid];
+      try{
+        const r=e.op==='del'?await sb.from('items').delete().eq('id',rid):await sb.from('items').upsert({id:rid,data:e.data,updated_at:new Date().toISOString()});
+        check(r);delete offQ[rid];offSave();
+      }catch(err){return false}
+    }
+    return true;
+  })().finally(()=>{flushing=null});
+  return flushing;
+}
+window.addEventListener('online',()=>{flushQ()});
+async function write(rid,op,data){
+  writes++;pending++;
+  try{
+    offQ[rid]={op,data};offSave();
+    try{localStorage.setItem(KEY,JSON.stringify([...items.values()]))}catch(e){}
+    const ok=await flushQ();
+    if(!ok)toast('اتحفظ على الجهاز. هيترفع أول ما النت يرجع.');
+  }finally{pending--}
+}
 const collection={
   doc:id=>({
-    set:data=>write(()=>sb.from('items').upsert({id:rowId(id),data,updated_at:new Date().toISOString()})),
-    delete:()=>write(()=>sb.from('items').delete().eq('id',rowId(id)))
+    set:data=>write(rowId(id),'set',data),
+    delete:()=>write(rowId(id),'del')
   }),
   onSnapshot(next,error){
     let first=true;
     const load=async()=>{
       const before=writes;
       try{
+        await flushQ();
+        if(Object.keys(offQ).length)return;
         const rows=check(await sb.from('items').select('id,data'));
         if(before!==writes||pending)return;
         const priv=r=>r.id.startsWith('_profile_')||r.id.startsWith('_ui_');
