@@ -17,12 +17,6 @@ export function buildMessage(rows, now=cairoNow()){
   const items=rows.map(r=>r.data).filter(Boolean);
   const lines=[];
 
-  // مصاريف اليوم: كل مصروف واتصرف فين، والإجمالي في آخر الرسالة
-  const todayExps=items.filter(i=>i.kind==='exp'&&String(i.date||'')===today);
-  const todayTotal=todayExps.reduce((s,i)=>s+Number(i.amount||0),0);
-  lines.push('*مصاريف اليوم*');
-  lines.push(todayExps.length?todayExps.map(i=>`- ${i.place||'بدون مكان'}: ${money(i.amount)} ج.م`).join('\n'):'- مفيش');
-  lines.push(`*إجمالي اليوم: ${money(todayTotal)} ج.م*`,'');
   const renew=items.filter(i=>i.kind==='line'&&i.due&&daysTo(i.due,now)===1);
   lines.push('*باقات هتتجدد بكرة*');
   lines.push(renew.length?renew.slice(0,5).map(i=>`- ${i.name||'باقة'} (${i.operator||''}) ${i.due}`).join('\n')+(renew.length>5?`\n- و${renew.length-5} تانيين`:''):'- مفيش');
@@ -31,6 +25,12 @@ export function buildMessage(rows, now=cairoNow()){
   lines.push('','*تحميلات لسه متعملتش*');
   lines.push(dls.length?dls.slice(0,8).map(i=>`- ${i.branch||''}: ${i.name||''}`).join('\n')+(dls.length>8?`\n- و${dls.length-8} تانيين`:''):'- كله اتعمل ✓');
 
+  // مصاريف اليوم: كل مصروف واتصرف فين، والإجمالي في آخر الرسالة
+  const todayExps=items.filter(i=>i.kind==='exp'&&String(i.date||'')===today);
+  const todayTotal=todayExps.reduce((s,i)=>s+Number(i.amount||0),0);
+  lines.push('------------','*مصاريف اليوم*');
+  lines.push(todayExps.length?todayExps.map(i=>`- ${i.place||'بدون مكان'}: ${money(i.amount)} ج.م`).join('\n'):'- مفيش');
+  lines.push(`*إجمالي اليوم: ${money(todayTotal)} ج.م*`,'');
   // العهدة ناقص مصاريف الشهر = الباقي (العهدة = المبلغ + المرحّل من الشهر اللي فات)
   const thisMonth=today.slice(0,7);
   const cust=items.filter(i=>i.kind==='cust'&&i.month===thisMonth);
