@@ -1,0 +1,31 @@
+name: WhatsApp digest
+
+on:
+  schedule:
+    - cron: '0 8 * * *'   # 10:00 القاهرة
+    - cron: '0 21 * * *'  # 23:00 القاهرة
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'اطبع الرسالة بس من غير إرسال'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build and send digest
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
+          CALLMEBOT_KEY: ${{ secrets.CALLMEBOT_KEY }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/digest.mjs
