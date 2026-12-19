@@ -634,3 +634,12 @@ html.bot-open .bota{background:#ffffff}
 
 .bottop{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px}
 .botnew{position:absolute;inset-inline-start:0;min-height:32px;padding:4px 10px;font-size:13px;border-radius:999px;background:var(--brand,#6366f1);color:#fff;border:0}
+/* على الكمبيوتر: الموقع بعرض التليفون في النص */
+@media (min-width:640px){
+  html{background:#dfe3f7}
+  body{max-width:420px;margin:0 auto;min-height:100dvh;background:var(--bg,#eef0fb);box-shadow:0 0 0 1px #c9cff2,0 10px 40px rgba(20,22,58,.16)}
+  .nav{left:50%;right:auto;transform:translateX(-50%);width:min(396px,calc(100% - 24px))}
+  html.bot-open #v_bot{left:50%;right:auto;width:min(388px,calc(100% - 32px));transform:translateX(-50%)}
+  html.bot-open #v_bot form.botform{width:auto}
+  .botform{margin-inline:auto}
+}
