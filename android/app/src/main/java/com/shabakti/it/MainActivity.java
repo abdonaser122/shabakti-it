@@ -31,7 +31,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         // targetSdk 35+ → التطبيق بيترسم تحت أشرطة النظام، فبنسيب مساحة لها وللكيبورد
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFFFFFFF);
+        root.setBackgroundColor(0xFFEEF0FB);
+        web.setBackgroundColor(0xFFEEF0FB);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         root.setOnApplyWindowInsetsListener((v, ins) -> {
             int l, t, r, b;
