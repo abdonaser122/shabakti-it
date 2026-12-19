@@ -278,7 +278,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.6';
+const APP_V='5.7';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -531,6 +531,7 @@ const readUi=d=>{
   for(const k of UI_KEYS){
     const t=d.tiles&&d.tiles[k];if(!t||typeof t!=='object')continue;
     if(typeof t.name==='string'&&t.name.trim())o.tiles[k].name=t.name.trim().slice(0,20);
+    o.tiles[k].hidden=t.hidden===true;
     if(typeof t.img==='string'&&t.img.startsWith('data:image/jpeg')&&t.img.length<200000)o.tiles[k].img=t.img;
     if(t.logo==='img'&&o.tiles[k].img)o.tiles[k].logo='img';
     else if(typeof t.logo==='string'&&UI_ICONS[t.logo])o.tiles[k].logo=t.logo;
@@ -554,10 +555,12 @@ function applyUi(){
       const b=grid.querySelector('[data-t="'+k+'"]');if(!b)continue;
       b.querySelector('i').replaceWith(tileIcon(k,uiCfg.tiles[k]));
       b.querySelector('span').textContent=uiCfg.tiles[k].name;
+      b.hidden=!!uiCfg.tiles[k].hidden;
     }
   }
   const tabs=$('tabs');
-  if(tabs)for(const k of uiCfg.order){const b=tabs.querySelector('[data-f="'+k+'"]');if(b){tabs.append(b);b.textContent=uiCfg.tiles[k].name}}
+  if(tabs)for(const k of uiCfg.order){const b=tabs.querySelector('[data-f="'+k+'"]');if(b){tabs.append(b);b.textContent=uiCfg.tiles[k].name;b.hidden=!!uiCfg.tiles[k].hidden}}
+  if(uiCfg.tiles[filter]&&uiCfg.tiles[filter].hidden)filter='all';
   $('add').classList.toggle('fabL',uiCfg.fabLeft);
   const sig=JSON.stringify(uiCfg);
   if(!uiDirty&&sig!==uiSig){uiSig=sig;uiDraft=uiCopy(uiCfg);buildUiEditor()}
@@ -592,6 +595,9 @@ function buildUiEditor(){
     for(const [v,ic] of Object.entries(UI_ICONS))sel.append(new Option(ic.t,v));
     if(t.img)sel.append(new Option('صورة مرفوعة','img'));
     sel.value=t.logo;
+    const show=document.createElement('input');show.type='checkbox';show.checked=!t.hidden;
+    const showLbl=el('label','uishow');showLbl.append(show,' يظهر في الرئيسية');
+    show.onchange=()=>{t.hidden=!show.checked;uiTouch()};
     sel.onchange=()=>{t.logo=sel.value;uiTouch();buildUiEditor()};
     const pick=btn('ارفع صورة',()=>file.click(),'link uipick');
     const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;
@@ -602,7 +608,7 @@ function buildUiEditor(){
         t.img=d;t.logo='img';uiTouch();buildUiEditor();
       });
     };
-    logoRow.append(sel,pick,file);
+    logoRow.append(sel,pick,file,showLbl);
     row.append(head,logoRow);box.append(row);
   });
   $('fabLeft').checked=uiDraft.fabLeft;
