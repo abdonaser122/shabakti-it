@@ -513,3 +513,19 @@ textarea{width:100%;background:var(--solid);border:1px solid var(--edge);border-
 .authswitch .link{font-weight:700}
 label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .agree input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:22px;height:22px;min-height:0;padding:0;margin:2px 0 0;flex:none;border-radius:6px}
+
+/* شكل الرئيسية (قابل للتخصيص) */
+#add.fabL{right:auto;left:max(16px,env(safe-area-inset-left,0px))}
+.stat i img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.uibox{padding:12px;display:grid;gap:10px}
+.uirow{display:grid;gap:8px;padding:10px;border:1px solid var(--edge);border-radius:14px}
+.uihead{display:flex;align-items:center;gap:8px;min-width:0}
+.uihead b{min-width:20px;text-align:center;color:var(--muted)}
+.uiname{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
+.uihead button{width:34px;height:34px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;flex:none}
+.uihead button:disabled{opacity:.35}
+.uilogo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.uilogo select{flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
+.uifab{display:flex;gap:8px;align-items:center}
+.uibtns{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.uifab input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--brand)}

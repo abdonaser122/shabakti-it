@@ -141,7 +141,8 @@ function render(){
   $('tBakery').textContent=all.filter(i=>inTab(i,'bakery')).length;
  $('tStock').textContent=stock().reduce((n,i)=>n+i.qty,0);
 
-  const list=$('list');list.replaceChildren();
+  applyUi();
+const list=$('list');list.replaceChildren();
   const shown=filter==='stock'?stock():all.filter(i=>inTab(i,filter));
   if(ready&&!shown.length)list.append(empty(filter==='stock'?'المخزن فاضي. ضيف راوتر أو شريحة من علامة +':'مفيش حاجة هنا لسه. ضيفها من علامة +'));
   list.append(...shown.map(i=>i.kind==='stock'?stockCard(i):card(i)));
@@ -277,7 +278,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.5';
+const APP_V='5.6';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -508,6 +509,112 @@ function pay(id){
   const due=nextDue(old);popId=id;put(id,{...old,due,paid:old.due});setTimeout(()=>popId=null,900);
   toast('الميعاد الجاي '+fmtDate(due),()=>put(id,old));
 }
+
+/* شكل الرئيسية: أسماء المربعات واللوجو وترتيبها ومكان زرار +. بيتحفظ في سجل خاص بالمستخدم */
+const UI_KEYS=['dsl','line','bakery','stock'];
+const UI_ICONS={
+  router:{c:'#2bb3a3',d:'M3 14h18v6H3zM7 17h.01M11 17h.01M12 10v4M8 7a6 6 0 0 1 8 0',t:'جهاز / راوتر'},
+  signal:{c:'#a78bfa',d:'M7 3h7l4 4v14H7zM10 12h5v5h-5z',t:'شريحة / 4G'},
+  bread:{c:'#ff9d8a',d:'M4 10c0-3 4-5 8-5s8 2 8 5c0 1-1 2-2 2v7H6v-7c-1 0-2-1-2-2z',t:'مخبز'},
+  box:{c:'#6b8cff',d:'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',t:'مخزن'},
+  shop:{c:'#f59e0b',d:'M4 9l2-5h12l2 5M4 9h16v11H4zM9 20v-6h6v6',t:'محل'},
+  phone:{c:'#10b981',d:'M7 3h10v18H7zM11 18h2',t:'موبايل'},
+  pc:{c:'#0ea5e9',d:'M3 4h18v12H3zM8 20h8M12 16v4',t:'كمبيوتر'},
+  star:{c:'#e11d48',d:'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2-4.5-4.4 6.2-.9z',t:'نجمة'}
+};
+const UI_DEF={order:[...UI_KEYS],fabLeft:true,tiles:{dsl:{name:'فروع DSL',logo:'router'},line:{name:'فروع 4G',logo:'signal'},bakery:{name:'مخابز',logo:'bread'},stock:{name:'مخزن IT',logo:'box'}}};
+const uiCopy=o=>JSON.parse(JSON.stringify(o));
+const readUi=d=>{
+  const o=uiCopy(UI_DEF);if(!d||typeof d!=='object')return o;
+  if(Array.isArray(d.order)&&d.order.length===UI_KEYS.length&&UI_KEYS.every(k=>d.order.includes(k)))o.order=d.order;
+  o.fabLeft=d.fabLeft!==false;
+  for(const k of UI_KEYS){
+    const t=d.tiles&&d.tiles[k];if(!t||typeof t!=='object')continue;
+    if(typeof t.name==='string'&&t.name.trim())o.tiles[k].name=t.name.trim().slice(0,20);
+    if(typeof t.img==='string'&&t.img.startsWith('data:image/jpeg')&&t.img.length<200000)o.tiles[k].img=t.img;
+    if(t.logo==='img'&&o.tiles[k].img)o.tiles[k].logo='img';
+    else if(typeof t.logo==='string'&&UI_ICONS[t.logo])o.tiles[k].logo=t.logo;
+  }
+  return o;
+};
+let uiCfg=uiCopy(UI_DEF),uiDraft=null,uiDirty=false,uiSig='';
+function tileIcon(k,t){
+  const i=document.createElement('i');
+  if(t.logo==='img'&&t.img){const im=el('img');im.alt='';im.src=t.img;i.append(im);return i}
+  const ic=UI_ICONS[t.logo]||UI_ICONS[UI_DEF.tiles[k].logo];
+  i.style.background=ic.c;
+  const s=document.createElementNS(SVGNS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
+  const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',ic.d);s.append(p);i.append(s);return i;
+}
+function applyUi(){
+  const grid=document.querySelector('#v_home .totals');
+  if(grid){
+    for(const k of uiCfg.order){const b=grid.querySelector('[data-t="'+k+'"]');if(b)grid.append(b)}
+    for(const k of UI_KEYS){
+      const b=grid.querySelector('[data-t="'+k+'"]');if(!b)continue;
+      b.querySelector('i').replaceWith(tileIcon(k,uiCfg.tiles[k]));
+      b.querySelector('span').textContent=uiCfg.tiles[k].name;
+    }
+  }
+  const tabs=$('tabs');
+  if(tabs)for(const k of uiCfg.order){const b=tabs.querySelector('[data-f="'+k+'"]');if(b){tabs.append(b);b.textContent=uiCfg.tiles[k].name}}
+  $('add').classList.toggle('fabL',uiCfg.fabLeft);
+  const sig=JSON.stringify(uiCfg);
+  if(!uiDirty&&sig!==uiSig){uiSig=sig;uiDraft=uiCopy(uiCfg);buildUiEditor()}
+}
+function uiTouch(){uiDirty=true}
+function squareImg(file,size,cb){
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const c=el('canvas');c.width=c.height=size;
+    const side=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+    URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.85));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);cb('')};
+  img.src=url;
+}
+function swapUi(a,b){const o=uiDraft.order;if(b<0||b>=o.length)return;[o[a],o[b]]=[o[b],o[a]];uiTouch();buildUiEditor()}
+function buildUiEditor(){
+  const box=$('uiTiles');if(!box||!uiDraft)return;
+  box.replaceChildren();
+  uiDraft.order.forEach((k,idx)=>{
+    const t=uiDraft.tiles[k];
+    const row=el('div','uirow'),head=el('div','uihead'),logoRow=el('div','uilogo');
+    const name=document.createElement('input');
+    name.className='uiname';name.maxLength=20;name.value=t.name;name.setAttribute('aria-label','اسم المربع '+(idx+1));
+    name.oninput=()=>{t.name=name.value;uiTouch()};
+    const up=btn('▲',()=>swapUi(idx,idx-1),'uiup'),down=btn('▼',()=>swapUi(idx,idx+1),'uidown');
+    up.disabled=idx===0;down.disabled=idx===uiDraft.order.length-1;
+    up.setAttribute('aria-label','حرّك لفوق');down.setAttribute('aria-label','حرّك لتحت');
+    head.append(el('b',null,String(idx+1)),name,up,down);
+    const sel=document.createElement('select');sel.setAttribute('aria-label','اللوجو');
+    for(const [v,ic] of Object.entries(UI_ICONS))sel.append(new Option(ic.t,v));
+    if(t.img)sel.append(new Option('صورة مرفوعة','img'));
+    sel.value=t.logo;
+    sel.onchange=()=>{t.logo=sel.value;uiTouch();buildUiEditor()};
+    const pick=btn('ارفع صورة',()=>file.click(),'link uipick');
+    const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;
+    file.onchange=()=>{
+      const f=file.files[0];file.value='';if(!f)return;
+      squareImg(f,128,d=>{
+        if(!d){toast('مقدرناش نفتح الصورة. جرّب صورة تانية.');return}
+        t.img=d;t.logo='img';uiTouch();buildUiEditor();
+      });
+    };
+    logoRow.append(sel,pick,file);
+    row.append(head,logoRow);box.append(row);
+  });
+  $('fabLeft').checked=uiDraft.fabLeft;
+}
+$('fabLeft').onchange=()=>{uiDraft.fabLeft=$('fabLeft').checked;uiTouch()};
+$('uiSave').onclick=()=>{
+  uiCfg=readUi(uiDraft);uiDirty=false;
+  if(col)col.doc('_ui').set({...uiCfg}).catch(()=>toast('الحفظ ما تمّش. اتأكد من النت.'));
+  else try{localStorage.setItem(KEY+'_ui',JSON.stringify(uiCfg))}catch(e){}
+  applyUi();toast('شكل الرئيسية اتحفظ');
+};
+$('uiReset').onclick=()=>{uiDraft=uiCopy(UI_DEF);uiTouch();buildUiEditor();toast('رجّعته للأصل. دوس حفظ عشان يتثبّت')};
 
 function setProfile(p){
   profile=p;
@@ -948,6 +1055,7 @@ $('moveForm').onsubmit=e=>{
 function startLocal(){
   try{for(const v of JSON.parse(localStorage.getItem(KEY)||'[]'))if(valid(v))items.set(v.id,v)}catch(e){}
   try{const p=JSON.parse(localStorage.getItem(KEY+'_p'));if(p&&typeof p.name==='string')profile=readProfile(p)}catch(e){}
+  try{const u=JSON.parse(localStorage.getItem(KEY+'_ui'));if(u)uiCfg=readUi(u)}catch(e){}
   ready=loaded=true;$('status').textContent='';render();
 }
 async function start(){
@@ -964,7 +1072,7 @@ async function start(){
   const slow=setTimeout(()=>$('status').textContent='لسه مش قادرين نوصل لبياناتك. اتأكد من النت.',10000);
   col.onSnapshot(s=>{
     if(s.metadata.fromCache&&s.empty&&!ready)return;
-    items.clear();for(const d of s.docs){if(d.id==='_profile'){const p=d.data();if(typeof p.name==='string')profile=readProfile(p);continue}const v=d.data();if(valid(v))items.set(d.id,{...v,id:d.id})}
+    items.clear();for(const d of s.docs){if(d.id==='_profile'){const p=d.data();if(typeof p.name==='string')profile=readProfile(p);continue}if(d.id==='_ui'){uiCfg=readUi(d.data());continue}const v=d.data();if(valid(v))items.set(d.id,{...v,id:d.id})}
     ready=true;if(!s.metadata.fromCache||profile.name)loaded=true;
     if(!s.metadata.fromCache){clearTimeout(slow);$('status').textContent='';setTimeout(maybeSnap,3000)}
     render();
@@ -978,7 +1086,7 @@ async function endSession(){clearInterval(timer);try{localStorage.removeItem(LOG
 const checkDay=()=>{if(uid&&expired()){uid=null;endSession()}};
 setInterval(checkDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
-const rowId=id=>id==='_profile'?'_profile_'+uid:id;
+const rowId=id=>id==='_profile'||id==='_ui'?id+'_'+uid:id;
 const check=r=>{if(r.error)throw r.error;return r.data};
 async function write(fn){writes++;pending++;try{check(await fn())}finally{pending--}}
 const collection={
@@ -993,8 +1101,9 @@ const collection={
       try{
         const rows=check(await sb.from('items').select('id,data'));
         if(before!==writes||pending)return;
-        const docs=rows.filter(r=>!r.id.startsWith('_profile_')||r.id==='_profile_'+uid)
-          .map(r=>({id:r.id.startsWith('_profile_')?'_profile':r.id,data:()=>r.data}));
+        const priv=r=>r.id.startsWith('_profile_')||r.id.startsWith('_ui_');
+        const docs=rows.filter(r=>!priv(r)||r.id==='_profile_'+uid||r.id==='_ui_'+uid)
+          .map(r=>({id:priv(r)?(r.id.startsWith('_ui_')?'_ui':'_profile'):r.id,data:()=>r.data}));
         first=false;next({docs,empty:!docs.length,metadata:{fromCache:false}});
       }catch(e){if(first)error(e);else $('status').textContent='مفيش اتصال. البيانات ممكن تكون قديمة.'}
     };
