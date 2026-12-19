@@ -1928,6 +1928,7 @@ $('botCam').onclick=()=>$('botFileCam').click();
 $('botPick').onclick=()=>$('botFile').click();
 $('botFileCam').onchange=e=>{botPickFile(e.target.files[0]);e.target.value=''};
 $('botFile').onchange=e=>{botPickFile(e.target.files[0]);e.target.value=''};
+$('botNew').onclick=()=>{botLog=[];botSave();botRender();$('botInp').focus()};
 $('botPrevX').onclick=()=>{botImg=null;$('botPrev').hidden=true};
 
 $('botForm').onsubmit=async e=>{
