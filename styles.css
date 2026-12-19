@@ -544,3 +544,9 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .uiadd select{padding:8px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
 .uilbl{display:grid;gap:6px;font-size:.9rem}
 .uilbl input{padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
+/* اختيار أيقونة المكان */
+.iconpick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 12px}
+.ipick{aspect-ratio:1;display:grid;place-items:center;border-radius:14px;border:1.5px solid var(--line,#d9dce6);background:var(--card,#fff);color:var(--fg,#1f2937);padding:0;cursor:pointer;min-width:0}
+.ipick svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ipick.on{border-color:#6366f1;box-shadow:0 0 0 2px #6366f1;background:#eef0ff;color:#4338ca}
+.ipick:focus-visible{outline:2px solid #6366f1;outline-offset:2px}

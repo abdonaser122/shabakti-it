@@ -207,6 +207,10 @@ const ICONS={
   crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
   hat:'<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><path d="M6 17h12"/>',
   leg:'<path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/>',
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-3 3-4-4-6.3 6.3a2 2 0 0 1-3-3L11 9a4 4 0 0 0 3.7-2.7z"/>',
+  box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   shop:'<path d="M3 9l1.5-5h15L21 9M3 9h18v12H3zM9 21v-6h6v6"/>',
   pot:'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>'};
 const OTHER={id:'_',label:'أخرى',c:'#8a4b1f',g:['#b7712f','#6b3a12'],t:'#fff',ic:'pot'};
@@ -281,7 +285,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.17';
+const APP_V='5.18';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -732,7 +736,7 @@ const userPlaces=()=>[...items.values()].filter(i=>i.kind==='place').sort((a,b)=
 const allPlaceNames=()=>[...new Set([STORE,...branchNames(),...userPlaces().map(p=>p.name)])];
 const fmtMoney=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const expMonthLabel=()=>{const[y,m]=expMonth.split('-').map(Number);return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1)))};
-const PLACE_ICON_LABELS={flame:'نار',crown:'تاج',hat:'قبعة',leg:'فرخة',shop:'محل',pot:'قدر'};
+const PLACE_ICON_LABELS={flame:'نار',crown:'تاج',hat:'قبعة',leg:'فرخة',shop:'محل',pot:'قدر',home:'بيت',truck:'عربية',wrench:'ورشة',box:'مخزن'};
 const placeLook=n=>{
   if(n===STORE)return{style:'--c1:#64748b;--c2:#334155;--bt:#fff;--tc:#fff',ic:BOXIC};
   const up=userPlaces().find(p=>p.name===n);
@@ -815,9 +819,15 @@ $('expAddW').onclick=()=>{if(ready)openExp(expPlace)};
 function openPlace(editId){
   placeEditId=editId||null;const cur=editId?items.get(editId):null;
   $('placeSheet').querySelector('h2').textContent=cur?'تعديل المكان':'مكان جديد';
-  $('placeIcon').replaceChildren(...Object.keys(ICONS).map(k=>new Option(PLACE_ICON_LABELS[k]||k,k)));
+  const grid=$('placeIconGrid');grid.replaceChildren();
+  const pickIcon=k=>{$('placeIcon').value=k;for(const x of grid.children){const on=x.dataset.k===k;x.setAttribute('aria-checked',String(on));x.classList.toggle('on',on)}};
+  for(const k of Object.keys(ICONS)){
+    const bt=document.createElement('button');bt.type='button';bt.className='ipick';bt.dataset.k=k;bt.setAttribute('role','radio');bt.setAttribute('aria-label',PLACE_ICON_LABELS[k]||k);bt.title=PLACE_ICON_LABELS[k]||k;
+    bt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[k]+'</svg>';
+    bt.onclick=()=>pickIcon(k);grid.append(bt);
+  }
+  pickIcon(cur&&ICONS[cur.ic]?cur.ic:'shop');
   $('placeColor').replaceChildren(...UI_COLORS.map(([n,hex])=>new Option(n,hex)));
-  $('placeIcon').value=cur&&ICONS[cur.ic]?cur.ic:'shop';
   $('placeColor').value=cur&&HEX.test(cur.c||'')?cur.c:UI_COLORS[0][1];
   $('placeInp').value=cur?cur.name:'';$('placeErr').textContent='';$('placeSheet').hidden=false;setTimeout(()=>$('placeInp').focus(),80);
 }

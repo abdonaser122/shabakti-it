@@ -424,7 +424,7 @@
   <form id="placeForm" novalidate>
     <h2>مكان جديد</h2>
     <label>اسم المكان<input id="placeInp" maxlength="30" placeholder="مثلاً: مصنع، مكتب، ورشة"></label>
-    <label>أيقونة المكان<select id="placeIcon"></select></label>
+    <div class="fld"><span class="flbl">أيقونة المكان</span><div id="placeIconGrid" class="iconpick" role="radiogroup" aria-label="أيقونة المكان"></div><input type="hidden" id="placeIcon"></div>
     <label>لون المكان<select id="placeColor"></select></label>
     <p class="muted">المكان ده هيظهر في مربعات «روحت فين» وفي قايمة المصاريف.</p>
     <p id="placeErr" class="late" role="alert"></p>
