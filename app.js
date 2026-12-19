@@ -174,6 +174,7 @@ const list=$('list');list.replaceChildren();
   $('detail').hidden=!d;$('detailBody').replaceChildren(...(d?[card(d,true)]:[]));
   syncNotifications();
   for(const v of ['home','exp','desk','dl','cmd','me','ui','bot'])$('v_'+v).hidden=v!==view;
+  if($('add'))$('add').hidden=view==='bot';
   syncHistory();
   if(view==='bot')botRender();
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');

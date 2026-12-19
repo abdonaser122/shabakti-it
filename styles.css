@@ -592,3 +592,5 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .botattach svg,.botsend svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .botsend svg{fill:currentColor;stroke:none}
 .botattach:focus-visible,.botsend:focus-visible,.botx:focus-visible{outline:2px solid var(--brand,#6366f1);outline-offset:2px}
+/* الشريط ده فورم، فنلغي شكل الشيت السفلي العام عنه */
+form.botform{flex-direction:row;width:auto;max-width:none;max-height:none;overflow:visible;border-radius:999px;padding:4px 4px 4px 6px;background:var(--card,#fff);margin:0}
