@@ -13,8 +13,7 @@ const money=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 /* يبني نص الرسالة من الصفوف. الدالة دي pure عشان نقدر نختبرها بدون شبكة */
 export function buildMessage(rows, now=cairoNow()){
   const today=ymd(now);
-  const yesterday=ymd(new Date(now.getTime()-86400000));
-  const ym=yesterday.slice(0,7); // التحميلات بتتصفّر يوم 2 زي التطبيق
+  const ym=ymd(now).slice(0,7); // التحميلات بتتصفّر أول كل شهر زي التطبيق
   const items=rows.map(r=>r.data).filter(Boolean);
   const lines=[];
 

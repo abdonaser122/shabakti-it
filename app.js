@@ -285,7 +285,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.21';
+const APP_V='5.22';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -1015,7 +1015,7 @@ let dlBranch=null,dlBrand=null;
 /* أماكن التحميلات: فروع AnyDesk + أي مكان المستخدم أضافه (زي مخزن أو مصنع) */
 const dlPlaces=()=>[...new Set([...branchNames(),...userPlaces().map(p=>p.name),...dls().map(i=>i.branch)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
 const dlBrandNames=id=>dlPlaces().filter(n=>brandOf(n)===id);
-const dlDate=()=>{const d=new Date();d.setDate(d.getDate()-1);return d};/* الشهر بيبدأ يوم 2 */
+const dlDate=()=>new Date();/* الشهر بيبدأ أول يوم في الشهر */
 const ymNow=()=>{const d=dlDate();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const dls=()=>[...items.values()].filter(i=>i.kind==='dl');
 const dlDone=i=>i.done===ymNow();
@@ -1034,7 +1034,7 @@ function renderDl(){
   if(dlBranch===null){
     const scope=dlBrand===null?all:all.filter(i=>dlBrandNames(dlBrand).includes(i.branch));
     const sl=scope.filter(i=>!dlDone(i)),nbr=new Set(sl.map(i=>i.branch)).size;
-    $('dlSub').textContent=sl.length?'باقي '+sl.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر يوم 2 من كل شهر':scope.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
+    $('dlSub').textContent=sl.length?'باقي '+sl.length+' تحميل في '+nbr+' فرع · '+monthName()+' · بتتصفّر أول كل شهر':scope.length?'كله اتحمّل ✓ · '+monthName():'ضيف أول تحميل بزرار «إضافة تحميل».';
     const rk=t=>!t.length?2:t.some(i=>!dlDone(i))?1:0;
     const cnt=t=>{const l=t.filter(i=>!dlDone(i)).length;return t.length&&!l?['✓','خلص']:[String(l),'تحميل']};
     const names=dlPlaces();
