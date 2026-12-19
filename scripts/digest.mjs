@@ -31,7 +31,13 @@ export function buildMessage(rows, now=cairoNow()){
   lines.push('','*تحميلات لسه متعملتش*');
   lines.push(dls.length?dls.slice(0,8).map(i=>`- ${i.branch||''}: ${i.name||''}`).join('\n')+(dls.length>8?`\n- و${dls.length-8} تانيين`:''):'- كله اتعمل ✓');
 
-  lines.push('',`*الإجمالي: ${money(todayTotal)} ج.م*`);
+  lines.push('',`*إجمالي اليوم: ${money(todayTotal)} ج.م*`);
+  // العهدة ناقص مصاريف الشهر = الباقي (العهدة = المبلغ + المرحّل من الشهر اللي فات)
+  const thisMonth=today.slice(0,7);
+  const cust=items.filter(i=>i.kind==='cust'&&i.month===thisMonth);
+  const custody=cust.reduce((s,i)=>s+Number(i.amount||0)+Number(i.carry||0),0);
+  const monthTotal=items.filter(i=>i.kind==='exp'&&String(i.date||'').startsWith(thisMonth)).reduce((s,i)=>s+Number(i.amount||0),0);
+  lines.push(`*عهدة ${money(custody)} - مصاريف الشهر ${money(monthTotal)} = الباقي ${money(custody-monthTotal)} ج.م*`);
   return lines.join('\n');
 }
 
