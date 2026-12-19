@@ -606,3 +606,9 @@ form.botform{flex-direction:row;width:auto;max-width:none;max-height:none;overfl
 .botcard b{font-size:14px}
 .botform{background:var(--card,#fff);box-shadow:none}
 .botform input{font-size:14px}
+
+/* شاشة المساعد: الشات ياخد المساحة الفاضية، ولونه أوضح */
+#v_bot{min-height:calc(100dvh - 210px);display:flex;flex-direction:column;gap:8px}
+#v_bot .botname{margin:4px 0 0;font-size:1.25rem;font-weight:800;letter-spacing:.2px}
+.botmsgs{flex:1 1 auto;min-height:320px;max-height:none;background:#ffffff;color:#14163a;border:1px solid #e3e6f5;border-radius:16px}
+.botform{margin-top:auto}
