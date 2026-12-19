@@ -359,7 +359,7 @@ p.late,p.soon{font-weight:600}
 .rc.far .ic{background:#fff;color:#ea580c}
 .rc.far .tx>*{background:#fff;color:#c2410c;border-radius:12px;padding:1px 10px;align-self:flex-start}
 .rc.far .big{background:#fff;color:#c2410c}
-/* Farooja: awning stripes */
+/* علامة بخطوط مائلة (ring/awning) */
 .bt.far{background:repeating-linear-gradient(90deg,#f97316 0 16px,#fff 16px 32px);box-shadow:none;border:2px solid #f97316;color:#c2410c}
 .bt.far h3,.bt.far .muted{background:#fff;color:#c2410c;padding:2px 14px;border-radius:99px;opacity:1}
 .bt.far .muted{font-weight:700;border-radius:12px;font-size:.8rem;line-height:1.4;padding:2px 10px}
