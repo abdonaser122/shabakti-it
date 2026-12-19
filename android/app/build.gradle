@@ -6,8 +6,8 @@ android {
         applicationId 'com.shabakti.it'
         minSdk 24
         targetSdk 36
-        versionCode 26
-        versionName '4.10'
+        versionCode 27
+        versionName '4.11'
     }
     // كل كلمات السر والمفاتيح بتيجي من متغيرات البيئة (GitHub Secrets) ومفيش أي حاجة منها في الكود.
     signingConfigs {
@@ -33,6 +33,9 @@ android {
     }
     buildTypes {
         release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             def useUpload = project.hasProperty('signWith') && project.property('signWith') == 'upload'
             if (useUpload) {
                 if (!signingConfigs.upload.storeFile) throw new GradleException('مفتاح الرفع مش موجود: ضيف UPLOAD_KEYSTORE_* في الـSecrets')
