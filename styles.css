@@ -84,7 +84,7 @@ details:not([open]){display:block}
 textarea{width:100%;font:inherit;color:inherit;background:var(--solid);border:1px solid var(--edge);border-radius:14px;padding:10px}
 .check.done,.check.done:hover{background:#15803d;border-color:#15803d;color:#fff}
 .empty{text-align:center;padding:26px 14px}
-.nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;background:#ffffffe0;z-index:5}
+.nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:repeat(6,1fr);align-items:center;padding:6px;background:#ffffffe0;z-index:5}
 .nav button{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--muted)}
 .nav button[aria-current="page"]{color:var(--brand);font-weight:600}
 .calnav{justify-content:space-between}.calnav button{font-size:1.6rem;min-width:44px}
@@ -550,3 +550,15 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .ipick svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ipick.on{border-color:#6366f1;box-shadow:0 0 0 2px #6366f1;background:#eef0ff;color:#4338ca}
 .ipick:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+/* المساعد */
+.botico{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}
+.botview{gap:10px}
+.botmsgs{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:55vh;overflow-y:auto;padding:4px 2px}
+.botu{align-self:flex-start;background:#6366f1;color:#fff;padding:8px 12px;border-radius:14px 14px 4px 14px;max-width:85%;overflow-wrap:anywhere}
+.bota{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.bota p{margin:0}
+.botcard{background:var(--card,#fff);border:1px solid var(--line,#d9dce6);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.botcard code{direction:ltr;text-align:left;display:block;background:#0f172a;color:#e2e8f0;padding:6px 8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap}
+.botcard ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
+.botform{display:flex;gap:8px}
+.botform input{flex:1;min-width:0}
