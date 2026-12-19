@@ -50,7 +50,13 @@ async function sendWhatsApp(phone,key,text){
   const url=`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(key)}`;
   const res=await fetch(url);
   const body=await res.text();
-  if(!res.ok) throw new Error('CallMeBot '+res.status+' '+body.slice(0,120));
+  // CallMeBot بيرجع 200 حتى لو الرسالة اترفضت، فبنبص على نص الرد
+  // ومنطبعش الأرقام ولا المفتاح في اللوج (الريبو عام)
+  const safe=body.replace(/\d/g,'*').slice(0,160);
+  if(!res.ok||/invalid|not allowed|not activated|error|wrong|incorrect|denied/i.test(body)){
+    throw new Error('CallMeBot '+res.status+' رد: '+safe);
+  }
+  console.log('CallMeBot '+res.status+' رد: '+safe);
 }
 
 async function main(){
