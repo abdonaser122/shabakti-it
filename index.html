@@ -437,6 +437,8 @@
     <h2 id="custH">عهدة الشهر</h2>
     <label>قيمة العهدة (جنيه)<input id="custInp" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
     <p class="muted">اكتب إجمالي العهدة اللي استلمتها الشهر ده. لو اتزادت اكتب المجموع الجديد. سيبها فاضية لمسحها.</p>
+    <p id="custCarryTxt" class="muted"></p>
+    <button type="button" id="custCarry" hidden>رحّل الباقي من الشهر اللي فات</button>
     <p id="custErr" class="late" role="alert"></p>
     <button class="primary" type="submit">حفظ</button>
     <button type="button" id="custCancel">إلغاء</button>
