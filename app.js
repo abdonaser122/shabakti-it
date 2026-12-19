@@ -168,7 +168,8 @@ const list=$('list');list.replaceChildren();
   const d=detailId&&items.get(detailId);
   $('detail').hidden=!d;$('detailBody').replaceChildren(...(d?[card(d,true)]:[]));
   syncNotifications();
-  for(const v of ['home','exp','desk','dl','cmd','me','ui'])$('v_'+v).hidden=v!==view;
+  for(const v of ['home','exp','desk','dl','cmd','me','ui','bot'])$('v_'+v).hidden=v!==view;
+  if(view==='bot')botRender();
   for(const b of $('nav').querySelectorAll('[data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   moveInd();requestAnimationFrame(moveInd);
   syncHist();try{bubbleUi()}catch(e){}try{lockUi();maybeAttn()}catch(e){}
@@ -285,7 +286,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.19';
+const APP_V='5.21';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -359,7 +360,7 @@ function moveInd(){
   const cx=cur.offsetLeft+cur.offsetWidth/2;
   nav.style.setProperty('--x',cx+'px');const r=nav.getBoundingClientRect();ind.hidden=false;ind.style.transform='translate('+(r.left+cx-27)+'px,'+(r.top-24)+'px)';
   if(lastGo!==cur.dataset.go){
-    ind.replaceChildren();const i=document.createElement('i'),sv=cur.querySelector('svg').cloneNode(true);sv.removeAttribute('style');i.append(sv);ind.append(i);
+    ind.replaceChildren();const i=document.createElement('i'),sv=cur.querySelector('svg,img').cloneNode(true);sv.removeAttribute('style');i.append(sv);ind.append(i);
     if(lastGo!==null){ind.classList.remove('hop');void ind.offsetWidth;ind.classList.add('hop')}
     else requestAnimationFrame(()=>requestAnimationFrame(()=>nav.classList.add('ready')));
     lastGo=cur.dataset.go;
@@ -1771,4 +1772,55 @@ sb.auth.getSession().then(async({data})=>{
   if($('meEmail')){$('meEmail').textContent=userEmail;$('meEmail').hidden=!userEmail;$('meStore').hidden=!!userEmail}
   if(!fast)enter(data.session)
 }).catch(()=>{if(!fast)showLogin()});
+/* المساعد: بيبحث في مكتبة الأوامر ويرد بالأمر والخطوات. محفوظ على الجهاز بس، مفيش إرسال لأي سيرفر */
+const BOT_KEY=KEY+'_bot';
+let botLog=[];
+try{const raw=localStorage.getItem(BOT_KEY);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))botLog=arr.slice(-60)}}catch(e){}
+const botSave=()=>{try{localStorage.setItem(BOT_KEY,JSON.stringify(botLog.slice(-60)))}catch(e){}};
+const botNorm=x=>String(x||'').toLowerCase().replace(/[\u064B-\u0652]/g,'');
+function botFind(q){
+  const words=botNorm(q).split(/[\s,،؟?.!]+/).filter(w=>w.length>=2);
+  if(!words.length)return[];
+  const scored=[];
+  for(const it of CMDS){
+    const hay=botNorm([it.t,it.d,it.c,it.g].join(' '));
+    let sc=0;for(const w of words)if(hay.includes(w))sc++;
+    if(sc)scored.push({it,sc});
+  }
+  return scored.sort((a,b)=>b.sc-a.sc).slice(0,2).map(x=>x.it);
+}
+function botAnswer(q){
+  const hits=botFind(q);
+  if(!hits.length)return{text:'ملقتش حاجة قريبة من «'+q+'». جرّب كلمة تانية، أو اكتب المشكلة بالتفصيل وأنا أسجّلها عندنا.'};
+  return{items:hits.map(it=>({t:it.t,c:it.c,d:it.d,steps:(it.steps||[]).slice(0,6)}))};
+}
+function botRender(){
+  const box=$('botMsgs');if(!box)return;box.replaceChildren();
+  if(!botLog.length)box.append(el('p','muted','اكتب سؤالك تحت، مثلاً: قفل USB، أو ping، أو فحص الملفات.'));
+  for(const m of botLog){
+    if(m.role==='user'){box.append(el('div','botu',m.text));continue}
+    const wrap=el('div','bota');
+    if(m.text){wrap.append(el('p','',m.text))}
+    for(const it of m.items||[]){
+      const card=el('div','botcard');
+      card.append(el('b','',it.t));
+      if(it.c)card.append(el('code','',it.c));
+      if(it.d)card.append(el('p','muted',it.d));
+      if(it.steps&&it.steps.length){const ol=document.createElement('ol');for(const st of it.steps)ol.append(el('li','',st.h?st.h+': '+(st.d||''):(st.d||'')));card.append(ol)}
+      wrap.append(card);
+    }
+    box.append(wrap);
+  }
+  box.scrollTop=box.scrollHeight;
+}
+$('botForm').onsubmit=e=>{
+  e.preventDefault();
+  const q=$('botInp').value.trim().slice(0,120);if(!q)return;
+  $('botInp').value='';
+  botLog.push({role:'user',text:q});
+  const a=botAnswer(q);botLog.push({role:'bot',text:a.text||'',items:a.items||[]});
+  botSave();botRender();
+};
+$('botClear').onclick=()=>{botLog=[];botSave();botRender()};
+
 })();
