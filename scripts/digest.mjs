@@ -52,7 +52,9 @@ async function sendWhatsApp(phone,key,text){
   const body=await res.text();
   // CallMeBot بيرجع 200 حتى لو الرسالة اترفضت، فبنبص على نص الرد
   // ومنطبعش الأرقام ولا المفتاح في اللوج (الريبو عام)
-  const safe=body.replace(/\d/g,'*').slice(0,160);
+  // نشيل نص الرسالة اللي CallMeBot بيعيده، ونحوّل الـHTML لنص عادي، عشان نعرف السبب بس
+  const plain=body.replace(/<p>Text to send:[\s\S]*?(<\/p>|$)/i,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const safe=plain.replace(/\d/g,'*').slice(0,200);
   if(!res.ok||/invalid|not allowed|not activated|error|wrong|incorrect|denied/i.test(body)){
     throw new Error('CallMeBot '+res.status+' رد: '+safe);
   }
