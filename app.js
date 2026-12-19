@@ -292,7 +292,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.27';
+const APP_V='5.28';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -1862,12 +1862,29 @@ function botRender(){
   }
   box.scrollTop=box.scrollHeight;
 }
-$('botForm').onsubmit=e=>{
+$('botForm').onsubmit=async e=>{
   e.preventDefault();
   const q=$('botInp').value.trim().slice(0,120);if(!q)return;
   $('botInp').value='';
   botLog.push({role:'user',text:q});
-  const a=botAnswer(q);botLog.push({role:'bot',text:a.text||'',items:a.items||[]});
+  const local=botAnswer(q);
+  botSave();botRender();
+  /* لو فيه نت والمستخدم مسجل: الـAI بيرد، ولو وقع نرجع لمكتبة الأوامر */
+  if(navigator.onLine&&uid){
+    const ctx=botFind(q).slice(0,3).map(it=>[it.t,it.c,it.d,(it.steps||[]).map(x=>x.h+': '+(x.d||'')).join(' | ')].filter(Boolean).join('\n'));
+    botLog.push({role:'bot',text:'بفكر في الرد...',items:[],pending:true});botRender();
+    try{
+      const{data,error}=await sb.functions.invoke('chat',{body:{q,ctx}});
+      botLog=botLog.filter(m=>!m.pending);
+      if(!error&&data&&data.text){botLog.push({role:'bot',text:data.text,items:[]});botSave();botRender();return}
+      botLog.push({role:'bot',text:(data&&data.error)||'المساعد مش متاح دلوقتي. ده ردّي من مكتبة الأوامر:',items:local.items||[]});
+    }catch(err){
+      botLog=botLog.filter(m=>!m.pending);
+      botLog.push({role:'bot',text:'المساعد مش متاح دلوقتي. ده ردّي من مكتبة الأوامر:',items:local.items||[]});
+    }
+    botSave();botRender();return;
+  }
+  botLog.push({role:'bot',text:local.text||'',items:local.items||[]});
   botSave();botRender();
 };
 $('botClear').onclick=()=>{botLog=[];botSave();botRender()};
