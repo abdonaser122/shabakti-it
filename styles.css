@@ -622,3 +622,9 @@ form.botform{flex-direction:row;width:auto;max-width:none;max-height:none;overfl
 #v_bot{min-height:0}
 #v_bot .botmsgs{min-height:calc(100dvh - 300px);padding-bottom:84px;max-height:none}
 #v_bot form.botform{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(368px,calc(100% - 32px));z-index:20;box-shadow:0 6px 18px rgba(20,22,58,.12)}
+
+/* شاشة المساعد: الهيدر والشريط والتنقل ثابتين، والرسايل بس بتنزل وتطلع */
+html.bot-open,html.bot-open body{height:100%;overflow:hidden}
+html.bot-open #v_bot{position:fixed;top:92px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);left:16px;right:16px;display:flex;flex-direction:column;gap:8px;min-height:0;z-index:5;background:var(--bg,#eef0fb);margin:0}
+html.bot-open .botmsgs{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;padding-bottom:12px}
+html.bot-open #v_bot form.botform{position:static;transform:none;left:auto;bottom:auto;width:auto;box-shadow:none;margin-top:0}
