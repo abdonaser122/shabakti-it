@@ -70,7 +70,10 @@ async function main(){
   const sbKey=process.env.SUPABASE_SERVICE_KEY, phone=process.env.CALLMEBOT_PHONE, cmKey=process.env.CALLMEBOT_KEY;
   if(!sbKey) throw new Error('SUPABASE_SERVICE_KEY مش موجود');
   const rows=await fetchRows(sbKey);
-  const text=buildMessage(rows);
+  // تاريخ اختياري للتشغيل اليدوي (YYYY-MM-DD)، وإلا بيستخدم النهارده
+  const rd=(process.env.REPORT_DATE||'').trim();
+  const when=/^\d{4}-\d\d-\d\d$/.test(rd)?(()=>{const[y,m,d]=rd.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,20))})():cairoNow();
+  const text=buildMessage(rows,when);
   // ما نطبعش محتوى الرسالة في اللوج: الريبو عام والسجلات بتبان للكل
   if(dry){console.log('dry run: الرسالة اتبنت بطول '+text.length+' حرف، ومتبعتتش');return}
   if(!phone||!cmKey) throw new Error('CALLMEBOT_PHONE أو CALLMEBOT_KEY مش موجود');

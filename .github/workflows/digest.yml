@@ -10,6 +10,10 @@ on:
         description: 'اطبع الرسالة بس من غير إرسال'
         type: boolean
         default: false
+      report_date:
+        description: 'تاريخ التقرير YYYY-MM-DD (فاضي = النهارده)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,4 +32,5 @@ jobs:
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
           CALLMEBOT_KEY: ${{ secrets.CALLMEBOT_KEY }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          REPORT_DATE: ${{ inputs.report_date }}
         run: node scripts/digest.mjs
