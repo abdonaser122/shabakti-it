@@ -489,7 +489,8 @@
 <div class="sheet" id="dlSheet" hidden>
   <form id="dlForm" novalidate>
     <h2>إضافة تحميل</h2>
-    <label>الفرع<select id="dlTarget"></select></label>
+    <label>المكان<input id="dlTarget" maxlength="40" autocomplete="off" list="dlPlaceList" placeholder="مثلاً: فرع الهرم أو مخزن"></label>
+    <datalist id="dlPlaceList"></datalist>
     <label>التحميل<input id="dlName" maxlength="60" autocomplete="off" placeholder="مثلاً: adapter printer"></label>
     <p class="muted" id="dlHint"></p>
     <p id="dlErr" class="late" role="alert"></p>

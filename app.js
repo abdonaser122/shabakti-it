@@ -281,7 +281,7 @@ function renderCal(all){
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}render()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}render()};
-const APP_V='5.16';
+const APP_V='5.17';
 const NOTES=['أمان: زرار «خروج من كل الأجهزة» في حسابي، وتشفير أقوى للـPIN، وحماية CSP، ومنع أي اتصال غير HTTPS.','قفل التطبيق بـPIN (وبصمة بعد APK 21) بمهلة 60 دقيقة، وتصدير المصاريف والعهدة Excel/CSV، وشاشة بأهم 3 حاجات عند الفتح.','المصاريف بشكل محفظة وكارت فيزة.','الأيقونة العايمة بترجع لوحدها لما تدوس على أي جهاز AnyDesk (بعد APK 20).','AnyDesk: دايرة عايمة فوق أي تطبيق (بعد تثبيت APK 17 وتفعيلها من حسابي)، والضغط على جهاز بيفتح AnyDesk على طول من غير تابة.','المصاريف: العهدة − المصاريف = الباقي في الشهر، وشلنا «المخزن» من صف الأماكن.','إصلاح: المصاريف كانت بتختفي بعد ثواني، دلوقتي بتفضل.','صفحة «المصاريف» مكان التقويم: سجّل مصاريف كل فرع والمخزن وشوف إجمالي الشهر.','الروبوت والجرس بيفكروك بالتحميلات اللي لسه، وفي إشعار يومي 10 الصبح (بعد تثبيت نسخة الـAPK الجديدة).','تحميلات: الفرع اللي خلّص بيطلع فوق ودايرته خضرا.','تحميلات: كل الفروع في قايمة واحدة بألوان البراند، من غير ما تدخل ريم أو كوفتا.','تصفير التحميلات بقى يوم 2 من كل شهر.','في تحميلات: اللي خلص بينزل تحت واللي لسه فوق.','صفحة تحميلات بنفس شكل AnyDesk: براند ← فرع ← التحميلات، والرقم هو عدد التحميلات الباقية.','زرار الرجوع بتاع الموبايل بيرجع خطوة جوه التطبيق بدل ما يقفله.','الضغط على تحميلات أو AnyDesk بيرجّعك للصفحة الأساسية.','شلنا اقتراحات الأسماء من إضافة تحميل.','صفحة «تحميلات» جديدة: تحميلات كل فرع الشهرية وبتتصفّر أول الشهر.','حسابي بتفتح من صورتك فوق.','شلنا شريط الأقسام. دوس على مربع القسم فوق للفلترة، ودوس عليه تاني للكل.','لون البراند على كروت الخطوط والتقويم، وروبوت صغير في الرئيسية بيتفاعل مع المتأخر.','أزرار الأقسام بتثبت فوق وفيها «الكل».','قسم «متأخر ومحتاج دفع» في أول الرئيسية بزرار دفع سريع.','التقويم بيكتب اسم الفرع اللي هيتجدد في كل يوم.','علامة ✓ بتتشال لو دوست عليها تاني.','شاشة دخول جديدة: روبوت بيتابع الكتابة ويغطي عينه لما تكتب الباسورد.','فحص تلقائي للتحديثات: لو في نسخة جديدة يظهر شريط فيه زرار «حدّث».','رقم النسخة وزرار «تحديث التطبيق» في حسابي.','نسخة احتياطية تلقائية على الموبايل وزرار لاسترجاعها.','التطبيق يعرف لما في ملف تثبيت جديد وينبهك.'];
 const APK_URL='https://github.com/abdonaser122/shabakti-it/releases/latest/download/shabakti.apk';
 async function hardRefresh(){
@@ -977,7 +977,7 @@ $('cmdDel').onclick=()=>{const id=cmdEdit,old=items.get(id);$('cmdSheet').hidden
 /* تحميلات شهرية: كل تحميل بيتعلّم لشهر معين وبيتصفّر لوحده أول الشهر */
 let dlBranch=null,dlBrand=null;
 /* أماكن التحميلات: فروع AnyDesk + أي مكان المستخدم أضافه (زي مخزن أو مصنع) */
-const dlPlaces=()=>[...new Set([...branchNames(),...userPlaces().map(p=>p.name)])].sort((a,b)=>a.localeCompare(b,'ar'));
+const dlPlaces=()=>[...new Set([...branchNames(),...userPlaces().map(p=>p.name),...dls().map(i=>i.branch)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
 const dlBrandNames=id=>dlPlaces().filter(n=>brandOf(n)===id);
 const dlDate=()=>{const d=new Date();d.setDate(d.getDate()-1);return d};/* الشهر بيبدأ يوم 2 */
 const ymNow=()=>{const d=dlDate();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -1027,28 +1027,27 @@ function renderDl(){
 function openDl(pre,brandPre,editId){
   dlEditId=editId||null;const cur=editId?items.get(editId):null;
   $('dlSheet').querySelector('h2').textContent=cur?'تعديل التحميل':'إضافة تحميل';
-  const sel=$('dlTarget');sel.replaceChildren(new Option('كل الفروع','all'));
-  const bg=document.createElement('optgroup');bg.label='كل فروع براند';
-  for(const b of [...BRANDS,OTHER])if(dlBrandNames(b.id).length)bg.append(new Option('كل '+(b.id==='_'?OTHER.label:b.id),'b:'+b.id));
-  const ng=document.createElement('optgroup');ng.label='فرع واحد';
-  for(const n of dlPlaces())ng.append(new Option(n,'n:'+n));
-  sel.append(bg,ng);
-  if(cur){if(![...sel.options].some(o=>o.value==='n:'+cur.branch))sel.append(new Option(cur.branch,'n:'+cur.branch));sel.value='n:'+cur.branch;sel.disabled=true}
-  else{sel.disabled=false;sel.value=pre?'n:'+pre:brandPre?'b:'+brandPre:'all'}
-  $('dlName').value=cur?cur.name:'';$('dlErr').textContent='';$('dlHint').textContent=cur?'بتعدّل الاسم بس. عشان تنقله لفرع تاني امسحه واعمله من جديد.':pre||brandPre?'':'اختار «كل الفروع» لو التحميل ده بيتعمل لكل فرع.';
+  const inp=$('dlTarget');
+  const dl=$('dlPlaceList');dl.replaceChildren(...dlPlaces().map(n=>{const o=document.createElement('option');o.value=n;return o}));
+  if(cur){inp.value=cur.branch;inp.disabled=true}
+  else{inp.disabled=false;inp.value=pre||''}
+  $('dlName').value=cur?cur.name:'';$('dlErr').textContent='';
+  $('dlHint').textContent=cur?'بتعدّل الاسم بس. عشان تنقله لمكان تاني امسحه واعمله من جديد.':'اكتب اسم المكان (فرع، مخزن، مصنع...). لو مش موجود هيتضاف للأماكن.';
   $('dlSheet').hidden=false;
 }
 $('dlAdd').onclick=()=>{if(ready)openDl(dlBranch,dlBrand)};
 $('dlCancel').onclick=()=>$('dlSheet').hidden=true;
 $('dlBack').onclick=()=>{if(dlBranch!==null){const one=dlBrandNames(dlBrand).length===1;dlBranch=null;if(one)dlBrand=null}else dlBrand=null;render();scrollTo(0,0)};
 $('dlForm').onsubmit=e=>{
-  e.preventDefault();const name=$('dlName').value.trim(),v=$('dlTarget').value;
+  e.preventDefault();const name=$('dlName').value.trim(),place=$('dlTarget').value.trim();
+  if(!dlEditId&&!place){$('dlErr').textContent='اكتب اسم المكان.';return}
   if(!name){$('dlErr').textContent='اكتب اسم التحميل.';return}
   if(dlEditId){
     const old=items.get(dlEditId);dlEditId=null;
     if(old){put(old.id,{...old,name});$('dlSheet').hidden=true;toast('اتعدّل التحميل',()=>put(old.id,old));return}
   }
-  const targets=v==='all'?dlPlaces():v.startsWith('b:')?dlBrandNames(v.slice(2)):[v.slice(2)];
+  const targets=[place];
+  if(!dlPlaces().includes(place)){const pid=newId();items.set(pid,{id:pid,kind:'place',name:place});persist(pid)}
   const add=[];
   for(const n of targets){
     if(dls().some(i=>i.branch===n&&i.name.toLowerCase()===name.toLowerCase()))continue;
