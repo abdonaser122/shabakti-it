@@ -238,6 +238,15 @@
     <section class="glass uibox" aria-label="شكل الرئيسية">
       <p class="muted">غيّر أسماء المربعات واللوجو وترتيبها. الإعدادات دي ليك بس.</p>
       <div id="uiTiles"></div>
+      <h4 class="uisub">العلامات</h4>
+      <p class="muted">الفروع ممكن تتجمع تحت علامة. ضيف علاماتك هنا، أو سيبها فاضية.</p>
+      <div id="uiBrands"></div>
+      <div class="uiadd">
+        <input id="uiBrandName" maxlength="20" placeholder="اسم العلامة" aria-label="اسم العلامة الجديدة">
+        <select id="uiBrandColor" aria-label="لون العلامة"></select>
+        <button type="button" class="link" id="uiBrandAdd">أضف</button>
+      </div>
+      <label class="uilbl">اسم الفروع اللي من غير علامة<input id="uiOther" maxlength="20"></label>
       <label class="uifab"><input type="checkbox" id="fabLeft"> زرار + على الشمال</label>
       <div class="uibtns">
         <button type="button" class="link" id="uiReset">رجّع الأصل</button>
@@ -471,7 +480,7 @@
 <div class="sheet" id="impSheet" hidden>
   <form id="impForm" novalidate>
     <h2>لصق من الشيت</h2>
-    <p class="muted">رتّب الأعمدة كده: [العلامة اختياري: KUFTA أو REEM أو LIL أو Farooja]، الفرع، اسم الجهاز، رقم AnyDesk، IP. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
+    <p class="muted">رتّب الأعمدة كده: [العلامة اختياري: اسم علامتك]، الفرع، اسم الجهاز، رقم AnyDesk، IP. حدد الصفوف من الشيت، انسخها، والزقها هنا.</p>
     <textarea id="impText" rows="8" dir="auto"></textarea>
     <p id="impErr" class="late" role="alert"></p>
     <button class="primary" type="submit">إضافة الأجهزة</button>

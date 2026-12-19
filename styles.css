@@ -533,3 +533,14 @@ label.agree{flex-direction:row;align-items:flex-start;font-weight:400}
 .uishow input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
 .uigo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:14px 16px;background:transparent;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .uigo svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.uisub{margin:6px 0 0;font-size:1rem}
+.uibrand{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px}
+.uidot{width:16px;height:16px;border-radius:50%;flex:none}
+.uibname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.uibrand select{padding:6px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit;max-width:45%}
+.uidel{color:#dc2626!important}
+.uiadd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.uiadd input{flex:1;min-width:120px;padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
+.uiadd select{padding:8px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
+.uilbl{display:grid;gap:6px;font-size:.9rem}
+.uilbl input{padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit;font:inherit}
