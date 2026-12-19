@@ -1941,7 +1941,7 @@ $('botForm').onsubmit=async e=>{
   botSave();botRender();
   /* لو فيه نت والمستخدم مسجل: الـAI بيرد، ولو وقع نرجع لمكتبة الأوامر */
   if(navigator.onLine&&uid){
-    const ctx=botFind(qq).slice(0,3).map(it=>[it.t,it.c,it.d,(it.steps||[]).map(x=>x.h+': '+(x.d||'')).join(' | ')].filter(Boolean).join('\n'));
+    const ctx=botFind(qq).slice(0,1).map(it=>[it.t,it.c,it.d,(it.steps||[]).map(x=>x.h+': '+(x.d||'')).join(' | ')].filter(Boolean).join('\n'));
     botLog.push({role:'bot',text:'بفكر في الرد...',items:[],pending:true});botRender();
     try{
       const{data,error}=await sb.functions.invoke('chat',{body:{q:qq,ctx}});
