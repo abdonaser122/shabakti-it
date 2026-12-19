@@ -416,6 +416,16 @@
   </form>
 </div>
 
+<div class="sheet" id="placeSheet" hidden>
+  <form id="placeForm" novalidate>
+    <h2>مكان جديد</h2>
+    <label>اسم المكان<input id="placeInp" maxlength="30" placeholder="مثلاً: مصنع، مكتب، ورشة"></label>
+    <p class="muted">المكان ده هيظهر في مربعات «روحت فين» وفي قايمة المصاريف.</p>
+    <p id="placeErr" class="late" role="alert"></p>
+    <button class="primary" type="submit">حفظ المكان</button>
+    <button type="button" id="placeCancel">إلغاء</button>
+  </form>
+</div>
 <div class="sheet" id="custSheet" hidden>
   <form id="custForm" novalidate>
     <h2 id="custH">عهدة الشهر</h2>
