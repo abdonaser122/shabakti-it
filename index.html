@@ -228,6 +228,23 @@
     </div>
     <div id="cmdDet" class="list" hidden></div>
   </div>
+  <div id="v_ui" class="list" hidden>
+    <div class="me-head">
+      <button type="button" class="me-back" data-go="me" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h2>شكل الرئيسية</h2>
+      <span class="me-spacer" aria-hidden="true"></span>
+    </div>
+    <h3 class="grph">شكل الرئيسية</h3>
+    <section class="glass uibox" aria-label="شكل الرئيسية">
+      <p class="muted">غيّر أسماء المربعات واللوجو وترتيبها. الإعدادات دي ليك بس.</p>
+      <div id="uiTiles"></div>
+      <label class="uifab"><input type="checkbox" id="fabLeft"> زرار + على الشمال</label>
+      <div class="uibtns">
+        <button type="button" class="link" id="uiReset">رجّع الأصل</button>
+        <button type="button" class="btn" id="uiSave">حفظ الشكل</button>
+      </div>
+    </section>
+  </div>
   <div id="v_me" class="list" hidden>
     <div class="me-head">
       <button type="button" class="me-back" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -246,16 +263,10 @@
         </button>
       </div>
     </div>
-    <h3 class="grph">شكل الرئيسية</h3>
-    <section class="glass uibox" aria-label="شكل الرئيسية">
-      <p class="muted">غيّر أسماء المربعات واللوجو وترتيبها. الإعدادات دي ليك بس.</p>
-      <div id="uiTiles"></div>
-      <label class="uifab"><input type="checkbox" id="fabLeft"> زرار + على الشمال</label>
-      <div class="uibtns">
-        <button type="button" class="link" id="uiReset">رجّع الأصل</button>
-        <button type="button" class="btn" id="uiSave">حفظ الشكل</button>
-      </div>
-    </section>
+    <h3 class="grph">الصفحة الرئيسية</h3>
+    <div class="grp" role="group" aria-label="الصفحة الرئيسية">
+      <button type="button" class="uigo" data-go="ui"><span>شكل الرئيسية</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
     <h3 class="grph">تفاصيل الحساب</h3>
     <div class="grp" role="group" aria-label="تفاصيل الحساب">
       <details id="edit"><summary>تعديل الحساب</summary>
