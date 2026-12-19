@@ -25,16 +25,12 @@ export function buildMessage(rows, now=cairoNow()){
   lines.push('','*تحميلات لسه متعملتش*');
   lines.push(dls.length?dls.map(i=>`- ${i.branch||''}: ${i.name||''}`).join('\n'):'- كله اتعمل ✓');
 
-  const d=now.getUTCDate();
-  const nextDay=new Date(now.getTime()+86400000).getUTCDate();
-  const isFirst=d===1, isLast=nextDay===1;
-  if(isFirst||isLast){
-    const monthPrefix=isFirst?ymd(new Date(now.getTime()-86400000)).slice(0,7):today.slice(0,7);
-    const exps=items.filter(i=>i.kind==='exp'&&String(i.date||'').startsWith(monthPrefix));
-    const total=exps.reduce((s,i)=>s+Number(i.amount||0),0);
-    lines.push('',`*مصاريف ${isFirst?'الشهر اللي فات':'الشهر ده'} (${monthPrefix})*`);
-    lines.push(`- الإجمالي: ${money(total)} ج.م (${exps.length} عملية)`);
-  }
+  // المصاريف دايماً في التقرير: إجمالي الشهر الحالي
+  const monthPrefix=today.slice(0,7);
+  const exps=items.filter(i=>i.kind==='exp'&&String(i.date||'').startsWith(monthPrefix));
+  const total=exps.reduce((s,i)=>s+Number(i.amount||0),0);
+  lines.push('',`*مصاريف الشهر ده (${monthPrefix})*`);
+  lines.push(`- الإجمالي: ${money(total)} ج.م (${exps.length} عملية)`);
   return lines.join('\n');
 }
 
