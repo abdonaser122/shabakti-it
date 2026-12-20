@@ -655,3 +655,13 @@ html.bot-open .botmsgs,.botmsgs{background:transparent;border:0;box-shadow:none}
 .botsend{background:linear-gradient(135deg,#8b7cf6,#6d5ff0);box-shadow:0 4px 12px rgba(109,95,240,.35)}
 .botform input::placeholder{color:#8f8bb5}
 .botnew{background:linear-gradient(135deg,#8b7cf6,#6d5ff0)}
+
+/* شريط الكتابة زي الصورة: زرار بنفسجي على اليمين، و+ وفاصل على الشمال */
+.botform{padding:5px 5px 5px 8px;gap:4px;border-radius:999px}
+.botform .botsend{width:46px;height:46px;background:linear-gradient(135deg,#9a8cff,#7b6cf2);box-shadow:0 6px 16px rgba(123,108,242,.35)}
+.botform .botsend svg{width:20px;height:20px}
+.botform input{padding:10px 8px;font-size:15px}
+.botform .botattach{width:34px;height:34px}
+.botform .botattach svg{width:20px;height:20px}
+.botform .botplus svg{stroke:#6d6aa8;stroke-width:1.8}
+.botdiv{width:1px;height:22px;background:#d6d3ec;flex:0 0 auto;margin:0 2px}
