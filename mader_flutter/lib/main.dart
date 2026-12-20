@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'screens/expenses_screen.dart';
+
 // المفتاح ده publishable (عام في الكود أصلاً). مفيش service_role ولا أي سر هنا.
 const supabaseUrl = 'https://tijqzopxymlyiroyuhjz.supabase.co';
 const supabaseAnonKey = 'sb_publishable_ML79elQQqrc9bWxH0if4mg_Pw4wvRnc';
@@ -93,7 +95,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('مدر'), actions: [
         IconButton(icon: const Icon(Icons.logout), onPressed: () => Supabase.instance.client.auth.signOut()),
       ]),
-      body: const Center(child: Text('الشاشات الجاية هتتضاف هنا')),
+      body: const ExpensesScreen(),
     );
   }
 }
