@@ -27,7 +27,11 @@ jobs:
       - name: Generate Android files (keeps our lib/)
         run: flutter create --org com.shabakti --platforms=android .
       - name: Force package name com.shabakti.it
-        run: sed -i 's/applicationId "[^"]*"/applicationId "com.shabakti.it"/' android/app/build.gradle
+        run: |
+          for f in android/app/build.gradle android/app/build.gradle.kts; do
+            [ -f "$f" ] && sed -i -E 's/applicationId ?=? ?"[^"]*"/applicationId = "com.shabakti.it"/' "$f" && echo "patched $f"
+          done
+          grep -rn "applicationId" android/app/build.gradle* || true
       - run: flutter pub get
       - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
