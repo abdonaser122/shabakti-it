@@ -665,3 +665,11 @@ html.bot-open .botmsgs,.botmsgs{background:transparent;border:0;box-shadow:none}
 .botform .botattach svg{width:20px;height:20px}
 .botform .botplus svg{stroke:#6d6aa8;stroke-width:1.8}
 .botdiv{width:1px;height:22px;background:#d6d3ec;flex:0 0 auto;margin:0 2px}
+/* على التليفون: استغلال كامل للعرض، من غير فراغات بين العنوان والشات والشريط */
+@media (max-width:639px){
+  html.bot-open #v_bot{left:6px;right:6px;top:88px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);gap:4px}
+  html.bot-open .botmsgs{padding:6px 4px 8px;border-radius:14px}
+  html.bot-open #v_bot form.botform{width:100%}
+  .bottop{min-height:30px;margin-top:0}
+  .botname{font-size:1.05rem}
+}
