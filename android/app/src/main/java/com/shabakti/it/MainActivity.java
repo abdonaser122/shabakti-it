@@ -87,6 +87,19 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = cb;
+                if (p.isCaptureEnabled()) {
+                    try {
+                        ContentValues cv = new ContentValues();
+                        cv.put(MediaStore.Images.Media.DISPLAY_NAME, "mader_" + System.currentTimeMillis() + ".jpg");
+                        cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        camUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                        if (camUri == null) throw new IOException("no uri");
+                        Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, camUri);
+                        cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivityForResult(cam, 3);
+                        return true;
+                    } catch (Exception e) { camUri = null; }
+                }
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
                 String accept = String.join(",", p.getAcceptTypes());
                 i.setType(accept.contains("image") ? "image/*" : "*/*");
@@ -140,7 +153,14 @@ public class MainActivity extends Activity {
         else android.widget.Toast.makeText(this, "AnyDesk مش متثبت على الموبايل", android.widget.Toast.LENGTH_LONG).show();
     }
 
+    private Uri camUri;
+
     @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code == 3) {
+            if (picker != null) picker.onReceiveValue(result == RESULT_OK && camUri != null ? new Uri[]{camUri} : null);
+            picker = null; camUri = null;
+            return;
+        }
         if (code != 1 || picker == null) return;
         picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
         picker = null;
