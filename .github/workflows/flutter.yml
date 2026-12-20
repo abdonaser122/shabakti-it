@@ -33,8 +33,8 @@ jobs:
           done
           grep -rn "applicationId" android/app/build.gradle* || true
       - run: flutter pub get
-      - run: flutter build apk --debug
+      - run: flutter build apk --release --split-per-abi
       - uses: actions/upload-artifact@v4
         with:
-          name: mader-flutter-debug
-          path: mader_flutter/build/app/outputs/flutter-apk/app-debug.apk
+          name: mader-flutter-apk
+          path: mader_flutter/build/app/outputs/flutter-apk/*.apk
