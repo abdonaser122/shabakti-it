@@ -643,3 +643,15 @@ html.bot-open .bota{background:#ffffff}
   html.bot-open #v_bot form.botform{width:auto}
   .botform{margin-inline:auto}
 }
+/* شكل شات AI: خلفية ناعمة بتدرجات، وشريط كتابة زجاجي، وزرار بنفسجي */
+html.bot-open #v_bot{background:radial-gradient(circle at 15% 12%,#dbe7ff 0,transparent 42%),radial-gradient(circle at 88% 28%,#f5d4f4 0,transparent 38%),radial-gradient(circle at 50% 95%,#e6dcff 0,transparent 55%),#f4f1ff;border-radius:22px}
+html.bot-open .botmsgs,.botmsgs{background:transparent;border:0;box-shadow:none}
+.botname{color:#3b3670}
+.botu{background:linear-gradient(135deg,#8b7cf6,#b49cff);color:#fff;box-shadow:0 4px 14px rgba(139,124,246,.25);border-radius:18px 18px 4px 18px}
+.bota{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(60,50,130,.07);border-radius:18px 18px 18px 4px;color:#2a2750}
+.botform{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(90,80,170,.12);padding:4px 6px 4px 8px}
+.botattach{color:#7a72b8}
+.botattach:hover{background:rgba(139,124,246,.12);color:#6d5ff0}
+.botsend{background:linear-gradient(135deg,#8b7cf6,#6d5ff0);box-shadow:0 4px 12px rgba(109,95,240,.35)}
+.botform input::placeholder{color:#8f8bb5}
+.botnew{background:linear-gradient(135deg,#8b7cf6,#6d5ff0)}
