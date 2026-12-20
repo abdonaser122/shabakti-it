@@ -313,14 +313,19 @@ function showUpd(kind,msg,label,go){
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    if(j.v&&j.v!==APP_V)return showUpd('web','في تحديث جديد للتطبيق','حدّث',{run:hardRefresh});
+    if(j.v&&j.v!==APP_V){
+      // تحديث إجباري: التطبيق بيحدّث نفسه، ومرة واحدة بس لكل نسخة عشان ما يحصلش لوب
+      let done='';try{done=sessionStorage.getItem('forced_v')||''}catch(e){}
+      if(done!==j.v){try{sessionStorage.setItem('forced_v',j.v)}catch(e){}hardRefresh();return}
+      return showUpd('web','في تحديث جديد للتطبيق','حدّث',{run:hardRefresh});
+    }
     const have=window.AndroidApp&&AndroidApp.versionCode?AndroidApp.versionCode():0;
     if(have&&j.apk&&j.apk.code>have)showUpd('apk','فيه نسخة جديدة من ملف التطبيق','نزّل',{code:j.apk.code,run:()=>{location.href=APK_URL}});
   }catch(e){}
 }
 setInterval(()=>{if(!document.hidden)checkUpdate()},90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-setTimeout(checkUpdate,4000);
+setTimeout(checkUpdate,1500);
 function bubbleUi(){
   const ok=window.AndroidApp&&AndroidApp.bubbleState&&(+AndroidApp.versionCode?.()||0)>=17;
   $('bubbleBox').hidden=!ok;if(!ok)return;
