@@ -673,3 +673,9 @@ html.bot-open .botmsgs,.botmsgs{background:transparent;border:0;box-shadow:none}
   .bottop{min-height:30px;margin-top:0}
   .botname{font-size:1.05rem}
 }
+
+/* شات مفتوح زي Claude وماسنجر: من غير مربع، ورد المساعد نص عادي، ورسايلك فقاعات */
+#v_bot .botmsgs{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 2px 10px}
+#v_bot .bota{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px;max-width:100%;align-self:stretch;color:#2a2750}
+#v_bot .botu{background:linear-gradient(135deg,#8b7cf6,#b49cff)!important;color:#fff!important}
+.botnew{width:34px;height:34px;min-height:34px;padding:0;font-size:22px;line-height:1;display:grid;place-items:center;border-radius:50%;inset-inline-start:0}
