@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 // المفتاح ده publishable (عام في الكود أصلاً). مفيش service_role ولا أي سر هنا.
 const supabaseUrl = 'https://tijqzopxymlyiroyuhjz.supabase.co';
-const supabaseAnonKey = 'PUT_PUBLISHABLE_KEY_HERE';
+const supabaseAnonKey = 'sb_publishable_ML79elQQqrc9bWxH0if4mg_Pw4wvRnc';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
