@@ -263,18 +263,19 @@
       <button type="button" class="botx" id="botPrevX" aria-label="شيل الصورة">×</button>
     </div>
     <form id="botForm" class="botform" novalidate>
-      <button type="button" class="botattach" id="botCam" aria-label="افتح الكاميرا" title="كاميرا">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-      </button>
-      <button type="button" class="botattach" id="botPick" aria-label="اختار صورة" title="صورة">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 17l-5-5-8 8"/></svg>
-      </button>
-      <input type="file" id="botFileCam" accept="image/*" capture="environment" hidden>
-      <input type="file" id="botFile" accept="image/*" hidden>
-      <input id="botInp" maxlength="120" autocomplete="off" placeholder="اكتب سؤالك..." aria-label="اكتب سؤالك">
       <button class="botsend" type="submit" aria-label="ابعت">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2-6z"/></svg>
       </button>
+      <input id="botInp" maxlength="120" autocomplete="off" placeholder="اكتب سؤالك..." aria-label="اكتب سؤالك">
+      <button type="button" class="botattach" id="botCam" aria-label="افتح الكاميرا" title="كاميرا">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <button type="button" class="botattach botplus" id="botPick" aria-label="اختار صورة" title="صورة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <span class="botdiv" aria-hidden="true"></span>
+      <input type="file" id="botFileCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="botFile" accept="image/*" hidden>
     </form>
   </div>
   <div id="v_me" class="list" hidden>
